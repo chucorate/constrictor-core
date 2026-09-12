@@ -5,6 +5,15 @@
 #include "lexer.hpp"
 
 
+std::size_t utf8_character_length(unsigned char c) {
+    if ((c & 0b10000000) == 0) return 1;
+    if ((c & 0b11100000) == 0b11000000) return 2;
+    if ((c & 0b11110000) == 0b11100000) return 3;
+    if ((c & 0b11111000) == 0b11110000) return 4;
+    return 1;
+}
+
+
 inline bool is_whitespace(const char c) {
     return c == ' ' || c == '\t';
 }
@@ -32,6 +41,7 @@ inline bool is_operation_starter(const char c) {
         c == '-' ||
         c == '*' ||
         c == '/' ||
+        c == '.' ||
         c == ':'
     );
 }
@@ -43,36 +53,41 @@ Lexer::Lexer(const std::string &src) {
 }
 
 
-const std::vector<Token>& Lexer::get_tokens() {
+const std::vector<Token>& Lexer::get_tokens() const {
     return this->tokens;
 };
 
 
-std::size_t Lexer::tokenize() {
-    std::size_t pos = 0;
-    std::size_t new_pos;
+const std::vector<LexerError>& Lexer::get_errors() const {
+    return this->errors;
+};
 
-    while (pos < this->source_length) {
-        new_pos = this->read_token(pos);
-    
-        if (new_pos == -1) {
-            std::cerr << "Invalid character '" << this->source[pos] << "' at line " << 
-            this->current_position.line << ", position " << pos - current_position.line_start << ".\n";
-            return -1;
-        }
-
-        pos = new_pos;
+void Lexer::print_errors() const {
+    for (const LexerError &error : this->errors) {
+        std::cerr << "Invalid token \"" << error.raw_text << "\" at line " << error.line
+        << ", position " << error.byte_offset << ": " << error.message << std::endl;
     }
+}
+    
 
-    return pos;
+bool Lexer::tokenize() {
+    this->tokens.clear();
+    this->errors.clear();
+    this->current_position = CurrentPosition{};
+
+    std::size_t pos = 0;
+
+    while (pos < this->source_length) pos = this->read_token(pos);
+
+    return this->errors.size() == 0;
 }
 
 
-void Lexer::print() {
+void Lexer::print() const {
     for (const Token &token : this->tokens) {
         std::cout << "(" << ((token.raw_text == "\n") ? "NEWLINE" : token.raw_text) << ", TokenKind: " 
         << token_kind_name(token.token_kind) << ", Line: " << 
-        token.line << ", Position: " << token.offset << ")\n";
+        token.line << ", Position: " << token.byte_offset << ")\n";
         ;
     }
 }
@@ -90,6 +105,17 @@ Token Lexer::create_new_token(std::string word, TokenKind token_kind, std::size_
         this->current_position.line, 
         start - this->current_position.line_start
     };
+}
+
+
+void Lexer::add_error(std::string message, std::size_t start, std::size_t end) {
+    std::string invalid_token = this->get_substring(start, end);
+    this->errors.push_back(LexerError{
+        invalid_token, 
+        message, 
+        this->current_position.line, 
+        start - this->current_position.line_start
+    });
 }
 
 
@@ -146,25 +172,7 @@ std::size_t Lexer::read_token(std::size_t &pos) {
     }
     
     if (is_digit(source[pos])) {
-        // Get the first part of the digit before a potential '.'
-        while (pos < source_length && is_digit(source[pos])) pos++;
-
-        if (pos == source_length || (pos < source_length && source[pos] != '.')) {
-            // The integer starts with a 0
-            if (source[current_pos] == '0' && pos - current_pos > 1) return -1;
-
-            this->add_token(TokenKind::Integer, current_pos, pos);
-            return pos;
-        }
-        pos++;
-        
-        // No digit follows the dot
-        if (pos >= source_length || !is_digit(source[pos])) return -1;
-
-        while (pos < source_length && is_digit(source[pos])) pos++;
-
-        this->add_token(TokenKind::Float, current_pos, pos);
-        return pos;
+        return this->read_number(pos);
     }
 
     if (is_operation_starter(source[pos])) {
@@ -179,15 +187,24 @@ std::size_t Lexer::read_token(std::size_t &pos) {
         case ']': pos++; add_token(TokenKind::RBracket, current_pos, pos); break;
         case '{': pos++; add_token(TokenKind::LBrace, current_pos, pos); break;
         case '}': pos++; add_token(TokenKind::RBrace, current_pos, pos); break;
-        case '.': pos++; add_token(TokenKind::Dot, current_pos, pos); break;
         case ',': pos++; add_token(TokenKind::Comma, current_pos, pos); break;
         case ';': pos++; add_token(TokenKind::Semicolon, current_pos, pos); break;
         case '@': pos++; add_token(TokenKind::Annotation, current_pos, pos); break;
         case '\\': pos++; add_token(TokenKind::Backslash, current_pos, pos); break;
 
-        default:
-            return -1;
+        // Handle unknown UTF-8 characters
+        default: {
+            const std::size_t length = utf8_character_length(
+                static_cast<unsigned char>(source[pos])
+            );
+
+            pos = std::min(pos + length, source_length);
+            
+            add_error("Unknown character found.", current_pos, pos);
+            break;
+        }
     }
+
     return pos;
 }
 
@@ -199,17 +216,65 @@ std::size_t Lexer::read_string(std::size_t &pos) {
 
     while (pos < source_length && source[pos] != string_limiter) {
         if (source[pos] == '\n') {
-            return -1;
+            this->add_error("Unfinished string caught at newline.", current_pos, pos);
+            return pos;
         }
         pos++;
     } 
 
-    // Reached EOF without closing quote
-    if (pos >= source_length) return -1;
+    if (pos >= source_length) {
+        this->add_error("Reached EOF without closing quote.", current_pos, pos);
+        return pos;
+    };
 
     pos++; // Includes closing quote
 
     this->add_token(TokenKind::String, current_pos, pos);
+    return pos;
+}
+
+
+std::size_t Lexer::read_number(std::size_t &pos) {
+    std::size_t current_pos = pos;
+    
+    // Get the integer part before a potential '.'
+    while (pos < source_length && is_digit(source[pos])) pos++;
+
+    // TODO: Add binary & hex numbers
+    const bool leading_zero = (source[current_pos] == '0' && pos - current_pos > 1);
+    
+    if (pos == source_length || (pos < source_length && source[pos] != '.')) {
+        if (leading_zero) {
+            this->add_error(
+                "Integers cannot start with multiple digits after a leading zero.",
+                current_pos,
+                pos
+            );
+            return pos;
+        }
+        this->add_token(TokenKind::Integer, current_pos, pos);
+        return pos;
+    }
+
+    // Get the decimal part after the '.'
+    pos++;
+    
+    const std::size_t decimal_start = pos;
+
+    while (pos < source_length && is_digit(source[pos])) pos++;
+    
+    if (leading_zero) {
+        this->add_error("Floats cannot start with multiple digits after a leading zero.", current_pos, pos);
+        return pos;
+    }
+
+    // No digit follows the dot
+    if (pos == decimal_start) {
+        this->add_error("Float ends without digits after the dot.", current_pos, pos);
+        return pos;
+    }
+
+    this->add_token(TokenKind::Float, current_pos, pos);
     return pos;
 }
 
@@ -340,7 +405,7 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
                 pos++;
                 add_token(TokenKind::And, current_pos, pos);
             } else {
-                return -1; // Bitwise AND not yet supported
+                add_error("Bitwise AND not yet supported.", current_pos, pos);
             }
             
             return pos;
@@ -354,9 +419,22 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
                 pos++;
                 add_token(TokenKind::Or, current_pos, pos);
             } else {
-                return -1; // Bitwise OR not yet supported
+                add_error("Bitwise OR not yet supported.", current_pos, pos);
             }
             
+            return pos;
+
+        // Covers '.', floats without a start
+        case '.':
+            pos++;
+
+            if (pos < source_length && is_digit(source[pos])) {
+                while (pos < source_length && is_digit(source[pos])) pos++;
+                add_error("Floats should start with a digit.", current_pos, pos);
+            } else {
+                add_token(TokenKind::Dot, current_pos, pos);
+            }
+                
             return pos;
 
         // Covers '::', ':=', ':'
@@ -376,6 +454,8 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
             return pos;
 
         default:
+            // This error shouldn't really happen
+            std::cerr << "read_operation & is_operation_started are misaligned." << std::endl; 
             return -1;
     }
 }

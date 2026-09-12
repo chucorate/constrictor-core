@@ -6,19 +6,6 @@
 #include "lexer.hpp"
 
 
-std::vector<Token> get_tokens(std::string source) {
-    Lexer lexer(source);
-
-    if (lexer.tokenize() == -1) {
-        std::cerr << "Lexing step failed." << std::endl;
-    }
-
-    lexer.print();
-
-    return lexer.get_tokens();
-}
-
-
 int main(int argc, char* argv[]) {
     if (argc != 2) {
         std::cerr << "Only one .cogd can be entered file can be entered." << std::endl;
@@ -37,7 +24,20 @@ int main(int argc, char* argv[]) {
         std::istreambuf_iterator<char>()
     };
 
-    std::vector<Token> tokens = get_tokens(source);
+    // Lexer
+    Lexer lexer(source);
 
+    if (!lexer.tokenize()) {
+        lexer.print_errors();
+        return 1;
+    }
+
+    lexer.print();
+
+    std::vector<Token> tokens = lexer.get_tokens();
+
+    // Parser
+
+    
     return 0;
 }
