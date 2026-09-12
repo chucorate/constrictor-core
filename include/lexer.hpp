@@ -1,3 +1,4 @@
+#pragma once
 #include <iostream>
 #include <string>
 #include <vector>
@@ -5,13 +6,6 @@
 
 
 // TODO: Add character offset for proper debugging
-
-struct Token {
-    std::string raw_text;
-    TokenKind token_kind;
-    std::size_t line;
-    std::size_t byte_offset;
-};
 
 
 struct LexerError {

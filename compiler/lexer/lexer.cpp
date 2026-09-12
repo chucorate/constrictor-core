@@ -55,12 +55,12 @@ Lexer::Lexer(const std::string &src) {
 
 const std::vector<Token>& Lexer::get_tokens() const {
     return this->tokens;
-};
+}
 
 
 const std::vector<LexerError>& Lexer::get_errors() const {
     return this->errors;
-};
+}
 
 void Lexer::print_errors() const {
     for (const LexerError &error : this->errors) {
@@ -86,7 +86,7 @@ bool Lexer::tokenize() {
 void Lexer::print() const {
     for (const Token &token : this->tokens) {
         std::cout << "(" << ((token.raw_text == "\n") ? "NEWLINE" : token.raw_text) << ", TokenKind: " 
-        << token_kind_name(token.token_kind) << ", Line: " << 
+        << token_kind_name(token.kind) << ", Line: " << 
         token.line << ", Position: " << token.byte_offset << ")\n";
         ;
     }
