@@ -1,0 +1,95 @@
+#include <iostream>
+#include <string>
+#include <vector>
+#include "tokens.hpp"
+
+
+const std::string_view token_kind_name(TokenKind kind) {
+    switch (kind) {
+        case TokenKind::Identifier: return "Identifier";
+        case TokenKind::Integer: return "Integer";
+        case TokenKind::Float: return "Float";
+        case TokenKind::String: return "String";
+        case TokenKind::SimpleComment: return "SimpleComment";
+        case TokenKind::Newline: return "Newline";
+        case TokenKind::Namespace: return "Namespace";
+
+        // Keywords
+        case TokenKind::Trigger: return "Trigger";
+        case TokenKind::Script: return "Script";
+        case TokenKind::On: return "On";
+        case TokenKind::For: return "For";
+        case TokenKind::While: return "While";
+        case TokenKind::If: return "If";
+        case TokenKind::Else: return "Else";
+        case TokenKind::Return: return "Return";
+        case TokenKind::False: return "False";
+        case TokenKind::True: return "True";
+
+        // Types
+        case TokenKind::Void: return "Void";
+        case TokenKind::IntType: return "IntType";
+        case TokenKind::FloatType: return "FloatType";
+        case TokenKind::BoolType: return "BoolType";
+        case TokenKind::StringType: return "StringType";
+
+        // Operations
+        case TokenKind::Plus: return "Plus";
+        case TokenKind::OneIncrement: return "OneIncrement";
+        case TokenKind::Minus: return "Minus";
+        case TokenKind::OneDecrement: return "OneDecrement";
+        case TokenKind::Star: return "Star";
+        case TokenKind::Power: return "Power";
+        case TokenKind::Slash: return "Slash";
+        case TokenKind::Assign: return "Assign";
+        case TokenKind::Less: return "Less";
+        case TokenKind::More: return "More";
+        case TokenKind::Alias: return "Alias";
+        case TokenKind::EQ: return "EQ";
+        case TokenKind::GEQ: return "GEQ";
+        case TokenKind::LEQ: return "LEQ";
+        case TokenKind::NEQ: return "NEQ";
+        case TokenKind::ExitCollision: return "ExitCollision";
+        case TokenKind::EnterCollision: return "EnterCollision";
+        case TokenKind::And: return "And";
+        case TokenKind::Or: return "Or";
+        case TokenKind::Not: return "Not";
+
+        // Single Character Tokens
+        case TokenKind::LParen: return "LParen";
+        case TokenKind::RParen: return "RParen";
+        case TokenKind::LBrace: return "LBrace";
+        case TokenKind::RBrace: return "RBrace";
+        case TokenKind::LBracket: return "LBracket";
+        case TokenKind::RBracket: return "RBracket";
+        case TokenKind::Dot: return "Dot";
+        case TokenKind::Comma: return "Comma";
+        case TokenKind::Colon: return "Colon";
+        case TokenKind::Semicolon: return "Semicolon";
+        case TokenKind::Annotation: return "Annotation";
+        case TokenKind::Backslash: return "Backslash";
+        case TokenKind::SingleQuote: return "SingleQuote";
+        case TokenKind::DoubleQuote: return "DoubleQuote";
+    }
+
+    return "Unknown";
+}
+
+
+const std::unordered_map<std::string_view, TokenKind> keywords = {
+    {"trigger", TokenKind::Trigger},
+    {"script", TokenKind::Script},
+    {"on", TokenKind::On},
+    {"for", TokenKind::For},
+    {"while", TokenKind::While},
+    {"if", TokenKind::If},
+    {"else", TokenKind::Else},
+    {"return", TokenKind::Return},
+    {"void", TokenKind::Void},
+    {"int", TokenKind::IntType},
+    {"float", TokenKind::FloatType},
+    {"bool", TokenKind::BoolType},
+    {"str", TokenKind::StringType},
+    {"false", TokenKind::False},
+    {"true", TokenKind::True},
+};
