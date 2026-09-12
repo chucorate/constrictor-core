@@ -187,6 +187,7 @@ std::size_t Lexer::read_token(std::size_t &pos) {
         case ']': pos++; add_token(TokenKind::RBracket, current_pos, pos); break;
         case '{': pos++; add_token(TokenKind::LBrace, current_pos, pos); break;
         case '}': pos++; add_token(TokenKind::RBrace, current_pos, pos); break;
+        case '%': pos++; add_token(TokenKind::Percent, current_pos, pos); break;
         case ',': pos++; add_token(TokenKind::Comma, current_pos, pos); break;
         case ';': pos++; add_token(TokenKind::Semicolon, current_pos, pos); break;
         case '@': pos++; add_token(TokenKind::Annotation, current_pos, pos); break;

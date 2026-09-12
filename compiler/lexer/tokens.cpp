@@ -19,6 +19,7 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::Script: return "Script";
         case TokenKind::On: return "On";
         case TokenKind::For: return "For";
+        case TokenKind::In: return "In";
         case TokenKind::While: return "While";
         case TokenKind::If: return "If";
         case TokenKind::Else: return "Else";
@@ -41,6 +42,7 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::Star: return "Star";
         case TokenKind::Power: return "Power";
         case TokenKind::Slash: return "Slash";
+        case TokenKind::Percent: return "Percent";
         case TokenKind::Assign: return "Assign";
         case TokenKind::Less: return "Less";
         case TokenKind::More: return "More";
@@ -81,6 +83,7 @@ const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"script", TokenKind::Script},
     {"on", TokenKind::On},
     {"for", TokenKind::For},
+    {"in", TokenKind::In},
     {"while", TokenKind::While},
     {"if", TokenKind::If},
     {"else", TokenKind::Else},

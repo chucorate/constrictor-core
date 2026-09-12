@@ -163,7 +163,7 @@ TEST(LexerTest, MultipleDeclarations) {
 
 TEST(LexerTest, Keywords) {
     Lexer lexer(
-        "trigger script on for while if else return void int float bool str false true"
+        "trigger script on for in while if else return void int float bool str false true"
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -175,6 +175,7 @@ TEST(LexerTest, Keywords) {
         TokenKind::Script,
         TokenKind::On,
         TokenKind::For,
+        TokenKind::In,
         TokenKind::While,
         TokenKind::If,
         TokenKind::Else,
@@ -373,7 +374,7 @@ TEST(LexerTest, InvalidNewlineInsideString) {
 
 TEST(LexerTest, Operators) {
     Lexer lexer(
-        "+ ++ - -- * ** / = == ! != < <= <> > >= >< && || : := ::"
+        "+ ++ - -- * ** / % = == ! != < <= <> > >= >< && || : := ::"
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -388,6 +389,7 @@ TEST(LexerTest, Operators) {
         TokenKind::Star,
         TokenKind::Power,
         TokenKind::Slash,
+        TokenKind::Percent,
         TokenKind::Assign,
         TokenKind::EQ,
         TokenKind::Not,
