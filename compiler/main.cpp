@@ -4,6 +4,7 @@
 #include <fstream>
 
 #include "lexer.hpp"
+#include "parser.hpp"
 
 
 int main(int argc, char* argv[]) {
@@ -24,7 +25,7 @@ int main(int argc, char* argv[]) {
         std::istreambuf_iterator<char>()
     };
 
-    // Lexer
+    // Lexing step
     Lexer lexer(source);
 
     if (!lexer.tokenize()) {
@@ -34,10 +35,12 @@ int main(int argc, char* argv[]) {
 
     lexer.print();
 
-    std::vector<Token> tokens = lexer.get_tokens();
+    const std::vector<Token>& tokens = lexer.get_tokens();
 
-    // Parser
+    // Parsing step
+    Parser parser(tokens);
 
-    
+    if (!parser.parse()) return 1;
+
     return 0;
 }

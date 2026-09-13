@@ -11,6 +11,7 @@ set(COMPILER constrictor_compiler)
 add_library(${COMPILER}
     compiler/lexer/lexer.cpp
     compiler/lexer/tokens.cpp
+    compiler/parser/parser.cpp
 )
 target_include_directories(${COMPILER} PUBLIC include)
 
