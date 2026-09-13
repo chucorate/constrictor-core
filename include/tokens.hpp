@@ -12,6 +12,7 @@ enum class TokenKind {
     SimpleComment,
     Newline,
     Namespace,
+    EndOfFile,
 
     // Keywords
     Trigger,

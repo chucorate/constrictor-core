@@ -13,6 +13,7 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::SimpleComment: return "SimpleComment";
         case TokenKind::Newline: return "Newline";
         case TokenKind::Namespace: return "Namespace";
+        case TokenKind::EndOfFile: return "EOF";
 
         // Keywords
         case TokenKind::Trigger: return "Trigger";

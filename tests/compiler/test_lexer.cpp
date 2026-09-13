@@ -35,6 +35,19 @@ void expect_error(
 }
 
 
+TEST(LexerTest, EndOfFile) {
+    Lexer lexer("");
+
+    ASSERT_TRUE(lexer.tokenize());
+
+    const auto& tokens = lexer.get_tokens();
+
+    ASSERT_EQ(tokens.size(), 1);
+
+    expect_token(tokens[0], TokenKind::EndOfFile, "EOF", 1, 0);
+}
+
+
 TEST(LexerTest, SimpleDeclarationNewline) {
     Lexer lexer("int variable = 42\n");
 
@@ -42,7 +55,7 @@ TEST(LexerTest, SimpleDeclarationNewline) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 5);
+    ASSERT_EQ(tokens.size(), 6);
 
     expect_token(tokens[0], TokenKind::IntType, "int", 1, 0);
     expect_token(tokens[1], TokenKind::Identifier, "variable", 1, 4);
@@ -59,7 +72,7 @@ TEST(LexerTest, SimpleDeclarationSemicolon) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 5);
+    ASSERT_EQ(tokens.size(), 6);
 
     expect_token(tokens[0], TokenKind::FloatType, "float", 1, 0);
     expect_token(tokens[1], TokenKind::Identifier, "timer", 1, 6);
@@ -76,7 +89,7 @@ TEST(LexerTest, Identifiers) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 9);
+    ASSERT_EQ(tokens.size(), 10);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::Identifier);
     EXPECT_EQ(tokens[0].raw_text, "foo");
@@ -114,7 +127,7 @@ TEST(LexerTest, IgnoreSpacesAndTabs) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 2);
+    ASSERT_EQ(tokens.size(), 3);
 
     EXPECT_EQ(tokens[0].raw_text, "foo");
     EXPECT_EQ(tokens[1].raw_text, "bar");
@@ -128,7 +141,7 @@ TEST(LexerTest, NewlineTokens) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 3);
+    ASSERT_EQ(tokens.size(), 4);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::Newline);
     EXPECT_EQ(tokens[1].kind, TokenKind::Newline);
@@ -147,7 +160,7 @@ TEST(LexerTest, MultipleDeclarations) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 7);
+    ASSERT_EQ(tokens.size(), 8);
 
     expect_token(tokens[0], TokenKind::IntType, "int", 1, 0);
     expect_token(tokens[1], TokenKind::Identifier, "x", 1, 4);
@@ -187,6 +200,7 @@ TEST(LexerTest, Keywords) {
         TokenKind::StringType,
         TokenKind::False,
         TokenKind::True,
+        TokenKind::EndOfFile,
     };
 
     ASSERT_EQ(tokens.size(), expected.size());
@@ -205,7 +219,7 @@ TEST(LexerTest, KeywordPrefixesRemainIdentifiers) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 3);
+    ASSERT_EQ(tokens.size(), 4);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::Identifier);
     EXPECT_EQ(tokens[1].kind, TokenKind::Identifier);
@@ -220,7 +234,7 @@ TEST(LexerTest, Integers) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 5);
+    ASSERT_EQ(tokens.size(), 6);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::Integer);
     EXPECT_EQ(tokens[0].raw_text, "0");
@@ -246,7 +260,7 @@ TEST(LexerTest, Floats) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 3);
+    ASSERT_EQ(tokens.size(), 4);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::Float);
     EXPECT_EQ(tokens[0].raw_text, "0.5");
@@ -325,7 +339,7 @@ TEST(LexerTest, DoubleQuotedString) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 2);
+    ASSERT_EQ(tokens.size(), 3);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::String);
     EXPECT_EQ(tokens[0].raw_text, "\"hello world! ñ\"");
@@ -339,7 +353,7 @@ TEST(LexerTest, SingleQuotedString) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 2);
+    ASSERT_EQ(tokens.size(), 3);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::String);
     EXPECT_EQ(tokens[0].raw_text, "'hello world! ñ'");
@@ -405,6 +419,7 @@ TEST(LexerTest, Operators) {
         TokenKind::Colon,
         TokenKind::Alias,
         TokenKind::Namespace,
+        TokenKind::EndOfFile,
     };
 
     ASSERT_EQ(tokens.size(), expected.size());
@@ -447,7 +462,8 @@ TEST(LexerTest, SingleCharacterTokens) {
         TokenKind::Comma,
         TokenKind::Semicolon,
         TokenKind::Annotation,
-        TokenKind::Backslash
+        TokenKind::Backslash,
+        TokenKind::EndOfFile
     };
 
     ASSERT_EQ(tokens.size(), expected.size());
@@ -465,7 +481,7 @@ TEST(LexerTest, SingleLineComment) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 2);
+    ASSERT_EQ(tokens.size(), 3);
 
     expect_token(tokens[0], TokenKind::SimpleComment, "// hello world; {} 12.03", 1, 0);
 
@@ -480,7 +496,7 @@ TEST(LexerTest, CommentsStopsAtNewline) {
 
     const auto& tokens = lexer.get_tokens();
 
-    ASSERT_EQ(tokens.size(), 5);
+    ASSERT_EQ(tokens.size(), 6);
 
     EXPECT_EQ(tokens[0].kind, TokenKind::SimpleComment);
     EXPECT_EQ(tokens[1].kind, TokenKind::Newline);

@@ -79,6 +79,10 @@ bool Lexer::tokenize() {
 
     while (pos < this->source_length) pos = this->read_token(pos);
 
+    this->tokens.push_back(create_new_token(
+        "EOF", TokenKind::EndOfFile, pos
+    ));
+
     return this->errors.size() == 0;
 }
 
