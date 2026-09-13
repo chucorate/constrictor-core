@@ -3,8 +3,8 @@
 
 #include <gtest/gtest.h>
 
-#include "lexer.hpp"
-#include "tokens.hpp"
+#include "frontend/lexer.hpp"
+#include "frontend/tokens.hpp"
 
 
 void expect_token(

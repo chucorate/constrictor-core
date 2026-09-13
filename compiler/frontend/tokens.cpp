@@ -1,7 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "tokens.hpp"
+
+#include "frontend/tokens.hpp"
 
 
 const std::string_view token_kind_name(TokenKind kind) {

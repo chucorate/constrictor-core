@@ -9,11 +9,11 @@ set(COMPILER constrictor_compiler)
 
 
 add_library(${COMPILER}
-    compiler/lexer/lexer.cpp
-    compiler/lexer/tokens.cpp
-    compiler/parser/parser.cpp
+    compiler/frontend/lexer.cpp
+    compiler/frontend/tokens.cpp
+    compiler/frontend/parser.cpp
 )
-target_include_directories(${COMPILER} PUBLIC include)
+target_include_directories(${COMPILER} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 add_executable(constrictor compiler/main.cpp)
 target_link_libraries(constrictor PRIVATE ${COMPILER})

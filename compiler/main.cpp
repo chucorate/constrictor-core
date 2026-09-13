@@ -3,8 +3,8 @@
 #include <string>
 #include <fstream>
 
-#include "lexer.hpp"
-#include "parser.hpp"
+#include "frontend/lexer.hpp"
+#include "frontend/parser.hpp"
 
 
 int main(int argc, char* argv[]) {

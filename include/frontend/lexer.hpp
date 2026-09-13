@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "tokens.hpp"
+#include "frontend/tokens.hpp"
 
 
 // TODO: Add character offset for proper debugging

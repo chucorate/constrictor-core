@@ -1,8 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "tokens.hpp"
-#include "lexer.hpp"
+#include "frontend/tokens.hpp"
+#include "frontend/lexer.hpp"
 
 
 std::size_t utf8_character_length(unsigned char c) {
