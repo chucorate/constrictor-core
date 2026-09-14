@@ -11,6 +11,11 @@ Parser::Parser(const std::vector<Token> &tokens) :
     tokens(tokens), n_tokens(tokens.size()), current(0) {}
 
 
+AST::Root& Parser::get_root(){
+    return this->root;
+}
+
+
 const AST::Root& Parser::get_root() const{
     return this->root;
 }

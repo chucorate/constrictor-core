@@ -44,7 +44,11 @@ int main(int argc, char* argv[]) {
 
     if (!parser.parse()) return 1;
 
-    const AST::Root& ast_root = parser.get_root();
+    AST::Root& ast_root = parser.get_root();
+
+    ASTPrinter ast_printer;
+
+    ast_printer.print(ast_root);
 
     // Semantic Analysis
     SemanticAnalyzer semantic_analyzer(ast_root);

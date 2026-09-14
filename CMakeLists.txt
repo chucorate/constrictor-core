@@ -13,6 +13,7 @@ add_library(${COMPILER}
     compiler/frontend/lexer.cpp
     compiler/frontend/tokens.cpp
     compiler/frontend/parser.cpp
+    compiler/frontend/ast.cpp
     compiler/frontend/semantic_analyzer.cpp
 )
 target_include_directories(${COMPILER} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

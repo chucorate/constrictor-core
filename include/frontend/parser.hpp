@@ -16,6 +16,7 @@ class Parser {
 public:
     Parser(const std::vector<Token> &tokens);
     bool parse();
+    AST::Root &get_root();
     const AST::Root &get_root() const;
     const std::vector<ParseError> &get_errors() const;
 
