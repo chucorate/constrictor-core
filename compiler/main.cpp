@@ -3,8 +3,10 @@
 #include <string>
 #include <fstream>
 
+#include "lookup_table.hpp"
 #include "frontend/lexer.hpp"
 #include "frontend/parser.hpp"
+#include "frontend/semantic_analyzer.hpp"
 
 
 int main(int argc, char* argv[]) {
@@ -41,6 +43,15 @@ int main(int argc, char* argv[]) {
     Parser parser(tokens);
 
     if (!parser.parse()) return 1;
+
+    const AST::Root& ast_root = parser.get_root();
+
+    // Semantic Analysis
+    SemanticAnalyzer semantic_analyzer(ast_root);
+
+    if (!semantic_analyzer.analyze()) return 1;
+
+    LookupTable lookup_table = semantic_analyzer.get_lut();
 
     return 0;
 }

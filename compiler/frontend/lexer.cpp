@@ -64,8 +64,8 @@ const std::vector<LexerError>& Lexer::get_errors() const {
 
 void Lexer::print_errors() const {
     for (const LexerError &error : this->errors) {
-        std::cerr << "Invalid token \"" << error.raw_text << "\" at line " << error.line
-        << ", position " << error.byte_offset << ": " << error.message << std::endl;
+        std::cerr << "Invalid token \"" << error.raw_text << "\" at line " << error.src_pos.line
+        << ", position " << error.src_pos.byte_offset << ": " << error.message << std::endl;
     }
 }
     
@@ -91,7 +91,7 @@ void Lexer::print() const {
     for (const Token &token : this->tokens) {
         std::cout << "(" << ((token.raw_text == "\n") ? "NEWLINE" : token.raw_text) << ", TokenKind: " 
         << token_kind_name(token.kind) << ", Line: " << 
-        token.line << ", Position: " << token.byte_offset << ")\n";
+        token.src_pos.line << ", Position: " << token.src_pos.byte_offset << ")\n";
         ;
     }
 }

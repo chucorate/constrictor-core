@@ -12,8 +12,7 @@
 struct LexerError {
     std::string raw_text;
     std::string message;
-    std::size_t line;
-    std::size_t byte_offset;
+    SourcePosition src_pos;
 };
 
 

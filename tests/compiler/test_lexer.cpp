@@ -16,8 +16,8 @@ void expect_token(
 ) {
     EXPECT_EQ(token.kind, expected_kind);
     EXPECT_EQ(token.raw_text, expected_text);
-    EXPECT_EQ(token.line, expected_line);
-    EXPECT_EQ(token.byte_offset, expected_offset);
+    EXPECT_EQ(token.src_pos.line, expected_line);
+    EXPECT_EQ(token.src_pos.byte_offset, expected_offset);
 }
 
 
@@ -30,8 +30,8 @@ void expect_error(
 ) {
     EXPECT_EQ(error.raw_text, expected_text);
     EXPECT_EQ(error.message, expected_message);
-    EXPECT_EQ(error.line, expected_line);
-    EXPECT_EQ(error.byte_offset, expected_offset);
+    EXPECT_EQ(error.src_pos.line, expected_line);
+    EXPECT_EQ(error.src_pos.byte_offset, expected_offset);
 }
 
 
@@ -297,8 +297,8 @@ TEST(LexerTest, InvalidFloatStartingWithZero) {
     ASSERT_EQ(errors.size(), 1);
     EXPECT_EQ(errors[0].raw_text, "01.123");
     //EXPECT_EQ(errors[0].message, "Float ends without digits after the dot.");
-    EXPECT_EQ(errors[0].line, 1);
-    EXPECT_EQ(errors[0].byte_offset, 0);
+    EXPECT_EQ(errors[0].src_pos.line, 1);
+    EXPECT_EQ(errors[0].src_pos.byte_offset, 0);
 
 }
 
@@ -314,8 +314,8 @@ TEST(LexerTest, InvalidFloatWithoutEnd) {
 
     EXPECT_EQ(errors[0].raw_text, "12.");
     EXPECT_EQ(errors[0].message, "Float ends without digits after the dot.");
-    EXPECT_EQ(errors[0].line, 1);
-    EXPECT_EQ(errors[0].byte_offset, 0);
+    EXPECT_EQ(errors[0].src_pos.line, 1);
+    EXPECT_EQ(errors[0].src_pos.byte_offset, 0);
 }
 
 
@@ -551,13 +551,13 @@ TEST(LexerTest, UTF8ByteOffsets) {
     ASSERT_EQ(errors.size(), 3);
 
     EXPECT_EQ(errors[0].raw_text, "ñ");
-    EXPECT_EQ(errors[0].byte_offset, 0);
+    EXPECT_EQ(errors[0].src_pos.byte_offset, 0);
 
     EXPECT_EQ(errors[1].raw_text, "€");
-    EXPECT_EQ(errors[1].byte_offset, 3);
+    EXPECT_EQ(errors[1].src_pos.byte_offset, 3);
 
     EXPECT_EQ(errors[2].raw_text, "ñ");
-    EXPECT_EQ(errors[2].byte_offset, 7);
+    EXPECT_EQ(errors[2].src_pos.byte_offset, 7);
 }
 
 
@@ -574,7 +574,7 @@ TEST(LexerTest, AdjacentUTF8CharactersProduceSeparateErrors) {
     EXPECT_EQ(errors[1].raw_text, "ç");
     EXPECT_EQ(errors[2].raw_text, "¿");
 
-    EXPECT_EQ(errors[0].byte_offset, 0);
-    EXPECT_EQ(errors[1].byte_offset, 2);
-    EXPECT_EQ(errors[2].byte_offset, 4);
+    EXPECT_EQ(errors[0].src_pos.byte_offset, 0);
+    EXPECT_EQ(errors[1].src_pos.byte_offset, 2);
+    EXPECT_EQ(errors[2].src_pos.byte_offset, 4);
 }

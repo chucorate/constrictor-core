@@ -75,11 +75,16 @@ enum class TokenKind {
 };
 
 
+struct SourcePosition{
+    std::size_t line;
+    std::size_t byte_offset;
+};
+
+
 struct Token {
     std::string raw_text;
     TokenKind kind;
-    std::size_t line;
-    std::size_t byte_offset;  // TODO: Add character offset for proper debugging
+    SourcePosition src_pos;
 };
 
 

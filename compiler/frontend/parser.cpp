@@ -161,7 +161,7 @@ bool Parser::parse() {
         for (std::size_t i = start; i < end; i++) {
             const Token& token = tokens[i];
             std::cerr << "Parse error at token " << token.raw_text
-            << ", line " << token.line;
+            << ", line " << token.src_pos.line;
         }
     }
 
