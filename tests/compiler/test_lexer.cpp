@@ -176,7 +176,8 @@ TEST(LexerTest, MultipleDeclarations) {
 
 TEST(LexerTest, Keywords) {
     Lexer lexer(
-        "trigger script on for in while if else return void int float bool str false true"
+        "trigger script on for in while if else return void false true "
+        "int float bool str ID GroupID ControlID ItemID TimerID BlockID"
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -194,12 +195,18 @@ TEST(LexerTest, Keywords) {
         TokenKind::Else,
         TokenKind::Return,
         TokenKind::Void,
+        TokenKind::False,
+        TokenKind::True,
         TokenKind::IntType,
         TokenKind::FloatType,
         TokenKind::BoolType,
         TokenKind::StringType,
-        TokenKind::False,
-        TokenKind::True,
+        TokenKind::IDType,
+        TokenKind::GroupIDType,
+        TokenKind::ControlIDType,
+        TokenKind::ItemIDType,
+        TokenKind::TimerIDType,
+        TokenKind::BlockIDType,
         TokenKind::EndOfFile,
     };
 

@@ -70,7 +70,13 @@ inline bool Parser::is_declaration_starter() const {
         kind == TokenKind::IntType ||
         kind == TokenKind::FloatType ||
         kind == TokenKind::StringType ||
-        kind == TokenKind::BoolType
+        kind == TokenKind::BoolType ||
+        kind == TokenKind::IDType ||
+        kind == TokenKind::GroupIDType ||
+        kind == TokenKind::ControlIDType ||
+        kind == TokenKind::ItemIDType ||
+        kind == TokenKind::TimerIDType ||
+        kind == TokenKind::BlockIDType
     ) return true;
 
     return (

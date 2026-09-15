@@ -35,6 +35,12 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::FloatType: return "FloatType";
         case TokenKind::BoolType: return "BoolType";
         case TokenKind::StringType: return "StringType";
+        case TokenKind::IDType: return "IDType";
+        case TokenKind::GroupIDType: return "GroupIDType";
+        case TokenKind::ControlIDType: return "ControlIDType";
+        case TokenKind::ItemIDType: return "ItemIDType";
+        case TokenKind::TimerIDType: return "TimerIDType";
+        case TokenKind::BlockIDType: return "BlockIDType";
 
         // Operations
         case TokenKind::Plus: return "Plus";
@@ -83,6 +89,7 @@ const std::string_view token_kind_name(TokenKind kind) {
 const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"trigger", TokenKind::Trigger},
     {"script", TokenKind::Script},
+
     {"on", TokenKind::On},
     {"for", TokenKind::For},
     {"in", TokenKind::In},
@@ -90,11 +97,19 @@ const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"if", TokenKind::If},
     {"else", TokenKind::Else},
     {"return", TokenKind::Return},
+    
+    {"false", TokenKind::False},
+    {"true", TokenKind::True},
+
     {"void", TokenKind::Void},
     {"int", TokenKind::IntType},
     {"float", TokenKind::FloatType},
     {"bool", TokenKind::BoolType},
     {"str", TokenKind::StringType},
-    {"false", TokenKind::False},
-    {"true", TokenKind::True},
+    {"ID", TokenKind::IDType},
+    {"GroupID", TokenKind::GroupIDType},
+    {"ControlID", TokenKind::ControlIDType},
+    {"ItemID", TokenKind::ItemIDType},
+    {"TimerID", TokenKind::TimerIDType},
+    {"BlockID", TokenKind::BlockIDType},
 };

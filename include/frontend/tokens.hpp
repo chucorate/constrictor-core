@@ -33,6 +33,12 @@ enum class TokenKind {
     FloatType,
     BoolType,
     StringType,
+    IDType,
+    GroupIDType,
+    ControlIDType,
+    ItemIDType,
+    TimerIDType,
+    BlockIDType,
 
     // Operations
     Plus,
