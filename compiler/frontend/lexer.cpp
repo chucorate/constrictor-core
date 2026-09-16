@@ -15,7 +15,7 @@ std::size_t utf8_character_length(unsigned char c) {
 
 
 inline bool is_whitespace(const char c) {
-    return c == ' ' || c == '\t';
+    return c == ' ' || c == '\t' || c == '\r';
 }
 
 

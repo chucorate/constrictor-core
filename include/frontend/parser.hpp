@@ -21,9 +21,9 @@ public:
     const std::vector<ParseError> &get_errors() const;
 
 private:
-    std::size_t current;
     const std::vector<Token> &tokens;
     const std::size_t n_tokens;
+    std::size_t current;
 
     AST::Root root;
     std::vector<ParseError> errors;

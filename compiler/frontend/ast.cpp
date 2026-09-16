@@ -265,7 +265,7 @@ void ASTPrinter::visit(AST::ReturnStmt& node) {
     } else {
         write_line("Void");
     }
-    depth++;
+    depth--;
 
     write_line(")");
 }
@@ -435,5 +435,6 @@ void ASTPrinter::visit(AST::StringLiteral& node) {
 
 
 void ASTPrinter::visit(AST::BoolLiteral& node) {
-    write_line("BoolLiteral: " + node.value ? "true" : "false");
+    std::string value = (node.value) ? "true" : "false";
+    write_line("BoolLiteral: " + value);
 }

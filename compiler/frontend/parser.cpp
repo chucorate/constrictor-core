@@ -4,13 +4,27 @@
 #include <iostream>
 #include <optional>
 #include <unordered_map>
+#include <algorithm>
+#include <stdexcept>
 
 #include "frontend/tokens.hpp"
 #include "frontend/parser.hpp"
 
 
 Parser::Parser(const std::vector<Token> &tokens) :
-    tokens(tokens), n_tokens(tokens.size()), current(0) {}
+    tokens(tokens), n_tokens(tokens.size()), current(0) {
+        const std::size_t eof_occurrences = std::count_if(tokens.begin(), tokens.end(), [](const Token& token) {
+            return token.kind == TokenKind::EndOfFile;
+        });
+
+        if (eof_occurrences == 0) {
+            throw std::invalid_argument("Token list must include an EOF token in order to begin parsing.");
+        } else if (eof_occurrences > 1) {
+            throw std::invalid_argument("Token list must have exactly one EOF token in order to begin parsing.");
+        } else if (tokens[n_tokens-1].kind != TokenKind::EndOfFile) {
+            throw std::invalid_argument("EOF token must be at the end of the token list.");
+        }
+    }
 
 
 AST::Root& Parser::get_root(){
@@ -102,7 +116,8 @@ inline bool Parser::is_end_of_stmt(std::size_t offset) const {
     const TokenKind kind = peek_token(offset).kind;
     return (
         kind == TokenKind::Newline ||
-        kind == TokenKind::Semicolon
+        kind == TokenKind::Semicolon ||
+        kind == TokenKind::SimpleComment
     );
 }
 
@@ -128,7 +143,9 @@ inline bool Parser::is_expression_starter() const {
         kind == TokenKind::LParen ||
         kind == TokenKind::Not ||
         kind == TokenKind::Minus ||
-        kind == TokenKind::Plus
+        kind == TokenKind::Plus ||
+        kind == TokenKind::OneIncrement ||
+        kind == TokenKind::OneDecrement
     );
 }
 
@@ -159,9 +176,14 @@ inline void Parser::consume_end_of_stmt() {
 
 
 inline void Parser::skip_newlines() {
-    while (check(TokenKind::Newline)) consume_token(
-        TokenKind::Newline, "Expected newline."
-    );
+    while (check(TokenKind::Newline) || check(TokenKind::SimpleComment)) {
+        if (check(TokenKind::Newline)) {
+            consume_token(TokenKind::Newline, "Expected newline.");
+        } else {
+            // TODO: Capture comments so they appear on the output level string
+            consume_token(TokenKind::SimpleComment, "Expected comment.");
+        }
+    }
 }
 
 
@@ -304,8 +326,6 @@ std::vector<AST::CallArg> Parser::parse_call_args() {
 
 std::vector<AST::FuncArg> Parser::parse_func_args() {
     return parse_parenthesized_list<AST::FuncArg>([this]() {
-        const std::size_t start_token = this->current;
-
         Token type = consume_type();
 
         Token name = consume_token(
@@ -438,10 +458,17 @@ AST::IfStmt Parser::parse_if_stmt() {
         skip_newlines();
 
         if (check(TokenKind::If)) {
+            const std::size_t start_token = this->current;
+
             AST::IfStmt nested_if = parse_if_stmt();
 
             auto nested_statement = std::make_unique<AST::Statement>(
-                AST::Statement{{}, std::move(nested_if)}
+                AST::Statement{
+                    {}, 
+                    std::move(nested_if), 
+                    AST::StatementContext::Block,
+                    AST::Span{start_token, current}
+                }
             );
 
             else_body.push_back(std::move(nested_statement));
@@ -576,9 +603,14 @@ AST::ExpressionPtr Parser::parse_prefix() {
     const auto [left_bp, right_bp] = it->second;
 
     if (kind == TokenKind::OneIncrement || kind == TokenKind::OneDecrement) {
+        AST::ExpressionPtr target = parse_expression(right_bp);
+        if (!is_lvalue(*target)) {
+            throw ParseError{"Expression is not assignable.", AST::Span{start, current}};
+        }
+
         return add_expression(
             AST::UpdateExpr{
-                parse_expression(right_bp), operator_token, AST::UpdateOrder::Prefix
+                std::move(target), operator_token, AST::UpdateOrder::Prefix
             },
             AST::Span{start, current}
         );
@@ -614,6 +646,10 @@ AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
     }
 
     if (check(TokenKind::OneIncrement) || check(TokenKind::OneDecrement)) {
+        if (!is_lvalue(*expression)) {
+            throw ParseError{"Expression is not assignable.", AST::Span{start, current}};
+        }
+
         const Token operator_token = tokens[current++];
 
         return add_expression(
@@ -652,7 +688,15 @@ AST::ExpressionPtr Parser::parse_primary() {
 
     if (check(TokenKind::Integer)) {
         Token literal = consume_token(TokenKind::Integer, "Expected integer literal.");
-        std::int64_t value = std::stoll(literal.raw_text);
+        std::int64_t value;
+        try {
+            value = std::stoll(literal.raw_text);
+        } catch (const std::invalid_argument&) {
+            throw ParseError{"Invalid integer literal.", AST::Span{start, current}};
+        } catch (const std::out_of_range&) {
+            throw ParseError{"Integer literal is out of range.", AST::Span{start, current}};
+        }
+
         return add_expression(
             AST::IntegerLiteral{literal, value},
             AST::Span{start, current}
@@ -661,7 +705,15 @@ AST::ExpressionPtr Parser::parse_primary() {
     
     if (check(TokenKind::Float)) {
         Token literal = consume_token(TokenKind::Float, "Expected float literal.");
-        float value = std::stof(literal.raw_text);
+        float value;
+        try {
+            value = std::stof(literal.raw_text);
+        } catch (const std::invalid_argument&) {
+            throw ParseError{"Invalid float literal.", AST::Span{start, current}};
+        } catch (const std::out_of_range&) {
+            throw ParseError{"Float literal is out of range.", AST::Span{start, current}};
+        }
+
         return add_expression(
             AST::FloatLiteral{literal, value},
             AST::Span{start, current}
