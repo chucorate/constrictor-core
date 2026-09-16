@@ -28,6 +28,7 @@ enum class TokenKind {
     True,
 
     // Types
+    Ref,
     Void,
     IntType,
     FloatType,
@@ -50,6 +51,11 @@ enum class TokenKind {
     Slash,
     Percent,
     Assign,
+    AddAssign,
+    SubAssign,
+    MulAssign,
+    DivAssign,
+    ModAssign,
     Less,
     More,
     Alias,

@@ -41,6 +41,7 @@ inline bool is_operation_starter(const char c) {
         c == '-' ||
         c == '*' ||
         c == '/' ||
+        c == '%' ||
         c == '.' ||
         c == ':'
     );
@@ -191,7 +192,6 @@ std::size_t Lexer::read_token(std::size_t &pos) {
         case ']': pos++; add_token(TokenKind::RBracket, current_pos, pos); break;
         case '{': pos++; add_token(TokenKind::LBrace, current_pos, pos); break;
         case '}': pos++; add_token(TokenKind::RBrace, current_pos, pos); break;
-        case '%': pos++; add_token(TokenKind::Percent, current_pos, pos); break;
         case ',': pos++; add_token(TokenKind::Comma, current_pos, pos); break;
         case ';': pos++; add_token(TokenKind::Semicolon, current_pos, pos); break;
         case '@': pos++; add_token(TokenKind::Annotation, current_pos, pos); break;
@@ -346,45 +346,54 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
 
             return pos;
 
-        // Covers '++', '+'
+        // Covers '++', '+', '+='
         case '+':
             pos++;
 
             if (pos < source_length && source[pos] == '+') {
                 pos++;
                 this->add_token(TokenKind::OneIncrement, current_pos, pos);
+            } else if (pos < source_length && source[pos] == '=') {
+                pos++;
+                this->add_token(TokenKind::AddAssign, current_pos, pos);
             } else {
                 this->add_token(TokenKind::Plus, current_pos, pos);
             }
 
             return pos;
 
-        // Covers '--', '-'
+        // Covers '--', '-', '-='
         case '-':
             pos++;
 
             if (pos < source_length && source[pos] == '-') {
                 pos++;
                 this->add_token(TokenKind::OneDecrement, current_pos, pos);
+            } else if (pos < source_length && source[pos] == '=') {
+                pos++;
+                this->add_token(TokenKind::SubAssign, current_pos, pos);
             } else {
                 this->add_token(TokenKind::Minus, current_pos, pos);
             }
             return pos;
 
-        // Covers '**', '*'
+        // Covers '**', '*', '*='
         case '*':
             pos++;
 
             if (pos < source_length && source[pos] == '*') {
                 pos++;
                 this->add_token(TokenKind::Power, current_pos, pos);
+            } else if (pos < source_length && source[pos] == '=') {
+                pos++;
+                this->add_token(TokenKind::MulAssign, current_pos, pos);
             } else {
                 this->add_token(TokenKind::Star, current_pos, pos);
             }
 
             return pos;
 
-        // Covers '//', '/'
+        // Covers '//', '/', '/='
         case '/':
             pos++;
 
@@ -395,9 +404,25 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
                 while (pos < source_length && source[pos] != '\n') pos++;
 
                 this->add_token(TokenKind::SimpleComment, current_pos, pos);
+            } else if (pos < source_length && source[pos] == '=') {
+                pos++;
+                this->add_token(TokenKind::DivAssign, current_pos, pos);
             } else {
                 this->add_token(TokenKind::Slash, current_pos, pos);
             }
+
+            return pos;
+
+        // Covers '%', '%='
+        case '%': 
+            pos++; 
+
+            if (pos < source_length && source[pos] == '=') {
+                pos++;
+                this->add_token(TokenKind::ModAssign, current_pos, pos);
+            } else {
+                add_token(TokenKind::Percent, current_pos, pos);
+            } 
 
             return pos;
 

@@ -1,7 +1,9 @@
 #include <vector>
 #include <string>
+#include <variant>
 #include <iostream>
 #include <optional>
+#include <unordered_map>
 
 #include "frontend/tokens.hpp"
 #include "frontend/parser.hpp"
@@ -40,10 +42,9 @@ const Token& Parser::consume_token(
     TokenKind token_kind,
     std::string error_message
 ) {
+    // TODO: Improve error messages's span across all parser functions
     if (!check(token_kind)) {
-        throw ParseError{
-            error_message, AST::Span{current, current+1}
-        };  
+        throw ParseError{error_message, AST::Span{current, current+1}};  
     }
 
     return this->tokens[current++];
@@ -55,7 +56,7 @@ const Token& Parser::consume_type() {
         return this->tokens[current++];
     }
 
-    throw ParseError{"Expected type.", this->current};
+    throw ParseError{"Expected type.", AST::Span{current, current+1}};
 }
 
 
@@ -85,8 +86,15 @@ inline bool Parser::is_declaration_starter() const {
 }
 
 
-inline bool Parser::is_assignment_starter() const {
-    return check(TokenKind::Identifier) && check(TokenKind::Assign, 1);
+inline bool Parser::is_assignment_operator(TokenKind kind) const {
+    return (
+        kind == TokenKind::Assign ||
+        kind == TokenKind::AddAssign ||
+        kind == TokenKind::SubAssign ||
+        kind == TokenKind::MulAssign ||
+        kind == TokenKind::DivAssign ||
+        kind == TokenKind::ModAssign
+    );
 }
 
 
@@ -121,6 +129,14 @@ inline bool Parser::is_expression_starter() const {
         kind == TokenKind::Not ||
         kind == TokenKind::Minus ||
         kind == TokenKind::Plus
+    );
+}
+
+
+inline bool Parser::is_lvalue(AST::Expression &expression) const {
+    return (
+        std::holds_alternative<AST::MemberExpr>(expression.value) ||
+        std::holds_alternative<AST::IdentifierExpr>(expression.value)
     );
 }
 
@@ -214,7 +230,7 @@ AST::StatementValue Parser::parse_statement_value(AST::StatementContext context)
         if (context != AST::StatementContext::TopLevel) {
             throw ParseError{
                 "Function declarations are only allowed at the top level.",
-                this->current
+                AST::Span{current, current+1}
             };
         }
         return parse_function();
@@ -225,6 +241,12 @@ AST::StatementValue Parser::parse_statement_value(AST::StatementContext context)
         consume_end_of_stmt();
         return statement;
     }
+    
+    if (check(TokenKind::Ref)) {
+        AST::ReferenceDecl statement = parse_reference();
+        consume_end_of_stmt();
+        return statement;
+    }
 
     if (is_expression_starter()) {
         AST::StatementValue statement = parse_expression_stmt();
@@ -232,7 +254,7 @@ AST::StatementValue Parser::parse_statement_value(AST::StatementContext context)
         return statement;
     }
 
-    throw ParseError{"Expected a statement.", this->current};
+    throw ParseError{"Expected a statement.", AST::Span{current, current+1}};
 }
 
 
@@ -342,17 +364,28 @@ AST::VariableDecl Parser::parse_declaration() {
 }
 
 
-AST::StatementValue Parser::parse_expression_stmt() {
-    AST::ExpressionPtr expression = parse_expression();
+AST::ReferenceDecl Parser::parse_reference() {
+    consume_token(TokenKind::Ref, "Expected ref keyword.");
 
-    if (check(TokenKind::Assign)) {
-        consume_token(
-            TokenKind::Assign, "Expected '=' after assignment target."
-        );
-        return AST::AssignmentStmt{std::move(expression), parse_expression()};
+    const Token name = consume_token(
+        TokenKind::Identifier, "Expected reference name after ref keyword."
+    );
+
+    consume_token(TokenKind::Assign, "Expected '=' after reference name.");
+
+    AST::ExpressionPtr reference = parse_expression();
+    if (!is_lvalue(*reference)) {
+        throw ParseError{
+            "Expression is not referenceable.", AST::Span{current, current+1}
+        };
     }
-    
-    return AST::ExpressionStmt{std::move(expression)};
+
+    return AST::ReferenceDecl{name, std::move(reference)};
+}
+
+
+AST::StatementValue Parser::parse_expression_stmt() {
+    return AST::ExpressionStmt{parse_expression()};
 }
 
 
@@ -488,6 +521,13 @@ AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
 
     while (true) {
         const TokenKind kind = peek_token().kind;
+        const bool is_assignment = is_assignment_operator(kind);
+
+        if (is_assignment && !is_lvalue(*left)) {
+            throw ParseError{
+                "Expression is not assignable.", AST::Span{current, current+1}
+            };
+        }
 
         if (postfix_bp.count(kind) > 0) {
             left = parse_postfix(std::move(left));
@@ -507,10 +547,17 @@ AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
 
         const std::size_t end_token = right->span.end_token;
 
-        left = add_expression(
-            AST::BinaryExpr{std::move(left), operator_token, std::move(right)},
-            AST::Span{start_token, end_token}
-        );
+        if (is_assignment) {
+            left = add_expression(
+                AST::AssignmentExpr{std::move(left), operator_token, std::move(right)},
+                AST::Span{start_token, end_token}
+            );
+        } else {
+            left = add_expression(
+                AST::BinaryExpr{std::move(left), operator_token, std::move(right)},
+                AST::Span{start_token, end_token}
+            );
+        }
     }
 
     return left;
@@ -579,7 +626,7 @@ AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
         );
     }
 
-    throw ParseError{"Invalid postfix token.", this->current};
+    throw ParseError{"Invalid postfix token.", AST::Span{current, current+1}};
 }
 
 
@@ -645,5 +692,5 @@ AST::ExpressionPtr Parser::parse_primary() {
         );
     }
 
-    throw ParseError{"Expected an expression.", this->current};
+    throw ParseError{"Expected an expression.", AST::Span{current, current+1}};
 }

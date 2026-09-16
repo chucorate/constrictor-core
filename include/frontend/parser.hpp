@@ -41,8 +41,9 @@ private:
     inline bool is_end_of_stmt(std::size_t offset = 0) const;
     inline bool is_function_starter() const;
     inline bool is_declaration_starter() const;
-    inline bool is_assignment_starter() const;
+    inline bool is_assignment_operator(TokenKind kind) const;
     inline bool is_expression_starter() const;
+    inline bool is_lvalue(AST::Expression &expression) const;
 
     AST::StatementPtr parse_statement(
         AST::StatementContext context = AST::StatementContext::TopLevel 
@@ -55,6 +56,7 @@ private:
     std::vector<AST::StatementPtr> parse_block();
 
     AST::VariableDecl parse_declaration();
+    AST::ReferenceDecl parse_reference();
     AST::FunctionDecl parse_function();
     AST::StatementValue parse_expression_stmt();
     AST::IfStmt parse_if_stmt();
@@ -126,6 +128,12 @@ private:
         {TokenKind::NEQ, BindingPower{30, 31}},
         {TokenKind::And, BindingPower{20, 21}},
         {TokenKind::Or, BindingPower{10, 11}},
+        {TokenKind::Assign, BindingPower{1, 0}},
+        {TokenKind::AddAssign, BindingPower{1, 0}},
+        {TokenKind::SubAssign, BindingPower{1, 0}},
+        {TokenKind::MulAssign, BindingPower{1, 0}},
+        {TokenKind::DivAssign, BindingPower{1, 0}},
+        {TokenKind::ModAssign, BindingPower{1, 0}},
     };
 
     AST::ExpressionPtr add_expression(

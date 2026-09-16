@@ -36,9 +36,9 @@ namespace AST{
     };
 
 
-    struct AssignmentStmt {
-        ExpressionPtr target;
-        ExpressionPtr value;
+    struct ReferenceDecl {
+        Token name;
+        ExpressionPtr reference;
     };
 
 
@@ -95,8 +95,8 @@ namespace AST{
 
     using StatementValue = std::variant<
         VariableDecl,
+        ReferenceDecl,
         FunctionDecl,
-        AssignmentStmt,
         IfStmt,
         ForStmt,
         WhileStmt,
@@ -169,6 +169,13 @@ namespace AST{
         Token operator_token;
         ExpressionPtr right;
     };
+    
+    
+    struct AssignmentExpr {
+        ExpressionPtr target;
+        Token operator_token;
+        ExpressionPtr value;
+    };
 
 
     struct CallExpr {
@@ -204,6 +211,7 @@ namespace AST{
         BoolLiteral,
         UnaryExpr,
         BinaryExpr,
+        AssignmentExpr,
         CallExpr,
         MemberExpr,
         UpdateExpr
@@ -278,18 +286,17 @@ void visit_children(AST::VariableDecl& node, Visitor& visitor) {
 }
 
 template <typename Visitor>
-void visit_children(AST::FunctionDecl& node, Visitor& visitor) {
-    for (AST::FuncArg& arg : node.args) {
-        visitor.visi(arg);
-    }
-
-    visit_block(node.body, visitor);
+void visit_children(AST::ReferenceDecl& node, Visitor& visitor) {
+    if (node.reference) {visit_expression(*node.reference, visitor);}
 }
 
 template <typename Visitor>
-void visit_children(AST::AssignmentStmt& node, Visitor& visitor) {
-    if (node.target) visit_expression(*node.target, visitor);
-    if (node.target) visit_expression(*node.value, visitor);
+void visit_children(AST::FunctionDecl& node, Visitor& visitor) {
+    for (AST::FuncArg& arg : node.args) {
+        visitor.visit(arg);
+    }
+
+    visit_block(node.body, visitor);
 }
 
 template <typename Visitor>
@@ -339,6 +346,12 @@ void visit_children(AST::BinaryExpr& node, Visitor& visitor) {
 }
 
 template <typename Visitor>
+void visit_children(AST::AssignmentExpr& node, Visitor& visitor) {
+    if (node.target) visit_expression(*node.target, visitor);
+    if (node.value) visit_expression(*node.value, visitor);
+}
+
+template <typename Visitor>
 void visit_children(AST::CallExpr& node, Visitor& visitor) {
     if (node.callee) visit_expression(*node.callee, visitor);
 
@@ -368,8 +381,8 @@ public:
     void visit(AST::FuncArg& node);
 
     void visit(AST::VariableDecl& node);
+    void visit(AST::ReferenceDecl& node);
     void visit(AST::FunctionDecl& node);
-    void visit(AST::AssignmentStmt& node);
     void visit(AST::IfStmt& node);
     void visit(AST::ForStmt& node);
     void visit(AST::WhileStmt& node);
@@ -380,6 +393,7 @@ public:
     void visit(AST::IdentifierExpr& node);
     void visit(AST::UnaryExpr& node);
     void visit(AST::BinaryExpr& node);
+    void visit(AST::AssignmentExpr& node);
     void visit(AST::CallExpr& node);
     void visit(AST::MemberExpr& node);
     void visit(AST::UpdateExpr& node);

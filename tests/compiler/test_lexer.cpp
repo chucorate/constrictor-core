@@ -395,7 +395,7 @@ TEST(LexerTest, InvalidNewlineInsideString) {
 
 TEST(LexerTest, Operators) {
     Lexer lexer(
-        "+ ++ - -- * ** / % = == ! != < <= <> > >= >< && || : := ::"
+        "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := ::"
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -412,6 +412,11 @@ TEST(LexerTest, Operators) {
         TokenKind::Slash,
         TokenKind::Percent,
         TokenKind::Assign,
+        TokenKind::AddAssign,
+        TokenKind::SubAssign,
+        TokenKind::MulAssign,
+        TokenKind::DivAssign,
+        TokenKind::ModAssign,
         TokenKind::EQ,
         TokenKind::Not,
         TokenKind::NEQ,

@@ -30,6 +30,7 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::True: return "True";
 
         // Types
+        case TokenKind::Ref: return "Ref";
         case TokenKind::Void: return "Void";
         case TokenKind::IntType: return "IntType";
         case TokenKind::FloatType: return "FloatType";
@@ -52,6 +53,11 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::Slash: return "Slash";
         case TokenKind::Percent: return "Percent";
         case TokenKind::Assign: return "Assign";
+        case TokenKind::AddAssign: return "AddAssign";
+        case TokenKind::SubAssign: return "SubAssign";
+        case TokenKind::MulAssign: return "MulAssign";
+        case TokenKind::DivAssign: return "DivAssign";
+        case TokenKind::ModAssign: return "ModAssign";
         case TokenKind::Less: return "Less";
         case TokenKind::More: return "More";
         case TokenKind::Alias: return "Alias";
@@ -101,6 +107,7 @@ const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"false", TokenKind::False},
     {"true", TokenKind::True},
 
+    {"ref", TokenKind::Ref},
     {"void", TokenKind::Void},
     {"int", TokenKind::IntType},
     {"float", TokenKind::FloatType},

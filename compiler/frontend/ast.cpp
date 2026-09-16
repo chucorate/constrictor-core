@@ -109,6 +109,25 @@ void ASTPrinter::visit(AST::VariableDecl& node) {
 }
 
 
+void ASTPrinter::visit(AST::ReferenceDecl& node) {
+    write_line("ReferenceDecl(");
+
+    depth++;
+    write_line("Name: " + node.name.raw_text);
+
+    if (node.reference) {
+        write_line("Reference:");
+
+        depth++;
+        visit_expression(*node.reference, *this);
+        depth--;
+    }
+    depth--;
+
+    write_line(")");
+}
+
+
 void ASTPrinter::visit(AST::FunctionDecl& node) {
     write_line("FunctionDecl(");
     
@@ -128,32 +147,6 @@ void ASTPrinter::visit(AST::FunctionDecl& node) {
 
     depth++;
     visit_block(node.body, *this);
-    depth--;
-
-    depth--;
-
-    write_line(")");
-}
-
-
-void ASTPrinter::visit(AST::AssignmentStmt& node) {
-    write_line("AssignmentStmt(");
-
-    depth++;
-    write_line("Target:");
-
-    depth++;
-    if (node.target) {
-        visit_expression(*node.target, *this);
-    }
-    depth--;
-
-    write_line("Value:");
-
-    depth++;
-    if (node.value) {
-        visit_expression(*node.value, *this);
-    }
     depth--;
 
     depth--;
@@ -321,6 +314,34 @@ void ASTPrinter::visit(AST::BinaryExpr& node) {
 
     depth++;
     if (node.right) visit_expression(*node.right, *this);
+    depth--;
+
+    depth--;
+
+    write_line(")");
+}
+
+
+void ASTPrinter::visit(AST::AssignmentExpr& node) {
+    write_line("AssignmentExpr(");
+
+    depth++;
+    
+    write_line("Operator: " + node.operator_token.raw_text);
+    write_line("Target:");
+
+    depth++;
+    if (node.target) {
+        visit_expression(*node.target, *this);
+    }
+    depth--;
+
+    write_line("Value:");
+
+    depth++;
+    if (node.value) {
+        visit_expression(*node.value, *this);
+    }
     depth--;
 
     depth--;
