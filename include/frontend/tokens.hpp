@@ -17,6 +17,7 @@ enum class TokenKind {
     // Keywords
     Trigger,
     Script,
+    Function,
     On,
     For,
     In,
@@ -28,6 +29,7 @@ enum class TokenKind {
     True,
 
     // Types
+    FuncTypeDecl,
     Ref,
     Void,
     IntType,

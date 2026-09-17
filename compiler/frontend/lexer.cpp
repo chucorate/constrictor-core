@@ -362,7 +362,7 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
 
             return pos;
 
-        // Covers '--', '-', '-='
+        // Covers '--', '-', '-=', '->'
         case '-':
             pos++;
 
@@ -372,6 +372,9 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
             } else if (pos < source_length && source[pos] == '=') {
                 pos++;
                 this->add_token(TokenKind::SubAssign, current_pos, pos);
+            } else if (pos < source_length && source[pos] == '>') {
+                pos++;
+                this->add_token(TokenKind::FuncTypeDecl, current_pos, pos);
             } else {
                 this->add_token(TokenKind::Minus, current_pos, pos);
             }

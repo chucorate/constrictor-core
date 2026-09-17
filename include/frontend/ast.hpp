@@ -50,7 +50,7 @@ namespace AST{
 
 
     struct FunctionDecl {
-        Token type;
+        Token return_type;
         Token name;
         std::vector<FuncArg> args;
         std::vector<StatementPtr> body;

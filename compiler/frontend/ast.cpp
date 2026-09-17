@@ -158,7 +158,7 @@ void ASTPrinter::visit(AST::FunctionDecl& node) {
     write_line("FunctionDecl(");
     
     depth++;
-    write_line("ReturnType: " + node.type.raw_text);
+    write_line("ReturnType: " + node.return_type.raw_text);
     write_line("Name: " + node.name.raw_text);
 
     if (!node.args.empty()) {

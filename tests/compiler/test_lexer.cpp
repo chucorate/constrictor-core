@@ -176,7 +176,7 @@ TEST(LexerTest, MultipleDeclarations) {
 
 TEST(LexerTest, Keywords) {
     Lexer lexer(
-        "trigger script on for in while if else return void false true "
+        "trigger script function on for in while if else return void false true "
         "int float bool str ID GroupID ControlID ItemID TimerID BlockID"
     );
 
@@ -187,6 +187,7 @@ TEST(LexerTest, Keywords) {
     const std::vector<TokenKind> expected = {
         TokenKind::Trigger,
         TokenKind::Script,
+        TokenKind::Function,
         TokenKind::On,
         TokenKind::For,
         TokenKind::In,
@@ -220,7 +221,7 @@ TEST(LexerTest, Keywords) {
 
 
 TEST(LexerTest, KeywordPrefixesRemainIdentifiers) {
-    Lexer lexer("integer triggers if_else");
+    Lexer lexer("integer functions if_else");
 
     ASSERT_TRUE(lexer.tokenize());
 
@@ -395,7 +396,7 @@ TEST(LexerTest, InvalidNewlineInsideString) {
 
 TEST(LexerTest, Operators) {
     Lexer lexer(
-        "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := ::"
+        "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := :: ->"
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -431,6 +432,7 @@ TEST(LexerTest, Operators) {
         TokenKind::Colon,
         TokenKind::Alias,
         TokenKind::Namespace,
+        TokenKind::FuncTypeDecl,
         TokenKind::EndOfFile,
     };
 

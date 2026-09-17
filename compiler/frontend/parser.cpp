@@ -123,11 +123,7 @@ inline bool Parser::is_end_of_stmt(std::size_t offset) const {
 
 
 inline bool Parser::is_function_starter() const {
-    const TokenKind kind = peek_token().kind;
-    return (
-        kind == TokenKind::Trigger ||
-        kind == TokenKind::Script
-    );
+    return peek_token().kind == TokenKind::Function;
 }
 
 
@@ -410,32 +406,36 @@ AST::StatementValue Parser::parse_expression_stmt() {
 
 
 // Functions
-AST::FunctionDecl Parser::parse_function() {
-    Token type;
-    if (check(TokenKind::Trigger)) {
-        type = consume_token(
-            TokenKind::Trigger, 
-            "Expected 'trigger' keyword for trigger function initialization."
-        );
-    } else {
-        consume_token(
-            TokenKind::Script,
-            "Expected 'script' keyword for compile-time function initialization."
-        );
-        type = (check(TokenKind::Void)) ?
-            consume_token(TokenKind::Void, "Expected 'void' type.") :
-            consume_type();
-    }
 
+
+AST::FunctionDecl Parser::parse_function() {
+    consume_token(
+        TokenKind::Function, "Expected 'function' keyword for function initialization."
+    );
+    
     Token name = consume_token(
         TokenKind::Identifier, "Expected function name identifier."
     );
 
     std::vector<AST::FuncArg> args = parse_func_args();
 
+    skip_newlines();
+
+    Token return_type;
+
+    // Void types may be declared optionally with '->', everything else needs it
+    if (check(TokenKind::FuncTypeDecl)) {
+        consume_token(TokenKind::FuncTypeDecl, "Expected an '->' operator for type declaration.");
+        return_type = (check(TokenKind::Void)) ?
+            consume_token(TokenKind::Void, "Expected 'void' type.") :
+            consume_type();
+    } else {
+        return_type = Token{"void", TokenKind::Void, SourcePosition{1,0}}; // TODO: Add proper position if needed
+    }
+    
     std::vector<AST::StatementPtr> body = parse_block();
     
-    return AST::FunctionDecl{type, name, std::move(args), std::move(body)};
+    return AST::FunctionDecl{return_type, name, std::move(args), std::move(body)};
 }
 
 

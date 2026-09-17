@@ -19,6 +19,7 @@ const std::string_view token_kind_name(TokenKind kind) {
         // Keywords
         case TokenKind::Trigger: return "Trigger";
         case TokenKind::Script: return "Script";
+        case TokenKind::Function: return "Function";
         case TokenKind::On: return "On";
         case TokenKind::For: return "For";
         case TokenKind::In: return "In";
@@ -30,6 +31,7 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::True: return "True";
 
         // Types
+        case TokenKind::FuncTypeDecl: return "FuncTypeDecl";
         case TokenKind::Ref: return "Ref";
         case TokenKind::Void: return "Void";
         case TokenKind::IntType: return "IntType";
@@ -95,6 +97,7 @@ const std::string_view token_kind_name(TokenKind kind) {
 const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"trigger", TokenKind::Trigger},
     {"script", TokenKind::Script},
+    {"function", TokenKind::Function},
 
     {"on", TokenKind::On},
     {"for", TokenKind::For},
