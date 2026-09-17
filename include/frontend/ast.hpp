@@ -229,6 +229,15 @@ namespace AST{
     struct Root {
         std::vector<StatementPtr> statements;
     };
+
+    ExpressionPtr add_expression(ExpressionValue value, Span span = Span{0, 1});
+
+    StatementPtr add_statement(
+        StatementValue value,
+        std::vector<Annotation> annotations = {},
+        StatementContext context = StatementContext::TopLevel,
+        Span span = Span{0, 1}
+    );
 }
 
 

@@ -136,9 +136,6 @@ private:
         {TokenKind::ModAssign, BindingPower{1, 0}},
     };
 
-    AST::ExpressionPtr add_expression(
-        AST::ExpressionValue expression, AST::Span span
-    );
     AST::ExpressionPtr parse_expression(const int min_bp = 0);
     AST::ExpressionPtr parse_prefix();
     AST::ExpressionPtr parse_postfix(AST::ExpressionPtr expression);

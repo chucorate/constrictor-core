@@ -534,15 +534,6 @@ AST::ReturnStmt Parser::parse_return_stmt() {
 // Expressions
 
 
-AST::ExpressionPtr Parser::add_expression(
-    AST::ExpressionValue expression, AST::Span span
-) {
-    return std::make_unique<AST::Expression>(
-        AST::Expression{std::move(expression), span}
-    );
-}
-
-
 AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
     AST::ExpressionPtr left = parse_prefix();
 
@@ -575,12 +566,12 @@ AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
         const std::size_t end_token = right->span.end_token;
 
         if (is_assignment) {
-            left = add_expression(
+            left = AST::add_expression(
                 AST::AssignmentExpr{std::move(left), operator_token, std::move(right)},
                 AST::Span{start_token, end_token}
             );
         } else {
-            left = add_expression(
+            left = AST::add_expression(
                 AST::BinaryExpr{std::move(left), operator_token, std::move(right)},
                 AST::Span{start_token, end_token}
             );
@@ -608,7 +599,7 @@ AST::ExpressionPtr Parser::parse_prefix() {
             throw ParseError{"Expression is not assignable.", AST::Span{start, current}};
         }
 
-        return add_expression(
+        return AST::add_expression(
             AST::UpdateExpr{
                 std::move(target), operator_token, AST::UpdateOrder::Prefix
             },
@@ -616,7 +607,7 @@ AST::ExpressionPtr Parser::parse_prefix() {
         );
     }
 
-    return add_expression(
+    return AST::add_expression(
         AST::UnaryExpr{parse_expression(right_bp), operator_token},
         AST::Span{start, current}
     );
@@ -628,7 +619,7 @@ AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
 
     if (check(TokenKind::LParen)) {
         std::vector<AST::CallArg> args = parse_call_args();
-        return add_expression(
+        return AST::add_expression(
             AST::CallExpr{std::move(expression), std::move(args)},
             AST::Span{start, current}
         );
@@ -639,7 +630,7 @@ AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
         Token member = consume_token(
             TokenKind::Identifier, "Expected identifier after '.'."
         );
-        return add_expression(
+        return AST::add_expression(
             AST::MemberExpr{std::move(expression), member},
             AST::Span{start, current}
         );
@@ -652,7 +643,7 @@ AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
 
         const Token operator_token = tokens[current++];
 
-        return add_expression(
+        return AST::add_expression(
             AST::UpdateExpr{
                 std::move(expression),
                 operator_token, 
@@ -679,7 +670,7 @@ AST::ExpressionPtr Parser::parse_primary() {
 
     const std::size_t start = current;
 
-    if (check(TokenKind::Identifier)) return add_expression(
+    if (check(TokenKind::Identifier)) return AST::add_expression(
         AST::IdentifierExpr{
             consume_token(TokenKind::Identifier, "Expected identifier.")
         },
@@ -697,7 +688,7 @@ AST::ExpressionPtr Parser::parse_primary() {
             throw ParseError{"Integer literal is out of range.", AST::Span{start, current}};
         }
 
-        return add_expression(
+        return AST::add_expression(
             AST::IntegerLiteral{literal, value},
             AST::Span{start, current}
         );
@@ -714,7 +705,7 @@ AST::ExpressionPtr Parser::parse_primary() {
             throw ParseError{"Float literal is out of range.", AST::Span{start, current}};
         }
 
-        return add_expression(
+        return AST::add_expression(
             AST::FloatLiteral{literal, value},
             AST::Span{start, current}
         );
@@ -722,7 +713,7 @@ AST::ExpressionPtr Parser::parse_primary() {
     
     if (check(TokenKind::String)) {
         Token literal = consume_token(TokenKind::String, "Expected string literal.");
-        return add_expression(
+        return AST::add_expression(
             AST::StringLiteral{literal, literal.raw_text},
             AST::Span{start, current}
         );
@@ -730,7 +721,7 @@ AST::ExpressionPtr Parser::parse_primary() {
     
     if (check(TokenKind::True)) {
         Token literal = consume_token(TokenKind::True, "Expected bool literal.");
-        return add_expression(
+        return AST::add_expression(
             AST::BoolLiteral{literal, true},
             AST::Span{start, current}
         );
@@ -738,7 +729,7 @@ AST::ExpressionPtr Parser::parse_primary() {
 
     if (check(TokenKind::False)) {
         Token literal = consume_token(TokenKind::False, "Expected bool literal.");
-        return add_expression(
+        return AST::add_expression(
             AST::BoolLiteral{literal, false},
             AST::Span{start, current}
         );

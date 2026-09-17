@@ -1,8 +1,35 @@
 #include <memory>
 #include <iostream>
+#include <utility>
 
 #include "frontend/tokens.hpp"
 #include "frontend/ast.hpp"
+
+
+AST::ExpressionPtr AST::add_expression(
+    AST::ExpressionValue value, AST::Span span
+) {
+    return std::make_unique<AST::Expression>(
+        AST::Expression{std::move(value), span}
+    );
+}
+
+
+AST::StatementPtr AST::add_statement(
+    AST::StatementValue value,
+    std::vector<AST::Annotation> annotations,
+    AST::StatementContext context,
+    AST::Span span
+) {
+    return std::make_unique<AST::Statement>(
+        AST::Statement{
+            std::move(annotations),
+            std::move(value),
+            context,
+            span
+        }
+    );
+}
 
 
 void ASTPrinter::write_line(const std::string& value) {
@@ -20,7 +47,7 @@ void ASTPrinter::print(AST::Root& root) {
     visit_block(root.statements, *this);
     depth--;
 
-    write_line(")");
+    output += ")";
 
     std::cout << output << std::endl;
 }
@@ -42,7 +69,6 @@ void ASTPrinter::visit(AST::Annotation& node) {
     visit_children(node, *this);
     depth--;
 
-    write_line(")");
     depth--;
 
     write_line(")");
