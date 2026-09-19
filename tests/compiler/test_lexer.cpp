@@ -177,7 +177,7 @@ TEST(LexerTest, MultipleDeclarations) {
 TEST(LexerTest, Keywords) {
     Lexer lexer(
         "trigger script function on for in while if else return void false true "
-        "int float bool str ID GroupID ControlID ItemID TimerID BlockID"
+        "int float bool str list dict ID GroupID ControlID ItemID TimerID BlockID"
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -202,6 +202,8 @@ TEST(LexerTest, Keywords) {
         TokenKind::FloatType,
         TokenKind::BoolType,
         TokenKind::StringType,
+        TokenKind::ListType,
+        TokenKind::DictType,
         TokenKind::IDType,
         TokenKind::GroupIDType,
         TokenKind::ControlIDType,
@@ -340,6 +342,49 @@ TEST(LexerTest, InvalidFloatWithoutStart) {
 }
 
 
+TEST(LexerTest, DoubleDots) {
+    Lexer lexer("0..5  1.0..2.0  x..y  1..2..3");
+
+    ASSERT_TRUE(lexer.tokenize());
+
+    const auto& tokens = lexer.get_tokens();
+
+    ASSERT_EQ(tokens.size(), 15);
+
+    EXPECT_EQ(tokens[0].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[0].raw_text, "0");
+    EXPECT_EQ(tokens[1].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[1].raw_text, "..");
+    EXPECT_EQ(tokens[2].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[2].raw_text, "5");
+
+    EXPECT_EQ(tokens[3].kind, TokenKind::Float);
+    EXPECT_EQ(tokens[3].raw_text, "1.0");
+    EXPECT_EQ(tokens[4].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[4].raw_text, "..");
+    EXPECT_EQ(tokens[5].kind, TokenKind::Float);
+    EXPECT_EQ(tokens[5].raw_text, "2.0");
+
+    EXPECT_EQ(tokens[6].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[6].raw_text, "x");
+    EXPECT_EQ(tokens[7].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[7].raw_text, "..");
+    EXPECT_EQ(tokens[8].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[8].raw_text, "y");
+
+    EXPECT_EQ(tokens[9].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[9].raw_text, "1");
+    EXPECT_EQ(tokens[10].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[10].raw_text, "..");
+    EXPECT_EQ(tokens[11].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[11].raw_text, "2");
+    EXPECT_EQ(tokens[12].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[12].raw_text, "..");
+    EXPECT_EQ(tokens[13].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[13].raw_text, "3");
+}
+
+
 TEST(LexerTest, DoubleQuotedString) {
     Lexer lexer("\"hello world! ñ\"\n");
 
@@ -396,7 +441,7 @@ TEST(LexerTest, InvalidNewlineInsideString) {
 
 TEST(LexerTest, Operators) {
     Lexer lexer(
-        "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := :: ->"
+        "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := :: -> . .."
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -433,6 +478,8 @@ TEST(LexerTest, Operators) {
         TokenKind::Alias,
         TokenKind::Namespace,
         TokenKind::FuncTypeDecl,
+        TokenKind::Dot,
+        TokenKind::DoubleDot,
         TokenKind::EndOfFile,
     };
 
@@ -459,7 +506,7 @@ TEST(LexerTest, RejectBitwiseOperators) {
 
 
 TEST(LexerTest, SingleCharacterTokens) {
-    Lexer lexer("()[]{}.,;@\\");
+    Lexer lexer("()[]{},;@\\");
 
     ASSERT_TRUE(lexer.tokenize());
 
@@ -472,7 +519,6 @@ TEST(LexerTest, SingleCharacterTokens) {
         TokenKind::RBracket,
         TokenKind::LBrace,
         TokenKind::RBrace,
-        TokenKind::Dot,
         TokenKind::Comma,
         TokenKind::Semicolon,
         TokenKind::Annotation,

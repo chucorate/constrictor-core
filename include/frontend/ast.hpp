@@ -25,13 +25,19 @@ namespace AST{
         ExpressionPtr value;
     };
 
+    struct Type {
+        Token base;
+        std::vector<Type> subtypes{};
+        ExpressionPtr value = nullptr;
+    };
+
 
     // Statements
 
 
     struct VariableDecl {
         Token name;
-        Token type;
+        Type type;
         ExpressionPtr init;  // nullptr represents a declaration with no initialization
     };
 
@@ -43,14 +49,14 @@ namespace AST{
 
 
     struct FuncArg {
-        Token type;
+        Type type;
         Token name;
         ExpressionPtr default_value;
     };
 
 
     struct FunctionDecl {
-        Token return_type;
+        Type return_type;
         Token name;
         std::vector<FuncArg> args;
         std::vector<StatementPtr> body;
@@ -184,6 +190,12 @@ namespace AST{
     };
 
 
+    struct IndexExpr {
+        ExpressionPtr object;
+        ExpressionPtr index;
+    };
+
+
     struct MemberExpr {
         ExpressionPtr parent;
         Token member;
@@ -203,18 +215,57 @@ namespace AST{
     };
 
 
+    struct RangeExpr {
+        ExpressionPtr start;
+        ExpressionPtr end;
+        ExpressionPtr step = nullptr;
+    };
+
+
+    struct ListExpr {
+        std::vector<ExpressionPtr> values;
+    };
+
+
+    struct ListComprehensionExpr {
+        ExpressionPtr expression;
+        Token variable;
+        ExpressionPtr iterable;
+        ExpressionPtr condition = nullptr;
+    };
+
+
+    struct DictEntry {
+        ExpressionPtr key;
+        ExpressionPtr value;
+    };
+
+
+    struct DictExpr {
+        std::vector<DictEntry> entries;
+    };
+
+
+    // TODO: Add dict comprehensions
+
+
     using ExpressionValue = std::variant<
-        IdentifierExpr,
         IntegerLiteral,
         FloatLiteral,
         StringLiteral,
         BoolLiteral,
+        IdentifierExpr,
         UnaryExpr,
         BinaryExpr,
         AssignmentExpr,
         CallExpr,
+        IndexExpr,
         MemberExpr,
-        UpdateExpr
+        UpdateExpr,
+        RangeExpr,
+        ListExpr,
+        ListComprehensionExpr,
+        DictExpr
     >;
 
     struct Expression {
@@ -281,26 +332,37 @@ void visit_children(AST::Annotation& node, Visitor& visitor) {
 
 template <typename Visitor>
 void visit_children(AST::CallArg& node, Visitor& visitor) {
-    if (node.value) {visit_expression(*node.value, visitor);}
+    if (node.value) visit_expression(*node.value, visitor);
 }
 
 template <typename Visitor>
 void visit_children(AST::FuncArg& node, Visitor& visitor) {
-    if (node.default_value) {visit_expression(*node.default_value, visitor);}
+    if (node.default_value) visit_expression(*node.default_value, visitor);
+}
+
+template <typename Visitor>
+void visit_children(AST::Type& node, Visitor& visitor) {
+    if (node.value) visit_expression(*node.value, visitor);
+    
+    if (!node.subtypes.empty()) {
+        for (AST::Type& type : node.subtypes) visitor.visit(type);
+    }
 }
 
 template <typename Visitor>
 void visit_children(AST::VariableDecl& node, Visitor& visitor) {
-    if (node.init) {visit_expression(*node.init, visitor);}
+    visit_children(node.type, visitor);
+    if (node.init) visit_expression(*node.init, visitor);
 }
 
 template <typename Visitor>
 void visit_children(AST::ReferenceDecl& node, Visitor& visitor) {
-    if (node.reference) {visit_expression(*node.reference, visitor);}
+    if (node.reference) visit_expression(*node.reference, visitor);
 }
 
 template <typename Visitor>
 void visit_children(AST::FunctionDecl& node, Visitor& visitor) {
+    visit_children(node.return_type, visitor);
     for (AST::FuncArg& arg : node.args) {
         visitor.visit(arg);
     }
@@ -370,6 +432,12 @@ void visit_children(AST::CallExpr& node, Visitor& visitor) {
 }
 
 template <typename Visitor>
+void visit_children(AST::IndexExpr& node, Visitor& visitor) {
+    if (node.object) visit_expression(*node.object, visitor);
+    if (node.index) visit_expression(*node.index, visitor);
+}
+
+template <typename Visitor>
 void visit_children(AST::MemberExpr& node, Visitor& visitor) {
     if (node.parent) visit_expression(*node.parent, visitor);
 }
@@ -377,6 +445,40 @@ void visit_children(AST::MemberExpr& node, Visitor& visitor) {
 template <typename Visitor>
 void visit_children(AST::UpdateExpr& node, Visitor& visitor) {
     if (node.target) visit_expression(*node.target, visitor);
+}
+
+template <typename Visitor>
+void visit_children(AST::RangeExpr& node, Visitor& visitor) {
+    if (node.start) visit_expression(*node.start, visitor);
+    if (node.end) visit_expression(*node.end, visitor);
+    if (node.step) visit_expression(*node.step, visitor);
+}
+
+template <typename Visitor>
+void visit_children(AST::ListExpr& node, Visitor& visitor) {
+    for (AST::ExpressionPtr& value : node.values) {
+        visitor.visit(*value);
+    }
+}
+
+template <typename Visitor>
+void visit_children(AST::ListComprehensionExpr& node, Visitor& visitor) {
+    if (node.expression) visit_expression(*node.expression, visitor);
+    if (node.iterable) visit_expression(*node.iterable, visitor);
+    if (node.condition) visit_expression(*node.condition, visitor);
+}
+
+template <typename Visitor>
+void visit_children(AST::DictEntry& node, Visitor& visitor) {
+    if (node.key) visit_expression(*node.key, visitor);
+    if (node.value) visit_expression(*node.value, visitor);
+}
+
+template <typename Visitor>
+void visit_children(AST::DictExpr& node, Visitor& visitor) {
+    for (AST::DictEntry& entry: node.entries) {
+        visitor.visit(entry);
+    }
 }
 
 
@@ -388,6 +490,8 @@ public:
     void visit(AST::Annotation& node);
     void visit(AST::CallArg& node);
     void visit(AST::FuncArg& node);
+    void visit(AST::DictEntry& node);
+    void visit(AST::Type& node);
 
     void visit(AST::VariableDecl& node);
     void visit(AST::ReferenceDecl& node);
@@ -404,8 +508,13 @@ public:
     void visit(AST::BinaryExpr& node);
     void visit(AST::AssignmentExpr& node);
     void visit(AST::CallExpr& node);
+    void visit(AST::IndexExpr& node);
     void visit(AST::MemberExpr& node);
     void visit(AST::UpdateExpr& node);
+    void visit(AST::RangeExpr& node);
+    void visit(AST::ListExpr& node);
+    void visit(AST::ListComprehensionExpr& node);
+    void visit(AST::DictExpr& node);
     void visit(AST::IntegerLiteral& node);
     void visit(AST::FloatLiteral& node);
     void visit(AST::StringLiteral& node);

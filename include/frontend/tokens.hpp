@@ -36,6 +36,8 @@ enum class TokenKind {
     FloatType,
     BoolType,
     StringType,
+    ListType,
+    DictType,
     IDType,
     GroupIDType,
     ControlIDType,
@@ -70,6 +72,8 @@ enum class TokenKind {
     And,
     Or,
     Not,
+    Dot,
+    DoubleDot,
 
     // Single Character Tokens
     LParen,
@@ -78,7 +82,6 @@ enum class TokenKind {
     RBrace,
     LBracket,
     RBracket,
-    Dot,
     Comma,
     Colon,
     Semicolon,

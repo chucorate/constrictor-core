@@ -30,7 +30,6 @@ private:
 
     const Token& peek_token(std::size_t offset = 0) const;
     const Token& consume_token(TokenKind token_kind, std::string error_message);
-    const Token& consume_type();
 
     inline bool check(TokenKind token_kind, std::size_t offset = 0) const;
     inline void consume_end_of_stmt();
@@ -55,6 +54,7 @@ private:
     std::vector<AST::FuncArg> parse_func_args();
     std::vector<AST::StatementPtr> parse_block();
 
+    AST::Type parse_type();
     AST::VariableDecl parse_declaration();
     AST::ReferenceDecl parse_reference();
     AST::FunctionDecl parse_function();
@@ -102,6 +102,7 @@ private:
         {TokenKind::OneIncrement, postfix},
         {TokenKind::OneDecrement, postfix},
         {TokenKind::LParen, postfix},
+        {TokenKind::LBracket, postfix},
         {TokenKind::Dot, postfix},
     };
     const std::unordered_map<TokenKind, BindingPower> prefix_bp = {
@@ -118,6 +119,7 @@ private:
         {TokenKind::Percent, BindingPower{60, 61}},
         {TokenKind::Plus, BindingPower{50, 51}},
         {TokenKind::Minus, BindingPower{50, 51}},
+        {TokenKind::DoubleDot, BindingPower{45, 46}},
         {TokenKind::Less, BindingPower{40, 41}},
         {TokenKind::LEQ, BindingPower{40, 41}},
         {TokenKind::ExitCollision, BindingPower{40, 41}},
@@ -139,5 +141,8 @@ private:
     AST::ExpressionPtr parse_expression(const int min_bp = 0);
     AST::ExpressionPtr parse_prefix();
     AST::ExpressionPtr parse_postfix(AST::ExpressionPtr expression);
+    AST::ExpressionPtr parse_range(AST::ExpressionPtr expression, const int min_bp);
     AST::ExpressionPtr parse_primary();
+    AST::ExpressionPtr parse_list();
+    AST::ExpressionPtr parse_dict();
 };

@@ -38,6 +38,8 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::FloatType: return "FloatType";
         case TokenKind::BoolType: return "BoolType";
         case TokenKind::StringType: return "StringType";
+        case TokenKind::ListType: return "ListType";
+        case TokenKind::DictType: return "DictType";
         case TokenKind::IDType: return "IDType";
         case TokenKind::GroupIDType: return "GroupIDType";
         case TokenKind::ControlIDType: return "ControlIDType";
@@ -72,6 +74,8 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::And: return "And";
         case TokenKind::Or: return "Or";
         case TokenKind::Not: return "Not";
+        case TokenKind::Dot: return "Dot";
+        case TokenKind::DoubleDot: return "DoubleDot";
 
         // Single Character Tokens
         case TokenKind::LParen: return "LParen";
@@ -80,7 +84,6 @@ const std::string_view token_kind_name(TokenKind kind) {
         case TokenKind::RBrace: return "RBrace";
         case TokenKind::LBracket: return "LBracket";
         case TokenKind::RBracket: return "RBracket";
-        case TokenKind::Dot: return "Dot";
         case TokenKind::Comma: return "Comma";
         case TokenKind::Colon: return "Colon";
         case TokenKind::Semicolon: return "Semicolon";
@@ -116,6 +119,8 @@ const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"float", TokenKind::FloatType},
     {"bool", TokenKind::BoolType},
     {"str", TokenKind::StringType},
+    {"list", TokenKind::ListType},
+    {"dict", TokenKind::DictType},
     {"ID", TokenKind::IDType},
     {"GroupID", TokenKind::GroupIDType},
     {"ControlID", TokenKind::ControlIDType},

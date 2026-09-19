@@ -99,8 +99,12 @@ void ASTPrinter::visit(AST::FuncArg& node) {
     write_line("FuncArg(");
 
     depth++;
-    write_line("Type: " + node.type.raw_text);
     write_line("Name: " + node.name.raw_text);
+
+    write_line("Type:");
+    depth++;
+    visit(node.type);
+    depth--;
 
     if (node.default_value) {
         write_line("Default:");
@@ -115,12 +119,58 @@ void ASTPrinter::visit(AST::FuncArg& node) {
 }
 
 
+void ASTPrinter::visit(AST::DictEntry& node) {
+    write_line("DictEntry(");
+
+    depth++;
+    
+    write_line("Key:");
+
+    depth++;
+    if (node.key) visit_expression(*node.key, *this);
+    depth--;
+
+    write_line("Value:");
+
+    depth++;
+    if (node.value) visit_expression(*node.value, *this);
+    depth--;
+
+    depth--;
+
+    write_line(")");
+}
+
+
+void ASTPrinter::visit(AST::Type& node) {
+    write_line("BaseType: " + node.base.raw_text);
+
+    if (node.value) {
+        write_line("Value:");
+        depth++;
+        visit_expression(*node.value, *this);
+        depth--;  
+    } 
+    
+    if (!node.subtypes.empty()) {
+        write_line("Subtypes:");
+        depth++;
+        for (AST::Type& type : node.subtypes) visit(type);
+        depth--;
+    }
+}
+
+
 void ASTPrinter::visit(AST::VariableDecl& node) {
     write_line("VariableDecl(");
 
     depth++;
-    write_line("Type: " + node.type.raw_text);
     write_line("Name: " + node.name.raw_text);
+
+    write_line("Type:");
+    depth++;
+    visit(node.type);
+    depth--;
 
     if (node.init) {
         write_line("Initial value:");
@@ -158,8 +208,13 @@ void ASTPrinter::visit(AST::FunctionDecl& node) {
     write_line("FunctionDecl(");
     
     depth++;
-    write_line("ReturnType: " + node.return_type.raw_text);
     write_line("Name: " + node.name.raw_text);
+
+    write_line("ReturnType:");
+    depth++;
+    visit(node.return_type);
+    depth--;
+
 
     if (!node.args.empty()) {
         write_line("Arguments:");
@@ -400,6 +455,28 @@ void ASTPrinter::visit(AST::CallExpr& node) {
 }
 
 
+void ASTPrinter::visit(AST::IndexExpr& node) {
+    write_line("IndexExpr(");
+    depth++;
+
+    write_line("Object:");
+
+    depth++;
+    if (node.object) visit_expression(*node.object, *this);
+    depth--;
+
+    write_line("Index:");
+
+    depth++;
+    if (node.index) visit_expression(*node.index, *this);
+    depth--;
+    
+    depth--;
+
+    write_line(")");
+}
+
+
 void ASTPrinter::visit(AST::MemberExpr& node) {
     write_line("MemberExpr(");
 
@@ -431,9 +508,105 @@ void ASTPrinter::visit(AST::UpdateExpr& node) {
 
     depth++;
     if (node.target) visit_expression(*node.target, *this);
+    depth--;
 
     depth--;
 
+    write_line(")");
+}
+
+
+void ASTPrinter::visit(AST::RangeExpr& node) {
+    write_line("RangeExpr(");
+    depth++;
+
+    write_line("Start:");
+
+    depth++;
+    if (node.start) visit_expression(*node.start, *this);
+    depth--;
+
+    write_line("End:");
+
+    depth++;
+    if (node.end) visit_expression(*node.end, *this);
+    depth--;
+
+    if (node.step) {
+        write_line("Step:");
+        depth++;
+        visit_expression(*node.step, *this);
+        depth--;
+    }
+    
+    depth--;
+
+    write_line(")");
+}
+
+
+void ASTPrinter::visit(AST::ListExpr& node) {
+    write_line("ListExpr(");
+    depth++;
+
+    if (!node.values.empty()) {
+        write_line("Values:");
+    
+        depth++;
+        for (AST::ExpressionPtr& value : node.values) {
+            visit_expression(*value, *this);
+        }
+        depth--;
+    }
+    
+    depth--;
+
+    write_line(")");
+}
+
+
+void ASTPrinter::visit(AST::ListComprehensionExpr& node) {
+    write_line("ListComprehensionExpr(");
+    depth++;
+
+    write_line("Variable: " + node.variable.raw_text);
+
+    write_line("Expression:");
+    depth++;
+    visit_expression(*node.expression, *this);
+    depth--;
+
+    write_line("Iterable:");
+    depth++;
+    visit_expression(*node.iterable, *this);
+    depth--;
+
+    if (node.condition) {
+        write_line("Condition:");
+    
+        depth++;
+        visit_expression(*node.condition, *this);
+        depth--;
+    }
+    
+    depth--;
+
+    write_line(")");
+}
+
+
+void ASTPrinter::visit(AST::DictExpr& node) {
+    write_line("DictExpr(");
+    depth++;
+
+    if (!node.entries.empty()) {
+        write_line("Entries:");
+    
+        depth++;
+        for (AST::DictEntry& entry : node.entries) visit(entry);
+        depth--;
+    }
+    
     depth--;
 
     write_line(")");

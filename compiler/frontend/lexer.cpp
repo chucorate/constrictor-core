@@ -261,9 +261,17 @@ std::size_t Lexer::read_number(std::size_t &pos) {
         return pos;
     }
 
-    // Get the decimal part after the '.'
     pos++;
-    
+
+    // If two dots are present, Integer & DoubleDot tokens are produced
+    if (pos < source_length && source[pos] == '.') {
+        this->add_token(TokenKind::Integer, current_pos, pos-1);
+
+        pos++;
+        this->add_token(TokenKind::DoubleDot, pos-2, pos);
+        return pos;
+    }
+
     const std::size_t decimal_start = pos;
 
     while (pos < source_length && is_digit(source[pos])) pos++;
@@ -457,11 +465,14 @@ std::size_t Lexer::read_operation(std::size_t &pos) {
             
             return pos;
 
-        // Covers '.', floats without a start
+        // Covers '.', '..', floats without a start
         case '.':
             pos++;
 
-            if (pos < source_length && is_digit(source[pos])) {
+            if (pos < source_length && source[pos] == '.') {
+                pos++;
+                add_token(TokenKind::DoubleDot, current_pos, pos);
+            } else if (pos < source_length && is_digit(source[pos])) {
                 while (pos < source_length && is_digit(source[pos])) pos++;
                 add_error("Floats should start with a digit.", current_pos, pos);
             } else {

@@ -65,15 +65,6 @@ const Token& Parser::consume_token(
 }
 
 
-const Token& Parser::consume_type() {
-    if (is_declaration_starter() || check(TokenKind::Identifier)) {
-        return this->tokens[current++];
-    }
-
-    throw ParseError{"Expected type.", AST::Span{current, current+1}};
-}
-
-
 inline bool Parser::check(TokenKind token_kind, std::size_t offset) const {
     return peek_token(offset).kind == token_kind;
 }
@@ -86,6 +77,8 @@ inline bool Parser::is_declaration_starter() const {
         kind == TokenKind::FloatType ||
         kind == TokenKind::StringType ||
         kind == TokenKind::BoolType ||
+        kind == TokenKind::ListType ||
+        kind == TokenKind::DictType ||
         kind == TokenKind::IDType ||
         kind == TokenKind::GroupIDType ||
         kind == TokenKind::ControlIDType ||
@@ -137,6 +130,8 @@ inline bool Parser::is_expression_starter() const {
         kind == TokenKind::True ||
         kind == TokenKind::False ||
         kind == TokenKind::LParen ||
+        kind == TokenKind::LBracket ||
+        kind == TokenKind::LBrace ||
         kind == TokenKind::Not ||
         kind == TokenKind::Minus ||
         kind == TokenKind::Plus ||
@@ -322,7 +317,7 @@ std::vector<AST::CallArg> Parser::parse_call_args() {
 
 std::vector<AST::FuncArg> Parser::parse_func_args() {
     return parse_parenthesized_list<AST::FuncArg>([this]() {
-        Token type = consume_type();
+        AST::Type type = parse_type();
 
         Token name = consume_token(
             TokenKind::Identifier, "Expected parameter name after parameter type."
@@ -335,7 +330,7 @@ std::vector<AST::FuncArg> Parser::parse_func_args() {
             default_value = parse_expression();
         }
 
-        return AST::FuncArg{type, name, std::move(default_value)};
+        return AST::FuncArg{std::move(type), name, std::move(default_value)};
     });
 }
 
@@ -363,7 +358,7 @@ std::vector<AST::StatementPtr> Parser::parse_block() {
 
 
 AST::VariableDecl Parser::parse_declaration() {
-    const Token type = consume_type();
+    AST::Type type = parse_type();
 
     const Token name = consume_token(
         TokenKind::Identifier, "Expected variable name after type."
@@ -376,7 +371,54 @@ AST::VariableDecl Parser::parse_declaration() {
         init = parse_expression();
     }
 
-    return AST::VariableDecl{name, type, std::move(init)};
+    return AST::VariableDecl{name, std::move(type), std::move(init)};
+}
+
+
+AST::Type Parser::parse_type() {
+    if (!(is_declaration_starter() || check(TokenKind::Identifier))) {
+        throw ParseError{"Expected type.", AST::Span{current, current+1}};
+    }
+
+    AST::Type type;
+    type.base = this->tokens[current++];
+
+    if (check(TokenKind::LBracket)) {
+        consume_token(TokenKind::LBracket, "Expected '[' character for subtype declaration.");
+
+        type.subtypes.push_back(parse_type());
+
+        while (check(TokenKind::Comma)) {
+            consume_token(TokenKind::Comma, "Expected a comma for listing multiple types.");
+            skip_newlines();
+
+            type.subtypes.push_back(parse_type());
+        }
+
+        skip_newlines();
+
+        consume_token(TokenKind::RBracket, "Expected ']' character after declaring a list of types.");
+    }
+
+    if (check(TokenKind::Less)) {
+        consume_token(TokenKind::Less, "Expected '<' character for type value assignments.");
+
+        skip_newlines();
+        if (check(TokenKind::Integer)) {
+            type.value = parse_primary();
+        } else {
+            // TODO: Generalize later if necessary
+            throw ParseError{
+                "Type value assignments can only be integer literals.",
+                AST::Span{current, current+1}
+            };
+        }
+        skip_newlines();
+        
+        consume_token(TokenKind::More, "Expected '>' character after assignment a type value.");
+    }
+
+    return type;
 }
 
 
@@ -421,21 +463,25 @@ AST::FunctionDecl Parser::parse_function() {
 
     skip_newlines();
 
-    Token return_type;
+    AST::Type return_type;
 
     // Void types may be declared optionally with '->', everything else needs it
     if (check(TokenKind::FuncTypeDecl)) {
         consume_token(TokenKind::FuncTypeDecl, "Expected an '->' operator for type declaration.");
+
         return_type = (check(TokenKind::Void)) ?
-            consume_token(TokenKind::Void, "Expected 'void' type.") :
-            consume_type();
+            AST::Type{consume_token(TokenKind::Void, "Expected 'void' type.")} :
+            parse_type();
+
     } else {
-        return_type = Token{"void", TokenKind::Void, SourcePosition{1,0}}; // TODO: Add proper position if needed
+        return_type = AST::Type{
+            Token{"void", TokenKind::Void, SourcePosition{1,0}} // TODO: Add proper position if needed
+        };
     }
     
     std::vector<AST::StatementPtr> body = parse_block();
     
-    return AST::FunctionDecl{return_type, name, std::move(args), std::move(body)};
+    return AST::FunctionDecl{std::move(return_type), name, std::move(args), std::move(body)};
 }
 
 
@@ -539,13 +585,6 @@ AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
 
     while (true) {
         const TokenKind kind = peek_token().kind;
-        const bool is_assignment = is_assignment_operator(kind);
-
-        if (is_assignment && !is_lvalue(*left)) {
-            throw ParseError{
-                "Expression is not assignable.", AST::Span{current, current+1}
-            };
-        }
 
         if (postfix_bp.count(kind) > 0) {
             left = parse_postfix(std::move(left));
@@ -557,6 +596,19 @@ AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
         const auto [left_bp, right_bp] = it->second;
 
         if (left_bp < min_bp) break;
+        
+        if (kind == TokenKind::DoubleDot) {
+            left = parse_range(std::move(left), right_bp);
+            continue;
+        };
+
+        const bool is_assignment = is_assignment_operator(kind);
+
+        if (is_assignment && !is_lvalue(*left)) {
+            throw ParseError{
+                "Expression is not assignable.", AST::Span{current, current+1}
+            };
+        }
 
         const std::size_t start_token = left->span.start_token;
 
@@ -579,6 +631,34 @@ AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
     }
 
     return left;
+}
+
+
+AST::ExpressionPtr Parser::parse_range(AST::ExpressionPtr expression, const int min_bp) {
+    const std::size_t start_token = expression->span.start_token;
+
+    consume_token(TokenKind::DoubleDot, "Expected '..'.");
+
+    AST::ExpressionPtr end = parse_expression(min_bp);
+
+    AST::ExpressionPtr step = nullptr;
+
+    if (check(TokenKind::DoubleDot)) {
+        consume_token(TokenKind::DoubleDot, "Expected '..'.");
+        step = parse_expression(min_bp);
+    }
+
+    if (check(TokenKind::DoubleDot)) {
+        throw ParseError{
+            "Range expressions can contain at most a start, end, and step.",
+            AST::Span{current, current + 1}
+        };
+    }
+
+    return AST::add_expression(
+        AST::RangeExpr{std::move(expression), std::move(end), std::move(step)},
+        AST::Span{start_token, current}
+    );
 }
 
 
@@ -625,6 +705,21 @@ AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
         );
     }
 
+    if (check(TokenKind::LBracket)) {
+        consume_token(TokenKind::LBracket, "Expected '['.");
+
+        skip_newlines();
+        AST::ExpressionPtr index = parse_expression();
+        skip_newlines();
+    
+        consume_token(TokenKind::RBracket, "Expected ']'.");
+
+        return AST::add_expression(
+            AST::IndexExpr{std::move(expression), std::move(index)},
+            AST::Span{start, current}
+        );
+    }
+
     if (check(TokenKind::Dot)) {
         consume_token(TokenKind::Dot, "Expected '.'.");
         Token member = consume_token(
@@ -657,6 +752,108 @@ AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
 }
 
 
+AST::ExpressionPtr Parser::parse_list() {
+    const std::size_t start = current;
+
+    consume_token(TokenKind:: LBracket, "List expressions must be initialized with '['.");
+    skip_newlines();
+
+    if (check(TokenKind::RBracket)) {
+        consume_token(TokenKind::RBracket, "List expressions must end with ']'.");
+        return AST::add_expression(AST::ListExpr{});
+    }
+
+    AST::ExpressionPtr initial_expr = parse_expression();
+    skip_newlines();
+
+    if (check(TokenKind::Comma) || check(TokenKind::RBracket)) {
+        AST::ListExpr list;
+        list.values.push_back(std::move(initial_expr));
+
+        while (check(TokenKind::Comma)) {
+            consume_token(TokenKind::Comma, "Expected ','.");
+
+            skip_newlines();
+            list.values.push_back(parse_expression());
+            skip_newlines();
+        }
+
+        consume_token(TokenKind::RBracket, "List expressions must end with ']'.");
+        return AST::add_expression(std::move(list), AST::Span{start, current});
+    } 
+    
+    if (check(TokenKind::For)) {
+        consume_token(TokenKind::For, "List comprehensions must include the 'for' keyword.");
+        skip_newlines();
+
+        AST::ListComprehensionExpr list_comprehension;
+        list_comprehension.expression = std::move(initial_expr);
+        list_comprehension.variable = consume_token(
+            TokenKind::Identifier, "An identifier must follow the 'for' keyword."
+        );
+
+        skip_newlines();
+        consume_token(TokenKind::In, "The 'in' keyword must follow after the identifier.");
+        skip_newlines();
+
+        list_comprehension.iterable = parse_expression();
+        skip_newlines();
+
+        if (check(TokenKind::If)) {
+            consume_token(TokenKind::If, "Expected 'if' keyword.");
+
+            skip_newlines();
+            list_comprehension.condition = parse_expression();
+            skip_newlines();
+        }
+
+        consume_token(TokenKind::RBracket, "List expressions must end with ']'.");
+        return AST::add_expression(std::move(list_comprehension), AST::Span{start, current});
+    }
+
+    throw ParseError{"Invalid expression while defining a list.", AST::Span{current, current+1}};
+}
+
+
+AST::ExpressionPtr Parser::parse_dict() {
+    const std::size_t start = current;
+
+    consume_token(TokenKind::LBrace, "Dict expressions must be initialized with '{'.");
+    skip_newlines();
+
+    AST::DictExpr dict;
+
+    if (check(TokenKind::RBrace)) {
+        consume_token(TokenKind::RBrace, "Dict expressions must end with '}'.");
+        return AST::add_expression(std::move(dict), AST::Span{start, current});
+    }
+
+    while (true) {
+        AST::ExpressionPtr key = parse_expression();
+
+        skip_newlines();
+        consume_token(TokenKind::Colon, "Expected ':' after dictionary key.");
+        skip_newlines();
+
+        AST::ExpressionPtr value = parse_expression();
+
+        dict.entries.push_back(AST::DictEntry{std::move(key), std::move(value)});
+
+        skip_newlines();
+
+        if (!check(TokenKind::Comma)) break;
+    
+        consume_token(TokenKind::Comma, "Expected ',' between dictionary entries.");
+
+        skip_newlines();
+    }
+
+    consume_token(TokenKind::RBrace, "Dict expressions must end with '}'.");
+
+    return AST::add_expression(std::move(dict), AST::Span{start, current});
+}
+
+
 AST::ExpressionPtr Parser::parse_primary() {
     if (check(TokenKind::LParen)) {
         consume_token(TokenKind::LParen, "Expected '('.");
@@ -669,6 +866,10 @@ AST::ExpressionPtr Parser::parse_primary() {
     }
 
     const std::size_t start = current;
+
+    if (check(TokenKind::LBracket)) return parse_list();
+
+    if (check(TokenKind::LBrace)) return parse_dict();
 
     if (check(TokenKind::Identifier)) return AST::add_expression(
         AST::IdentifierExpr{
