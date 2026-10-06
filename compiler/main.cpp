@@ -31,31 +31,31 @@ int main(int argc, char* argv[]) {
     Lexer lexer(source);
 
     if (!lexer.tokenize()) {
-        lexer.print_errors();
+        lexer.printErrors();
         return 1;
     }
 
     lexer.print();
 
-    const std::vector<Token>& tokens = lexer.get_tokens();
+    const std::vector<Token>& tokens = lexer.getTokens();
 
     // Parsing step
     Parser parser(tokens);
 
     if (!parser.parse()) return 1;
 
-    AST::Root& ast_root = parser.get_root();
+    ast::Root& astRoot = parser.getRoot();
 
-    ASTPrinter ast_printer;
+    AstPrinter astPrinter;
 
-    ast_printer.print(ast_root);
+    astPrinter.print(astRoot);
 
     // Semantic Analysis
-    SemanticAnalyzer semantic_analyzer(ast_root);
+    SemanticAnalyzer semanticAnalyzer(astRoot);
 
-    if (!semantic_analyzer.analyze()) return 1;
+    if (!semanticAnalyzer.analyze()) return 1;
 
-    LookupTable lookup_table = semantic_analyzer.get_lut();
+    LookupTable lookupTable = semanticAnalyzer.getLut();
 
     return 0;
 }

@@ -8,7 +8,7 @@
 
 struct ParseError {
     std::string message;
-    AST::Span span;
+    ast::Span span;
 };
 
 
@@ -16,103 +16,104 @@ class Parser {
 public:
     Parser(const std::vector<Token> &tokens);
     bool parse();
-    AST::Root &get_root();
-    const AST::Root &get_root() const;
-    const std::vector<ParseError> &get_errors() const;
+    ast::Root &getRoot();
+    const ast::Root &getRoot() const;
+    const std::vector<ParseError> &getErrors() const;
 
 private:
-    const std::vector<Token> &tokens;
-    const std::size_t n_tokens;
-    std::size_t current;
+    const std::vector<Token> &m_tokens;
+    const std::size_t m_tokensAmount;
+    std::size_t m_currentTokenPos;
 
-    AST::Root root;
-    std::vector<ParseError> errors;
+    ast::Root m_root;
+    std::vector<ParseError> m_errors;
 
-    const Token& peek_token(std::size_t offset = 0) const;
-    const Token& consume_token(TokenKind token_kind, std::string error_message);
+    const Token& peekToken(std::size_t offset = 0) const;
+    const Token& consumeToken(TokenKind tokenKind, std::string errorMessage);
 
-    inline bool check(TokenKind token_kind, std::size_t offset = 0) const;
-    inline void consume_end_of_stmt();
-    inline void skip_newlines();
+    inline bool check(TokenKind tokenKind, std::size_t offset = 0) const;
+    inline void consumeEndOfStmt();
+    inline void skipNewlines();
 
     // Recursive descent
 
-    inline bool is_end_of_stmt(std::size_t offset = 0) const;
-    inline bool is_function_starter() const;
-    inline bool is_declaration_starter() const;
-    inline bool is_assignment_operator(TokenKind kind) const;
-    inline bool is_expression_starter() const;
-    inline bool is_lvalue(AST::Expression &expression) const;
+    inline bool isEndOfStmt(std::size_t offset = 0) const;
+    inline bool isFunctionStarter() const;
+    inline bool isDeclarationStarter() const;
+    inline bool isAssignmentOperator(TokenKind kind) const;
+    inline bool isExpressionStarter() const;
+    inline bool isLvalue(ast::Expression &expression) const;
 
-    AST::StatementPtr parse_statement(
-        AST::StatementContext context = AST::StatementContext::TopLevel 
+    ast::StatementPtr parseStatement(
+        ast::StatementContext context = ast::StatementContext::TopLevel 
     );
-    AST::StatementValue parse_statement_value(AST::StatementContext context);
+    ast::StatementValue parseStatementValue(ast::StatementContext context);
 
-    std::vector<AST::Annotation> parse_annotations();
-    std::vector<AST::CallArg> parse_call_args();
-    std::vector<AST::FuncArg> parse_func_args();
-    std::vector<AST::StatementPtr> parse_block();
+    std::vector<ast::Annotation> parseAnnotations();
+    std::vector<ast::CallArg> parseCallArgs();
+    std::vector<ast::FuncArg> parseFuncArgs();
+    std::vector<ast::StatementPtr> parseBlock();
 
-    AST::Type parse_type();
-    AST::VariableDecl parse_declaration();
-    AST::ReferenceDecl parse_reference();
-    AST::FunctionDecl parse_function();
-    AST::StatementValue parse_expression_stmt();
-    AST::IfStmt parse_if_stmt();
-    AST::ForStmt parse_for_stmt();
-    AST::WhileStmt parse_while_stmt();
-    AST::OnStmt parse_on_stmt();
-    AST::ReturnStmt parse_return_stmt();
+    ast::Type parseType();
+    ast::VariableDecl parseDeclaration();
+    ast::ReferenceDecl parseReference();
+    ast::FunctionDecl parseFunction();
+    ast::StatementValue parseExpressionStmt();
+    ast::IfStmt parseIfStmt();
+    ast::ForStmt parseForStmt();
+    ast::WhileStmt parseWhileStmt();
+    ast::OnStmt parseOnStmt();
+    ast::ReturnStmt parseReturnStmt();
 
     template <typename ArgType, typename ParseItem>
-    std::vector<ArgType> parse_parenthesized_list(ParseItem parse_arg) {
-        consume_token(TokenKind::LParen, "Argument lists must start with '('.");
+    std::vector<ArgType> parseParenthesisList(ParseItem parseArg) {
+        consumeToken(TokenKind::LParen, "Argument lists must start with '('.");
 
-        skip_newlines();
+        skipNewlines();
 
         std::vector<ArgType> args;
 
         if (check(TokenKind::RParen)) {
-            consume_token(TokenKind::RParen, "Expected ')' after argument list.");
+            consumeToken(TokenKind::RParen, "Expected ')' after argument list.");
             return args;
         }
 
         while (true) {
-            args.push_back(parse_arg());
+            args.push_back(parseArg());
 
-            skip_newlines();
+            skipNewlines();
 
             if (!check(TokenKind::Comma)) break;
-            consume_token(TokenKind::Comma, "Arguments must be delimited with ','.");
+            consumeToken(TokenKind::Comma, "Arguments must be delimited with ','.");
             
-            skip_newlines();
+            skipNewlines();
         }
 
-        consume_token(TokenKind::RParen, "Expected ')' after argument list.");
+        consumeToken(TokenKind::RParen, "Expected ')' after argument list.");
 
         return args;
     }
 
     // Pratt parsing
     struct BindingPower{int left; int right;};
-    BindingPower postfix = BindingPower{100, 101};
-    BindingPower prefix = BindingPower{81, 80};
-    const std::unordered_map<TokenKind, BindingPower> postfix_bp = {
-        {TokenKind::OneIncrement, postfix},
-        {TokenKind::OneDecrement, postfix},
-        {TokenKind::LParen, postfix},
-        {TokenKind::LBracket, postfix},
-        {TokenKind::Dot, postfix},
+    const BindingPower m_postfix = BindingPower{100, 101};
+    const BindingPower m_prefix = BindingPower{81, 80};
+
+    const std::unordered_map<TokenKind, BindingPower> m_postfixBp = {
+        {TokenKind::OneIncrement, m_postfix},
+        {TokenKind::OneDecrement, m_postfix},
+        {TokenKind::LParen, m_postfix},
+        {TokenKind::LBracket, m_postfix},
+        {TokenKind::Dot, m_postfix},
     };
-    const std::unordered_map<TokenKind, BindingPower> prefix_bp = {
-        {TokenKind::OneIncrement, prefix},
-        {TokenKind::OneDecrement, prefix},
-        {TokenKind::Not, prefix},
-        {TokenKind::Plus, prefix},
-        {TokenKind::Minus, prefix},
+    const std::unordered_map<TokenKind, BindingPower> m_prefixBp = {
+        {TokenKind::OneIncrement, m_prefix},
+        {TokenKind::OneDecrement, m_prefix},
+        {TokenKind::Not, m_prefix},
+        {TokenKind::Plus, m_prefix},
+        {TokenKind::Minus, m_prefix},
     };
-    const std::unordered_map<TokenKind, BindingPower> infix_bp = {
+    const std::unordered_map<TokenKind, BindingPower> m_infixBp = {
         {TokenKind::Power, BindingPower{91, 90}},
         {TokenKind::Star, BindingPower{60, 61}},
         {TokenKind::Slash, BindingPower{60, 61}},
@@ -138,11 +139,11 @@ private:
         {TokenKind::ModAssign, BindingPower{1, 0}},
     };
 
-    AST::ExpressionPtr parse_expression(const int min_bp = 0);
-    AST::ExpressionPtr parse_prefix();
-    AST::ExpressionPtr parse_postfix(AST::ExpressionPtr expression);
-    AST::ExpressionPtr parse_range(AST::ExpressionPtr expression, const int min_bp);
-    AST::ExpressionPtr parse_primary();
-    AST::ExpressionPtr parse_list();
-    AST::ExpressionPtr parse_dict();
+    ast::ExpressionPtr parseExpression(const int minBp = 0);
+    ast::ExpressionPtr parsePrefix();
+    ast::ExpressionPtr parsePostfix(ast::ExpressionPtr expression);
+    ast::ExpressionPtr parseRange(ast::ExpressionPtr expression, const int minBp);
+    ast::ExpressionPtr parsePrimary();
+    ast::ExpressionPtr parseList();
+    ast::ExpressionPtr parseDict();
 };

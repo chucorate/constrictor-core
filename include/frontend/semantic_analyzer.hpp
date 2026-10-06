@@ -6,10 +6,10 @@
 
 class SemanticAnalyzer {
 public:
-    SemanticAnalyzer(const AST::Root& ast_root);
+    SemanticAnalyzer(const ast::Root& astRoot);
     bool analyze();
-    const LookupTable& get_lut() const;
+    const LookupTable& getLut() const;
     
 private:
-    LookupTable lookup_table;
+    LookupTable m_lookupTable;
 };

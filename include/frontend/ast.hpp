@@ -8,10 +8,10 @@
 #include "frontend/tokens.hpp"
 
 
-namespace AST{
+namespace ast{
     struct Span {
-        std::size_t start_token;
-        std::size_t end_token;
+        std::size_t startToken;
+        std::size_t endToken;
     };
 
     struct Statement;
@@ -51,12 +51,12 @@ namespace AST{
     struct FuncArg {
         Type type;
         Token name;
-        ExpressionPtr default_value;
+        ExpressionPtr defaultValue;
     };
 
 
     struct FunctionDecl {
-        Type return_type;
+        Type returnType;
         Token name;
         std::vector<FuncArg> args;
         std::vector<StatementPtr> body;
@@ -65,8 +65,8 @@ namespace AST{
 
     struct IfStmt {
         ExpressionPtr condition;
-        std::vector<StatementPtr> if_body;
-        std::vector<StatementPtr> else_body;
+        std::vector<StatementPtr> ifBody;
+        std::vector<StatementPtr> elseBody;
     };
 
 
@@ -166,20 +166,20 @@ namespace AST{
 
     struct UnaryExpr {
         ExpressionPtr expression;
-        Token operator_token;
+        Token operatorToken;
     };
 
 
     struct BinaryExpr {
         ExpressionPtr left;
-        Token operator_token;
+        Token operatorToken;
         ExpressionPtr right;
     };
     
     
     struct AssignmentExpr {
         ExpressionPtr target;
-        Token operator_token;
+        Token operatorToken;
         ExpressionPtr value;
     };
 
@@ -210,7 +210,7 @@ namespace AST{
 
     struct UpdateExpr {
         ExpressionPtr target;
-        Token operator_token;
+        Token operatorToken;
         UpdateOrder order;
     };
 
@@ -281,9 +281,9 @@ namespace AST{
         std::vector<StatementPtr> statements;
     };
 
-    ExpressionPtr add_expression(ExpressionValue value, Span span = Span{0, 1});
+    ExpressionPtr addExpression(ExpressionValue value, Span span = Span{0, 1});
 
-    StatementPtr add_statement(
+    StatementPtr addStatement(
         StatementValue value,
         std::vector<Annotation> annotations = {},
         StatementContext context = StatementContext::TopLevel,
@@ -296,15 +296,15 @@ namespace AST{
 
 
 template <typename Visitor>
-void visit_block(std::vector<AST::StatementPtr> &block, Visitor& visitor) {
-    for (auto& statement_ptr : block) {
-        if (statement_ptr) visit_statement(*statement_ptr, visitor);
+void visitBlock(std::vector<ast::StatementPtr> &block, Visitor& visitor) {
+    for (auto& statementPtr : block) {
+        if (statementPtr) visitStatement(*statementPtr, visitor);
     }
 }
 
 template <typename Visitor>
-void visit_statement(AST::Statement& statement, Visitor& visitor) {
-    for (AST::Annotation& annotation : statement.annotations) {
+void visitStatement(ast::Statement& statement, Visitor& visitor) {
+    for (ast::Annotation& annotation : statement.annotations) {
         visitor.visit(annotation);
     }
     std::visit(
@@ -314,7 +314,7 @@ void visit_statement(AST::Statement& statement, Visitor& visitor) {
 }
 
 template <typename Visitor>
-void visit_expression(AST::Expression& expression, Visitor& visitor) {
+void visitExpression(ast::Expression& expression, Visitor& visitor) {
     std::visit(
         [&visitor](auto& value) {visitor.visit(value);},
         expression.value
@@ -324,204 +324,204 @@ void visit_expression(AST::Expression& expression, Visitor& visitor) {
 // Functions for searching for children depending on the AST node type
 
 template <typename Visitor>
-void visit_children(AST::Annotation& node, Visitor& visitor) {
-    for (AST::CallArg& arg : node.args) {
+void visitChildren(ast::Annotation& node, Visitor& visitor) {
+    for (ast::CallArg& arg : node.args) {
         visitor.visit(arg);
     }
 }
 
 template <typename Visitor>
-void visit_children(AST::CallArg& node, Visitor& visitor) {
-    if (node.value) visit_expression(*node.value, visitor);
+void visitChildren(ast::CallArg& node, Visitor& visitor) {
+    if (node.value) visitExpression(*node.value, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::FuncArg& node, Visitor& visitor) {
-    if (node.default_value) visit_expression(*node.default_value, visitor);
+void visitChildren(ast::FuncArg& node, Visitor& visitor) {
+    if (node.defaultValue) visitExpression(*node.defaultValue, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::Type& node, Visitor& visitor) {
-    if (node.value) visit_expression(*node.value, visitor);
+void visitChildren(ast::Type& node, Visitor& visitor) {
+    if (node.value) visitExpression(*node.value, visitor);
     
     if (!node.subtypes.empty()) {
-        for (AST::Type& type : node.subtypes) visitor.visit(type);
+        for (ast::Type& type : node.subtypes) visitor.visit(type);
     }
 }
 
 template <typename Visitor>
-void visit_children(AST::VariableDecl& node, Visitor& visitor) {
-    visit_children(node.type, visitor);
-    if (node.init) visit_expression(*node.init, visitor);
+void visitChildren(ast::VariableDecl& node, Visitor& visitor) {
+    visitChildren(node.type, visitor);
+    if (node.init) visitExpression(*node.init, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::ReferenceDecl& node, Visitor& visitor) {
-    if (node.reference) visit_expression(*node.reference, visitor);
+void visitChildren(ast::ReferenceDecl& node, Visitor& visitor) {
+    if (node.reference) visitExpression(*node.reference, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::FunctionDecl& node, Visitor& visitor) {
-    visit_children(node.return_type, visitor);
-    for (AST::FuncArg& arg : node.args) {
+void visitChildren(ast::FunctionDecl& node, Visitor& visitor) {
+    visitChildren(node.returnType, visitor);
+    for (ast::FuncArg& arg : node.args) {
         visitor.visit(arg);
     }
 
-    visit_block(node.body, visitor);
+    visitBlock(node.body, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::IfStmt& node, Visitor& visitor) {
-    if (node.condition) visit_expression(*node.condition, visitor);
-    visit_block(node.if_body, visitor);
-    visit_block(node.else_body, visitor);
+void visitChildren(ast::IfStmt& node, Visitor& visitor) {
+    if (node.condition) visitExpression(*node.condition, visitor);
+    visitBlock(node.ifBody, visitor);
+    visitBlock(node.elseBody, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::ForStmt& node, Visitor& visitor) {
-    if (node.iterable) visit_expression(*node.iterable, visitor);
-    visit_block(node.body, visitor);
+void visitChildren(ast::ForStmt& node, Visitor& visitor) {
+    if (node.iterable) visitExpression(*node.iterable, visitor);
+    visitBlock(node.body, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::WhileStmt& node, Visitor& visitor) {
-    if (node.condition) visit_expression(*node.condition, visitor);
-    visit_block(node.body, visitor);
+void visitChildren(ast::WhileStmt& node, Visitor& visitor) {
+    if (node.condition) visitExpression(*node.condition, visitor);
+    visitBlock(node.body, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::OnStmt& node, Visitor& visitor) {
-    if (node.event) visit_expression(*node.event, visitor);
-    visit_block(node.body, visitor);
+void visitChildren(ast::OnStmt& node, Visitor& visitor) {
+    if (node.event) visitExpression(*node.event, visitor);
+    visitBlock(node.body, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::ReturnStmt& node, Visitor& visitor){    
-    if (node.value) visit_expression(*node.value, visitor);
+void visitChildren(ast::ReturnStmt& node, Visitor& visitor){    
+    if (node.value) visitExpression(*node.value, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::ExpressionStmt& node, Visitor& visitor) {
-    if (node.expression) visit_expression(*node.expression, visitor);
+void visitChildren(ast::ExpressionStmt& node, Visitor& visitor) {
+    if (node.expression) visitExpression(*node.expression, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::UnaryExpr& node, Visitor& visitor) {
-    if (node.expression) visit_expression(*node.expression, visitor);
+void visitChildren(ast::UnaryExpr& node, Visitor& visitor) {
+    if (node.expression) visitExpression(*node.expression, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::BinaryExpr& node, Visitor& visitor) {
-    if (node.left) visit_expression(*node.left, visitor);
-    if (node.right) visit_expression(*node.right, visitor);
+void visitChildren(ast::BinaryExpr& node, Visitor& visitor) {
+    if (node.left) visitExpression(*node.left, visitor);
+    if (node.right) visitExpression(*node.right, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::AssignmentExpr& node, Visitor& visitor) {
-    if (node.target) visit_expression(*node.target, visitor);
-    if (node.value) visit_expression(*node.value, visitor);
+void visitChildren(ast::AssignmentExpr& node, Visitor& visitor) {
+    if (node.target) visitExpression(*node.target, visitor);
+    if (node.value) visitExpression(*node.value, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::CallExpr& node, Visitor& visitor) {
-    if (node.callee) visit_expression(*node.callee, visitor);
+void visitChildren(ast::CallExpr& node, Visitor& visitor) {
+    if (node.callee) visitExpression(*node.callee, visitor);
 
-    for (AST::CallArg& arg : node.args) {
+    for (ast::CallArg& arg : node.args) {
         visitor.visit(arg);
     }
 }
 
 template <typename Visitor>
-void visit_children(AST::IndexExpr& node, Visitor& visitor) {
-    if (node.object) visit_expression(*node.object, visitor);
-    if (node.index) visit_expression(*node.index, visitor);
+void visitChildren(ast::IndexExpr& node, Visitor& visitor) {
+    if (node.object) visitExpression(*node.object, visitor);
+    if (node.index) visitExpression(*node.index, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::MemberExpr& node, Visitor& visitor) {
-    if (node.parent) visit_expression(*node.parent, visitor);
+void visitChildren(ast::MemberExpr& node, Visitor& visitor) {
+    if (node.parent) visitExpression(*node.parent, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::UpdateExpr& node, Visitor& visitor) {
-    if (node.target) visit_expression(*node.target, visitor);
+void visitChildren(ast::UpdateExpr& node, Visitor& visitor) {
+    if (node.target) visitExpression(*node.target, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::RangeExpr& node, Visitor& visitor) {
-    if (node.start) visit_expression(*node.start, visitor);
-    if (node.end) visit_expression(*node.end, visitor);
-    if (node.step) visit_expression(*node.step, visitor);
+void visitChildren(ast::RangeExpr& node, Visitor& visitor) {
+    if (node.start) visitExpression(*node.start, visitor);
+    if (node.end) visitExpression(*node.end, visitor);
+    if (node.step) visitExpression(*node.step, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::ListExpr& node, Visitor& visitor) {
-    for (AST::ExpressionPtr& value : node.values) {
+void visitChildren(ast::ListExpr& node, Visitor& visitor) {
+    for (ast::ExpressionPtr& value : node.values) {
         visitor.visit(*value);
     }
 }
 
 template <typename Visitor>
-void visit_children(AST::ListComprehensionExpr& node, Visitor& visitor) {
-    if (node.expression) visit_expression(*node.expression, visitor);
-    if (node.iterable) visit_expression(*node.iterable, visitor);
-    if (node.condition) visit_expression(*node.condition, visitor);
+void visitChildren(ast::ListComprehensionExpr& node, Visitor& visitor) {
+    if (node.expression) visitExpression(*node.expression, visitor);
+    if (node.iterable) visitExpression(*node.iterable, visitor);
+    if (node.condition) visitExpression(*node.condition, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::DictEntry& node, Visitor& visitor) {
-    if (node.key) visit_expression(*node.key, visitor);
-    if (node.value) visit_expression(*node.value, visitor);
+void visitChildren(ast::DictEntry& node, Visitor& visitor) {
+    if (node.key) visitExpression(*node.key, visitor);
+    if (node.value) visitExpression(*node.value, visitor);
 }
 
 template <typename Visitor>
-void visit_children(AST::DictExpr& node, Visitor& visitor) {
-    for (AST::DictEntry& entry: node.entries) {
+void visitChildren(ast::DictExpr& node, Visitor& visitor) {
+    for (ast::DictEntry& entry: node.entries) {
         visitor.visit(entry);
     }
 }
 
 
-class ASTPrinter {
+class AstPrinter {
 public:
-    void print(AST::Root& root);
-    const std::string& get_output() const;
+    void print(ast::Root& root);
+    const std::string& getOutput() const;
 
-    void visit(AST::Annotation& node);
-    void visit(AST::CallArg& node);
-    void visit(AST::FuncArg& node);
-    void visit(AST::DictEntry& node);
-    void visit(AST::Type& node);
+    void visit(ast::Annotation& node);
+    void visit(ast::CallArg& node);
+    void visit(ast::FuncArg& node);
+    void visit(ast::DictEntry& node);
+    void visit(ast::Type& node);
 
-    void visit(AST::VariableDecl& node);
-    void visit(AST::ReferenceDecl& node);
-    void visit(AST::FunctionDecl& node);
-    void visit(AST::IfStmt& node);
-    void visit(AST::ForStmt& node);
-    void visit(AST::WhileStmt& node);
-    void visit(AST::OnStmt& node);
-    void visit(AST::ReturnStmt& node);
-    void visit(AST::ExpressionStmt& node);
+    void visit(ast::VariableDecl& node);
+    void visit(ast::ReferenceDecl& node);
+    void visit(ast::FunctionDecl& node);
+    void visit(ast::IfStmt& node);
+    void visit(ast::ForStmt& node);
+    void visit(ast::WhileStmt& node);
+    void visit(ast::OnStmt& node);
+    void visit(ast::ReturnStmt& node);
+    void visit(ast::ExpressionStmt& node);
     
-    void visit(AST::IdentifierExpr& node);
-    void visit(AST::UnaryExpr& node);
-    void visit(AST::BinaryExpr& node);
-    void visit(AST::AssignmentExpr& node);
-    void visit(AST::CallExpr& node);
-    void visit(AST::IndexExpr& node);
-    void visit(AST::MemberExpr& node);
-    void visit(AST::UpdateExpr& node);
-    void visit(AST::RangeExpr& node);
-    void visit(AST::ListExpr& node);
-    void visit(AST::ListComprehensionExpr& node);
-    void visit(AST::DictExpr& node);
-    void visit(AST::IntegerLiteral& node);
-    void visit(AST::FloatLiteral& node);
-    void visit(AST::StringLiteral& node);
-    void visit(AST::BoolLiteral& node);
+    void visit(ast::IdentifierExpr& node);
+    void visit(ast::UnaryExpr& node);
+    void visit(ast::BinaryExpr& node);
+    void visit(ast::AssignmentExpr& node);
+    void visit(ast::CallExpr& node);
+    void visit(ast::IndexExpr& node);
+    void visit(ast::MemberExpr& node);
+    void visit(ast::UpdateExpr& node);
+    void visit(ast::RangeExpr& node);
+    void visit(ast::ListExpr& node);
+    void visit(ast::ListComprehensionExpr& node);
+    void visit(ast::DictExpr& node);
+    void visit(ast::IntegerLiteral& node);
+    void visit(ast::FloatLiteral& node);
+    void visit(ast::StringLiteral& node);
+    void visit(ast::BoolLiteral& node);
 
 private:
-    std::string output;
-    std::size_t depth = 0;
-    void write_line(const std::string& value);
+    std::string m_output;
+    std::size_t m_treeDepth = 0;
+    void writeLine(const std::string& value);
 };

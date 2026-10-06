@@ -17,19 +17,19 @@ struct DataRow{
     std::string identifier;
     DataType type;
     TokenKind kind;
-    SourcePosition declaration_pos;
-    std::vector<SourcePosition> usage_pos;
-    const AST::StatementPtr* location;
-    std::size_t scope_level;
+    SourcePosition declarationPos;
+    std::vector<SourcePosition> usagePos;
+    const ast::StatementPtr* location;
+    std::size_t scopeLevel;
 };
 
 
 class Scope{
 public:
-    std::shared_ptr<Scope> parent;
-    std::unordered_map<std::string, DataRow> lut;
+    std::shared_ptr<Scope> m_parent;
+    std::unordered_map<std::string, DataRow> m_lut;
 
-    Scope(std::shared_ptr<Scope> parent = nullptr) : parent(parent) {}
+    Scope(std::shared_ptr<Scope> parent = nullptr) : m_parent(parent) {}
 };
 
 
@@ -37,18 +37,18 @@ class LookupTable{
 public:
     LookupTable();
 
-    void enter_scope();
-    void exit_scope();
+    void enterScope();
+    void exitScope();
 
-    bool insert_declaration(
+    bool insertDeclaration(
         const Token &identifier, 
         const DataType &type,
-        const Token &kind_token, 
-        const AST::StatementPtr* location
+        const Token &kindToken, 
+        const ast::StatementPtr* location
     );
 
 
 private:
-    std::shared_ptr<Scope> current_scope;
-    std::size_t scope_level;
+    std::shared_ptr<Scope> m_currentScope;
+    std::size_t m_scopeLevel;
 };

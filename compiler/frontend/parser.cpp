@@ -12,66 +12,66 @@
 
 
 Parser::Parser(const std::vector<Token> &tokens) :
-    tokens(tokens), n_tokens(tokens.size()), current(0) {
-        const std::size_t eof_occurrences = std::count_if(tokens.begin(), tokens.end(), [](const Token& token) {
+    m_tokens(tokens), m_tokensAmount(tokens.size()), m_currentTokenPos(0) {
+        const std::size_t eofOccurrences = std::count_if(tokens.begin(), tokens.end(), [](const Token& token) {
             return token.kind == TokenKind::EndOfFile;
         });
 
-        if (eof_occurrences == 0) {
+        if (eofOccurrences == 0) {
             throw std::invalid_argument("Token list must include an EOF token in order to begin parsing.");
-        } else if (eof_occurrences > 1) {
+        } else if (eofOccurrences > 1) {
             throw std::invalid_argument("Token list must have exactly one EOF token in order to begin parsing.");
-        } else if (tokens[n_tokens-1].kind != TokenKind::EndOfFile) {
+        } else if (tokens[m_tokensAmount-1].kind != TokenKind::EndOfFile) {
             throw std::invalid_argument("EOF token must be at the end of the token list.");
         }
     }
 
 
-AST::Root& Parser::get_root(){
-    return this->root;
+ast::Root& Parser::getRoot(){
+    return m_root;
 }
 
 
-const AST::Root& Parser::get_root() const{
-    return this->root;
+const ast::Root& Parser::getRoot() const{
+    return m_root;
 }
 
 
-const std::vector<ParseError>& Parser::get_errors() const{
-    return this->errors;
+const std::vector<ParseError>& Parser::getErrors() const{
+    return m_errors;
 }
 
 
 // Helpers
 
 
-const Token& Parser::peek_token(std::size_t offset) const {
-    std::size_t pos = current + offset;
-    if (pos >= n_tokens) return this->tokens.back(); 
-    return this->tokens[pos];
+const Token& Parser::peekToken(std::size_t offset) const {
+    std::size_t pos = m_currentTokenPos + offset;
+    if (pos >= m_tokensAmount) return m_tokens.back(); 
+    return m_tokens[pos];
 }
 
 
-const Token& Parser::consume_token(
-    TokenKind token_kind,
-    std::string error_message
+const Token& Parser::consumeToken(
+    TokenKind tokenKind,
+    std::string errorMessage
 ) {
     // TODO: Improve error messages's span across all parser functions
-    if (!check(token_kind)) {
-        throw ParseError{error_message, AST::Span{current, current+1}};  
+    if (!check(tokenKind)) {
+        throw ParseError{errorMessage, ast::Span{m_currentTokenPos, m_currentTokenPos+1}};  
     }
 
-    return this->tokens[current++];
+    return m_tokens[m_currentTokenPos++];
 }
 
 
-inline bool Parser::check(TokenKind token_kind, std::size_t offset) const {
-    return peek_token(offset).kind == token_kind;
+inline bool Parser::check(TokenKind tokenKind, std::size_t offset) const {
+    return peekToken(offset).kind == tokenKind;
 }
 
 
-inline bool Parser::is_declaration_starter() const {
-    const TokenKind kind = peek_token().kind;
+inline bool Parser::isDeclarationStarter() const {
+    const TokenKind kind = peekToken().kind;
     if (
         kind == TokenKind::IntType ||
         kind == TokenKind::FloatType ||
@@ -93,7 +93,7 @@ inline bool Parser::is_declaration_starter() const {
 }
 
 
-inline bool Parser::is_assignment_operator(TokenKind kind) const {
+inline bool Parser::isAssignmentOperator(TokenKind kind) const {
     return (
         kind == TokenKind::Assign ||
         kind == TokenKind::AddAssign ||
@@ -105,8 +105,8 @@ inline bool Parser::is_assignment_operator(TokenKind kind) const {
 }
 
 
-inline bool Parser::is_end_of_stmt(std::size_t offset) const {
-    const TokenKind kind = peek_token(offset).kind;
+inline bool Parser::isEndOfStmt(std::size_t offset) const {
+    const TokenKind kind = peekToken(offset).kind;
     return (
         kind == TokenKind::Newline ||
         kind == TokenKind::Semicolon ||
@@ -115,13 +115,13 @@ inline bool Parser::is_end_of_stmt(std::size_t offset) const {
 }
 
 
-inline bool Parser::is_function_starter() const {
-    return peek_token().kind == TokenKind::Function;
+inline bool Parser::isFunctionStarter() const {
+    return peekToken().kind == TokenKind::Function;
 }
 
 
-inline bool Parser::is_expression_starter() const {
-    const TokenKind kind = peek_token().kind;
+inline bool Parser::isExpressionStarter() const {
+    const TokenKind kind = peekToken().kind;
     return (
         kind == TokenKind::Identifier ||
         kind == TokenKind::Integer ||
@@ -141,38 +141,38 @@ inline bool Parser::is_expression_starter() const {
 }
 
 
-inline bool Parser::is_lvalue(AST::Expression &expression) const {
+inline bool Parser::isLvalue(ast::Expression &expression) const {
     return (
-        std::holds_alternative<AST::MemberExpr>(expression.value) ||
-        std::holds_alternative<AST::IdentifierExpr>(expression.value)
+        std::holds_alternative<ast::MemberExpr>(expression.value) ||
+        std::holds_alternative<ast::IdentifierExpr>(expression.value)
     );
 }
 
 
-inline void Parser::consume_end_of_stmt() {
+inline void Parser::consumeEndOfStmt() {
     if (check(TokenKind::Semicolon)) {
-        consume_token(TokenKind::Semicolon, "Expected ';'.");
-        skip_newlines();
+        consumeToken(TokenKind::Semicolon, "Expected ';'.");
+        skipNewlines();
         return;
     }
     if (check(TokenKind::EndOfFile)) {
-        consume_token(TokenKind::EndOfFile, "End of file.");
+        consumeToken(TokenKind::EndOfFile, "End of file.");
         return;
     }
-    consume_token(
+    consumeToken(
         TokenKind::Newline, "Expected newline or ';' after statement."
     );
-    skip_newlines();
+    skipNewlines();
 }
 
 
-inline void Parser::skip_newlines() {
+inline void Parser::skipNewlines() {
     while (check(TokenKind::Newline) || check(TokenKind::SimpleComment)) {
         if (check(TokenKind::Newline)) {
-            consume_token(TokenKind::Newline, "Expected newline.");
+            consumeToken(TokenKind::Newline, "Expected newline.");
         } else {
             // TODO: Capture comments so they appear on the output level string
-            consume_token(TokenKind::SimpleComment, "Expected comment.");
+            consumeToken(TokenKind::SimpleComment, "Expected comment.");
         }
     }
 }
@@ -185,170 +185,170 @@ bool Parser::parse() {
     // TODO: Add multiple error handling
     try {
         while (!check(TokenKind::EndOfFile)) {
-            skip_newlines();
+            skipNewlines();
             if (check(TokenKind::EndOfFile)) break;
         
-            root.statements.push_back(parse_statement());
+            m_root.statements.push_back(parseStatement());
         }
     } catch (const ParseError& error) {
-        errors.push_back(error);
+        m_errors.push_back(error);
         
         std::cerr << "Parsing error: " << error.message << std::endl;
 
         auto [start, end] = error.span;
-        end = std::min(error.span.end_token, tokens.size());
+        end = std::min(error.span.endToken, m_tokens.size());
         
         for (std::size_t i = start; i < end; i++) {
-            const Token& token = tokens[i];
-            std::cerr << "Parse error at token " << token.raw_text
-            << ", line " << token.src_pos.line;
+            const Token& token = m_tokens[i];
+            std::cerr << "Parse error at token " << token.rawText
+            << ", line " << token.srcPos.line;
         }
     }
 
-    return errors.empty();
+    return m_errors.empty();
 }
 
 
-AST::StatementPtr Parser::parse_statement(AST::StatementContext context) {
-    const std::size_t start_token = this->current;
+ast::StatementPtr Parser::parseStatement(ast::StatementContext context) {
+    const std::size_t startToken = this->m_currentTokenPos;
 
-    std::vector<AST::Annotation> annotations = parse_annotations();
+    std::vector<ast::Annotation> annotations = parseAnnotations();
 
-    AST::StatementValue value = parse_statement_value(context);
+    ast::StatementValue value = parseStatementValue(context);
 
-    return std::make_unique<AST::Statement>(
-        AST::Statement{
+    return std::make_unique<ast::Statement>(
+        ast::Statement{
             std::move(annotations), 
             std::move(value), 
             context,
-            AST::Span{start_token, current}
+            ast::Span{startToken, m_currentTokenPos}
         }
     );
 }
 
 
-AST::StatementValue Parser::parse_statement_value(AST::StatementContext context) {
-    if (check(TokenKind::If)) return parse_if_stmt();
-    if (check(TokenKind::For)) return parse_for_stmt();
-    if (check(TokenKind::While)) return parse_while_stmt();
-    if (check(TokenKind::On)) return parse_on_stmt();
+ast::StatementValue Parser::parseStatementValue(ast::StatementContext context) {
+    if (check(TokenKind::If)) return parseIfStmt();
+    if (check(TokenKind::For)) return parseForStmt();
+    if (check(TokenKind::While)) return parseWhileStmt();
+    if (check(TokenKind::On)) return parseOnStmt();
 
     if (check(TokenKind::Return)) {
-        AST::ReturnStmt statement = parse_return_stmt();
-        consume_end_of_stmt();
+        ast::ReturnStmt statement = parseReturnStmt();
+        consumeEndOfStmt();
         return statement;
     }
 
-    if (is_function_starter()) {
-        if (context != AST::StatementContext::TopLevel) {
+    if (isFunctionStarter()) {
+        if (context != ast::StatementContext::TopLevel) {
             throw ParseError{
                 "Function declarations are only allowed at the top level.",
-                AST::Span{current, current+1}
+                ast::Span{m_currentTokenPos, m_currentTokenPos+1}
             };
         }
-        return parse_function();
+        return parseFunction();
     }
 
-    if (is_declaration_starter()) {
-        AST::VariableDecl statement = parse_declaration();
-        consume_end_of_stmt();
+    if (isDeclarationStarter()) {
+        ast::VariableDecl statement = parseDeclaration();
+        consumeEndOfStmt();
         return statement;
     }
     
     if (check(TokenKind::Ref)) {
-        AST::ReferenceDecl statement = parse_reference();
-        consume_end_of_stmt();
+        ast::ReferenceDecl statement = parseReference();
+        consumeEndOfStmt();
         return statement;
     }
 
-    if (is_expression_starter()) {
-        AST::StatementValue statement = parse_expression_stmt();
-        consume_end_of_stmt();
+    if (isExpressionStarter()) {
+        ast::StatementValue statement = parseExpressionStmt();
+        consumeEndOfStmt();
         return statement;
     }
 
-    throw ParseError{"Expected a statement.", AST::Span{current, current+1}};
+    throw ParseError{"Expected a statement.", ast::Span{m_currentTokenPos, m_currentTokenPos+1}};
 }
 
 
-std::vector<AST::Annotation> Parser::parse_annotations() {
-    std::vector<AST::Annotation> annotations;
+std::vector<ast::Annotation> Parser::parseAnnotations() {
+    std::vector<ast::Annotation> annotations;
     
     while (check(TokenKind::Annotation)) {
-        AST::Annotation annotation;
+        ast::Annotation annotation;
 
-        consume_token(TokenKind::Annotation, "Expected '@'.");
-        Token annotation_token = consume_token(
+        consumeToken(TokenKind::Annotation, "Expected '@'.");
+        Token annotationToken = consumeToken(
             TokenKind::Identifier, "Expected an annotation name after '@'."
         );
 
-        std::vector<AST::CallArg> args;
+        std::vector<ast::CallArg> args;
 
-        if (check(TokenKind::LParen)) args = parse_call_args();
+        if (check(TokenKind::LParen)) args = parseCallArgs();
 
-        annotations.push_back(AST::Annotation{
-            annotation_token, std::move(args)
+        annotations.push_back(ast::Annotation{
+            annotationToken, std::move(args)
         });
-        consume_end_of_stmt();
+        consumeEndOfStmt();
     }
 
     return annotations;
 }
 
 
-std::vector<AST::CallArg> Parser::parse_call_args() {
-    return parse_parenthesized_list<AST::CallArg>([this]() {
+std::vector<ast::CallArg> Parser::parseCallArgs() {
+    return parseParenthesisList<ast::CallArg>([this]() {
         std::optional<Token> name;
 
         if (check(TokenKind::Identifier) && check(TokenKind::Assign, 1)) {
-            name = consume_token(
+            name = consumeToken(
                 TokenKind::Identifier, 
                 "Expected argument name identifier."
             );
-            consume_token(
+            consumeToken(
                 TokenKind::Assign, "Expected '=' after argument assignment."
             );
         } 
 
-        return AST::CallArg{std::move(name), parse_expression()};
+        return ast::CallArg{std::move(name), parseExpression()};
     });
 }
 
 
-std::vector<AST::FuncArg> Parser::parse_func_args() {
-    return parse_parenthesized_list<AST::FuncArg>([this]() {
-        AST::Type type = parse_type();
+std::vector<ast::FuncArg> Parser::parseFuncArgs() {
+    return parseParenthesisList<ast::FuncArg>([this]() {
+        ast::Type type = parseType();
 
-        Token name = consume_token(
+        Token name = consumeToken(
             TokenKind::Identifier, "Expected parameter name after parameter type."
         );
 
-        AST::ExpressionPtr default_value = nullptr;
+        ast::ExpressionPtr defaultValue = nullptr;
 
         if (check(TokenKind::Assign)) {
-            consume_token(TokenKind::Assign, "Expected '='.");
-            default_value = parse_expression();
+            consumeToken(TokenKind::Assign, "Expected '='.");
+            defaultValue = parseExpression();
         }
 
-        return AST::FuncArg{std::move(type), name, std::move(default_value)};
+        return ast::FuncArg{std::move(type), name, std::move(defaultValue)};
     });
 }
 
 
-std::vector<AST::StatementPtr> Parser::parse_block() {
-    skip_newlines();
+std::vector<ast::StatementPtr> Parser::parseBlock() {
+    skipNewlines();
 
-    consume_token(TokenKind::LBrace, "Expected '{' before block.");
+    consumeToken(TokenKind::LBrace, "Expected '{' before block.");
 
-    std::vector<AST::StatementPtr> body;
-    skip_newlines();
+    std::vector<ast::StatementPtr> body;
+    skipNewlines();
 
     while (!check(TokenKind::RBrace) && !check(TokenKind::EndOfFile)) {
-        body.push_back(parse_statement(AST::StatementContext::Block));
-        skip_newlines();
+        body.push_back(parseStatement(ast::StatementContext::Block));
+        skipNewlines();
     }
 
-    consume_token(TokenKind::RBrace, "Expected '}' after block.");
+    consumeToken(TokenKind::RBrace, "Expected '}' after block.");
 
     return body;
 }
@@ -357,275 +357,275 @@ std::vector<AST::StatementPtr> Parser::parse_block() {
 // Declarations & assignments
 
 
-AST::VariableDecl Parser::parse_declaration() {
-    AST::Type type = parse_type();
+ast::VariableDecl Parser::parseDeclaration() {
+    ast::Type type = parseType();
 
-    const Token name = consume_token(
+    const Token name = consumeToken(
         TokenKind::Identifier, "Expected variable name after type."
     );
 
-    AST::ExpressionPtr init = nullptr;
+    ast::ExpressionPtr init = nullptr;
 
     if (check(TokenKind::Assign)) {
-        consume_token(TokenKind::Assign, "Expected '=' after variable name.");
-        init = parse_expression();
+        consumeToken(TokenKind::Assign, "Expected '=' after variable name.");
+        init = parseExpression();
     }
 
-    return AST::VariableDecl{name, std::move(type), std::move(init)};
+    return ast::VariableDecl{name, std::move(type), std::move(init)};
 }
 
 
-AST::Type Parser::parse_type() {
-    if (!(is_declaration_starter() || check(TokenKind::Identifier))) {
-        throw ParseError{"Expected type.", AST::Span{current, current+1}};
+ast::Type Parser::parseType() {
+    if (!(isDeclarationStarter() || check(TokenKind::Identifier))) {
+        throw ParseError{"Expected type.", ast::Span{m_currentTokenPos, m_currentTokenPos+1}};
     }
 
-    AST::Type type;
-    type.base = this->tokens[current++];
+    ast::Type type;
+    type.base = m_tokens[m_currentTokenPos++];
 
     if (check(TokenKind::LBracket)) {
-        consume_token(TokenKind::LBracket, "Expected '[' character for subtype declaration.");
+        consumeToken(TokenKind::LBracket, "Expected '[' character for subtype declaration.");
 
-        type.subtypes.push_back(parse_type());
+        type.subtypes.push_back(parseType());
 
         while (check(TokenKind::Comma)) {
-            consume_token(TokenKind::Comma, "Expected a comma for listing multiple types.");
-            skip_newlines();
+            consumeToken(TokenKind::Comma, "Expected a comma for listing multiple types.");
+            skipNewlines();
 
-            type.subtypes.push_back(parse_type());
+            type.subtypes.push_back(parseType());
         }
 
-        skip_newlines();
+        skipNewlines();
 
-        consume_token(TokenKind::RBracket, "Expected ']' character after declaring a list of types.");
+        consumeToken(TokenKind::RBracket, "Expected ']' character after declaring a list of types.");
     }
 
     if (check(TokenKind::Less)) {
-        consume_token(TokenKind::Less, "Expected '<' character for type value assignments.");
+        consumeToken(TokenKind::Less, "Expected '<' character for type value assignments.");
 
-        skip_newlines();
+        skipNewlines();
         if (check(TokenKind::Integer)) {
-            type.value = parse_primary();
+            type.value = parsePrimary();
         } else {
             // TODO: Generalize later if necessary
             throw ParseError{
                 "Type value assignments can only be integer literals.",
-                AST::Span{current, current+1}
+                ast::Span{m_currentTokenPos, m_currentTokenPos+1}
             };
         }
-        skip_newlines();
+        skipNewlines();
         
-        consume_token(TokenKind::More, "Expected '>' character after assignment a type value.");
+        consumeToken(TokenKind::More, "Expected '>' character after assignment a type value.");
     }
 
     return type;
 }
 
 
-AST::ReferenceDecl Parser::parse_reference() {
-    consume_token(TokenKind::Ref, "Expected ref keyword.");
+ast::ReferenceDecl Parser::parseReference() {
+    consumeToken(TokenKind::Ref, "Expected ref keyword.");
 
-    const Token name = consume_token(
+    const Token name = consumeToken(
         TokenKind::Identifier, "Expected reference name after ref keyword."
     );
 
-    consume_token(TokenKind::Assign, "Expected '=' after reference name.");
+    consumeToken(TokenKind::Assign, "Expected '=' after reference name.");
 
-    AST::ExpressionPtr reference = parse_expression();
-    if (!is_lvalue(*reference)) {
+    ast::ExpressionPtr reference = parseExpression();
+    if (!isLvalue(*reference)) {
         throw ParseError{
-            "Expression is not referenceable.", AST::Span{current, current+1}
+            "Expression is not referenceable.", ast::Span{m_currentTokenPos, m_currentTokenPos+1}
         };
     }
 
-    return AST::ReferenceDecl{name, std::move(reference)};
+    return ast::ReferenceDecl{name, std::move(reference)};
 }
 
 
-AST::StatementValue Parser::parse_expression_stmt() {
-    return AST::ExpressionStmt{parse_expression()};
+ast::StatementValue Parser::parseExpressionStmt() {
+    return ast::ExpressionStmt{parseExpression()};
 }
 
 
 // Functions
 
 
-AST::FunctionDecl Parser::parse_function() {
-    consume_token(
+ast::FunctionDecl Parser::parseFunction() {
+    consumeToken(
         TokenKind::Function, "Expected 'function' keyword for function initialization."
     );
     
-    Token name = consume_token(
+    Token name = consumeToken(
         TokenKind::Identifier, "Expected function name identifier."
     );
 
-    std::vector<AST::FuncArg> args = parse_func_args();
+    std::vector<ast::FuncArg> args = parseFuncArgs();
 
-    skip_newlines();
+    skipNewlines();
 
-    AST::Type return_type;
+    ast::Type returnType;
 
     // Void types may be declared optionally with '->', everything else needs it
     if (check(TokenKind::FuncTypeDecl)) {
-        consume_token(TokenKind::FuncTypeDecl, "Expected an '->' operator for type declaration.");
+        consumeToken(TokenKind::FuncTypeDecl, "Expected an '->' operator for type declaration.");
 
-        return_type = (check(TokenKind::Void)) ?
-            AST::Type{consume_token(TokenKind::Void, "Expected 'void' type.")} :
-            parse_type();
+        returnType = (check(TokenKind::Void)) ?
+            ast::Type{consumeToken(TokenKind::Void, "Expected 'void' type.")} :
+            parseType();
 
     } else {
-        return_type = AST::Type{
+        returnType = ast::Type{
             Token{"void", TokenKind::Void, SourcePosition{1,0}} // TODO: Add proper position if needed
         };
     }
     
-    std::vector<AST::StatementPtr> body = parse_block();
+    std::vector<ast::StatementPtr> body = parseBlock();
     
-    return AST::FunctionDecl{std::move(return_type), name, std::move(args), std::move(body)};
+    return ast::FunctionDecl{std::move(returnType), name, std::move(args), std::move(body)};
 }
 
 
 // Keywords
 
 
-AST::IfStmt Parser::parse_if_stmt() {
-    consume_token(TokenKind::If, "Expected 'if' keyword.");
+ast::IfStmt Parser::parseIfStmt() {
+    consumeToken(TokenKind::If, "Expected 'if' keyword.");
 
-    AST::ExpressionPtr condition = parse_expression();
-    std::vector<AST::StatementPtr> if_body = parse_block();
+    ast::ExpressionPtr condition = parseExpression();
+    std::vector<ast::StatementPtr> ifBody = parseBlock();
 
-    skip_newlines();
+    skipNewlines();
 
-    std::vector<AST::StatementPtr> else_body;
+    std::vector<ast::StatementPtr> elseBody;
 
     if (check(TokenKind::Else)) {
-        consume_token(TokenKind::Else, "Expected 'else' keyword.");
+        consumeToken(TokenKind::Else, "Expected 'else' keyword.");
 
-        skip_newlines();
+        skipNewlines();
 
         if (check(TokenKind::If)) {
-            const std::size_t start_token = this->current;
+            const std::size_t startToken = this->m_currentTokenPos;
 
-            AST::IfStmt nested_if = parse_if_stmt();
+            ast::IfStmt nestedIf = parseIfStmt();
 
-            auto nested_statement = std::make_unique<AST::Statement>(
-                AST::Statement{
+            auto nestedStatement = std::make_unique<ast::Statement>(
+                ast::Statement{
                     {}, 
-                    std::move(nested_if), 
-                    AST::StatementContext::Block,
-                    AST::Span{start_token, current}
+                    std::move(nestedIf), 
+                    ast::StatementContext::Block,
+                    ast::Span{startToken, m_currentTokenPos}
                 }
             );
 
-            else_body.push_back(std::move(nested_statement));
+            elseBody.push_back(std::move(nestedStatement));
 
         } else {
-            else_body = parse_block();
+            elseBody = parseBlock();
         }
     }
 
-    return AST::IfStmt{
-        std::move(condition), std::move(if_body), std::move(else_body)
+    return ast::IfStmt{
+        std::move(condition), std::move(ifBody), std::move(elseBody)
     };
 }
 
 
-AST::ForStmt Parser::parse_for_stmt() {
-    consume_token(TokenKind::For, "Expected 'for' keyword.");
+ast::ForStmt Parser::parseForStmt() {
+    consumeToken(TokenKind::For, "Expected 'for' keyword.");
 
-    const Token variable = consume_token(
+    const Token variable = consumeToken(
         TokenKind::Identifier, "Expected iteration variable after 'for' keyword."
     );
 
-    consume_token(TokenKind::In, "Expected 'in' keyword after iteration variable.");
+    consumeToken(TokenKind::In, "Expected 'in' keyword after iteration variable.");
 
-    AST::ExpressionPtr iterable = parse_expression();
-    std::vector<AST::StatementPtr> body = parse_block();
+    ast::ExpressionPtr iterable = parseExpression();
+    std::vector<ast::StatementPtr> body = parseBlock();
 
-    return AST::ForStmt{variable, std::move(iterable), std::move(body)};
+    return ast::ForStmt{variable, std::move(iterable), std::move(body)};
 }
 
 
-AST::WhileStmt Parser::parse_while_stmt() {
-    consume_token(TokenKind::While, "Expected 'while' keyword.");
+ast::WhileStmt Parser::parseWhileStmt() {
+    consumeToken(TokenKind::While, "Expected 'while' keyword.");
 
-    AST::ExpressionPtr condition = parse_expression();
-    std::vector<AST::StatementPtr> body = parse_block();
+    ast::ExpressionPtr condition = parseExpression();
+    std::vector<ast::StatementPtr> body = parseBlock();
 
-    return AST::WhileStmt{std::move(condition), std::move(body)};
+    return ast::WhileStmt{std::move(condition), std::move(body)};
 }
 
 
-AST::OnStmt Parser::parse_on_stmt() {
-    consume_token(TokenKind::On, "Expected 'on' keyword.");
+ast::OnStmt Parser::parseOnStmt() {
+    consumeToken(TokenKind::On, "Expected 'on' keyword.");
 
-    AST::ExpressionPtr event = parse_expression();
-    std::vector<AST::StatementPtr> body = parse_block();
+    ast::ExpressionPtr event = parseExpression();
+    std::vector<ast::StatementPtr> body = parseBlock();
 
-    return AST::OnStmt{std::move(event), std::move(body)};
+    return ast::OnStmt{std::move(event), std::move(body)};
 }
 
 
-AST::ReturnStmt Parser::parse_return_stmt() {
-    consume_token(TokenKind::Return, "Expected 'return' keyword.");
+ast::ReturnStmt Parser::parseReturnStmt() {
+    consumeToken(TokenKind::Return, "Expected 'return' keyword.");
 
-    AST::ExpressionPtr return_value = nullptr;
+    ast::ExpressionPtr returnValue = nullptr;
 
-    if (!is_end_of_stmt()) return_value = parse_expression();
+    if (!isEndOfStmt()) returnValue = parseExpression();
 
-    return AST::ReturnStmt{std::move(return_value)};
+    return ast::ReturnStmt{std::move(returnValue)};
 }
 
 
 // Expressions
 
 
-AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
-    AST::ExpressionPtr left = parse_prefix();
+ast::ExpressionPtr Parser::parseExpression(const int minBp) {
+    ast::ExpressionPtr left = parsePrefix();
 
     while (true) {
-        const TokenKind kind = peek_token().kind;
+        const TokenKind kind = peekToken().kind;
 
-        if (postfix_bp.count(kind) > 0) {
-            left = parse_postfix(std::move(left));
+        if (m_postfixBp.count(kind) > 0) {
+            left = parsePostfix(std::move(left));
             continue;
         }
 
-        const auto it = infix_bp.find(kind);
-        if (it == infix_bp.end()) break;
-        const auto [left_bp, right_bp] = it->second;
+        const auto it = m_infixBp.find(kind);
+        if (it == m_infixBp.end()) break;
+        const auto [leftBp, rightBp] = it->second;
 
-        if (left_bp < min_bp) break;
+        if (leftBp < minBp) break;
         
         if (kind == TokenKind::DoubleDot) {
-            left = parse_range(std::move(left), right_bp);
+            left = parseRange(std::move(left), rightBp);
             continue;
         };
 
-        const bool is_assignment = is_assignment_operator(kind);
+        const bool isAssignment = isAssignmentOperator(kind);
 
-        if (is_assignment && !is_lvalue(*left)) {
+        if (isAssignment && !isLvalue(*left)) {
             throw ParseError{
-                "Expression is not assignable.", AST::Span{current, current+1}
+                "Expression is not assignable.", ast::Span{m_currentTokenPos, m_currentTokenPos+1}
             };
         }
 
-        const std::size_t start_token = left->span.start_token;
+        const std::size_t startToken = left->span.startToken;
 
-        const Token operator_token = tokens[current++];
-        AST::ExpressionPtr right = parse_expression(right_bp);
+        const Token operatorToken = m_tokens[m_currentTokenPos++];
+        ast::ExpressionPtr right = parseExpression(rightBp);
 
-        const std::size_t end_token = right->span.end_token;
+        const std::size_t endToken = right->span.endToken;
 
-        if (is_assignment) {
-            left = AST::add_expression(
-                AST::AssignmentExpr{std::move(left), operator_token, std::move(right)},
-                AST::Span{start_token, end_token}
+        if (isAssignment) {
+            left = ast::addExpression(
+                ast::AssignmentExpr{std::move(left), operatorToken, std::move(right)},
+                ast::Span{startToken, endToken}
             );
         } else {
-            left = AST::add_expression(
-                AST::BinaryExpr{std::move(left), operator_token, std::move(right)},
-                AST::Span{start_token, end_token}
+            left = ast::addExpression(
+                ast::BinaryExpr{std::move(left), operatorToken, std::move(right)},
+                ast::Span{startToken, endToken}
             );
         }
     }
@@ -634,307 +634,307 @@ AST::ExpressionPtr Parser::parse_expression(const int min_bp) {
 }
 
 
-AST::ExpressionPtr Parser::parse_range(AST::ExpressionPtr expression, const int min_bp) {
-    const std::size_t start_token = expression->span.start_token;
+ast::ExpressionPtr Parser::parseRange(ast::ExpressionPtr expression, const int minBp) {
+    const std::size_t startToken = expression->span.startToken;
 
-    consume_token(TokenKind::DoubleDot, "Expected '..'.");
+    consumeToken(TokenKind::DoubleDot, "Expected '..'.");
 
-    AST::ExpressionPtr end = parse_expression(min_bp);
+    ast::ExpressionPtr end = parseExpression(minBp);
 
-    AST::ExpressionPtr step = nullptr;
+    ast::ExpressionPtr step = nullptr;
 
     if (check(TokenKind::DoubleDot)) {
-        consume_token(TokenKind::DoubleDot, "Expected '..'.");
-        step = parse_expression(min_bp);
+        consumeToken(TokenKind::DoubleDot, "Expected '..'.");
+        step = parseExpression(minBp);
     }
 
     if (check(TokenKind::DoubleDot)) {
         throw ParseError{
             "Range expressions can contain at most a start, end, and step.",
-            AST::Span{current, current + 1}
+            ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
         };
     }
 
-    return AST::add_expression(
-        AST::RangeExpr{std::move(expression), std::move(end), std::move(step)},
-        AST::Span{start_token, current}
+    return ast::addExpression(
+        ast::RangeExpr{std::move(expression), std::move(end), std::move(step)},
+        ast::Span{startToken, m_currentTokenPos}
     );
 }
 
 
-AST::ExpressionPtr Parser::parse_prefix() {
-    const TokenKind kind = peek_token().kind;
+ast::ExpressionPtr Parser::parsePrefix() {
+    const TokenKind kind = peekToken().kind;
 
-    const auto it = prefix_bp.find(kind);
-    if (it == prefix_bp.end()) return parse_primary();
+    const auto it = m_prefixBp.find(kind);
+    if (it == m_prefixBp.end()) return parsePrimary();
 
-    const std::size_t start = current;
+    const std::size_t start = m_currentTokenPos;
 
-    const Token operator_token = this->tokens[current++];
-    const auto [left_bp, right_bp] = it->second;
+    const Token operatorToken = this->m_tokens[m_currentTokenPos++];
+    const auto [leftBp, rightBp] = it->second;
 
     if (kind == TokenKind::OneIncrement || kind == TokenKind::OneDecrement) {
-        AST::ExpressionPtr target = parse_expression(right_bp);
-        if (!is_lvalue(*target)) {
-            throw ParseError{"Expression is not assignable.", AST::Span{start, current}};
+        ast::ExpressionPtr target = parseExpression(rightBp);
+        if (!isLvalue(*target)) {
+            throw ParseError{"Expression is not assignable.", ast::Span{start, m_currentTokenPos}};
         }
 
-        return AST::add_expression(
-            AST::UpdateExpr{
-                std::move(target), operator_token, AST::UpdateOrder::Prefix
+        return ast::addExpression(
+            ast::UpdateExpr{
+                std::move(target), operatorToken, ast::UpdateOrder::Prefix
             },
-            AST::Span{start, current}
+            ast::Span{start, m_currentTokenPos}
         );
     }
 
-    return AST::add_expression(
-        AST::UnaryExpr{parse_expression(right_bp), operator_token},
-        AST::Span{start, current}
+    return ast::addExpression(
+        ast::UnaryExpr{parseExpression(rightBp), operatorToken},
+        ast::Span{start, m_currentTokenPos}
     );
 }
 
 
-AST::ExpressionPtr Parser::parse_postfix(AST::ExpressionPtr expression) {
-    const std::size_t start = expression->span.start_token;
+ast::ExpressionPtr Parser::parsePostfix(ast::ExpressionPtr expression) {
+    const std::size_t start = expression->span.startToken;
 
     if (check(TokenKind::LParen)) {
-        std::vector<AST::CallArg> args = parse_call_args();
-        return AST::add_expression(
-            AST::CallExpr{std::move(expression), std::move(args)},
-            AST::Span{start, current}
+        std::vector<ast::CallArg> args = parseCallArgs();
+        return ast::addExpression(
+            ast::CallExpr{std::move(expression), std::move(args)},
+            ast::Span{start, m_currentTokenPos}
         );
     }
 
     if (check(TokenKind::LBracket)) {
-        consume_token(TokenKind::LBracket, "Expected '['.");
+        consumeToken(TokenKind::LBracket, "Expected '['.");
 
-        skip_newlines();
-        AST::ExpressionPtr index = parse_expression();
-        skip_newlines();
+        skipNewlines();
+        ast::ExpressionPtr index = parseExpression();
+        skipNewlines();
     
-        consume_token(TokenKind::RBracket, "Expected ']'.");
+        consumeToken(TokenKind::RBracket, "Expected ']'.");
 
-        return AST::add_expression(
-            AST::IndexExpr{std::move(expression), std::move(index)},
-            AST::Span{start, current}
+        return ast::addExpression(
+            ast::IndexExpr{std::move(expression), std::move(index)},
+            ast::Span{start, m_currentTokenPos}
         );
     }
 
     if (check(TokenKind::Dot)) {
-        consume_token(TokenKind::Dot, "Expected '.'.");
-        Token member = consume_token(
+        consumeToken(TokenKind::Dot, "Expected '.'.");
+        Token member = consumeToken(
             TokenKind::Identifier, "Expected identifier after '.'."
         );
-        return AST::add_expression(
-            AST::MemberExpr{std::move(expression), member},
-            AST::Span{start, current}
+        return ast::addExpression(
+            ast::MemberExpr{std::move(expression), member},
+            ast::Span{start, m_currentTokenPos}
         );
     }
 
     if (check(TokenKind::OneIncrement) || check(TokenKind::OneDecrement)) {
-        if (!is_lvalue(*expression)) {
-            throw ParseError{"Expression is not assignable.", AST::Span{start, current}};
+        if (!isLvalue(*expression)) {
+            throw ParseError{"Expression is not assignable.", ast::Span{start, m_currentTokenPos}};
         }
 
-        const Token operator_token = tokens[current++];
+        const Token operatorToken = m_tokens[m_currentTokenPos++];
 
-        return AST::add_expression(
-            AST::UpdateExpr{
+        return ast::addExpression(
+            ast::UpdateExpr{
                 std::move(expression),
-                operator_token, 
-                AST::UpdateOrder::Postfix,
+                operatorToken, 
+                ast::UpdateOrder::Postfix,
             },
-            AST::Span{start, current}
+            ast::Span{start, m_currentTokenPos}
         );
     }
 
-    throw ParseError{"Invalid postfix token.", AST::Span{current, current+1}};
+    throw ParseError{"Invalid postfix token.", ast::Span{m_currentTokenPos, m_currentTokenPos+1}};
 }
 
 
-AST::ExpressionPtr Parser::parse_list() {
-    const std::size_t start = current;
+ast::ExpressionPtr Parser::parseList() {
+    const std::size_t start = m_currentTokenPos;
 
-    consume_token(TokenKind:: LBracket, "List expressions must be initialized with '['.");
-    skip_newlines();
+    consumeToken(TokenKind:: LBracket, "List expressions must be initialized with '['.");
+    skipNewlines();
 
     if (check(TokenKind::RBracket)) {
-        consume_token(TokenKind::RBracket, "List expressions must end with ']'.");
-        return AST::add_expression(AST::ListExpr{});
+        consumeToken(TokenKind::RBracket, "List expressions must end with ']'.");
+        return ast::addExpression(ast::ListExpr{});
     }
 
-    AST::ExpressionPtr initial_expr = parse_expression();
-    skip_newlines();
+    ast::ExpressionPtr initialExpr = parseExpression();
+    skipNewlines();
 
     if (check(TokenKind::Comma) || check(TokenKind::RBracket)) {
-        AST::ListExpr list;
-        list.values.push_back(std::move(initial_expr));
+        ast::ListExpr list;
+        list.values.push_back(std::move(initialExpr));
 
         while (check(TokenKind::Comma)) {
-            consume_token(TokenKind::Comma, "Expected ','.");
+            consumeToken(TokenKind::Comma, "Expected ','.");
 
-            skip_newlines();
-            list.values.push_back(parse_expression());
-            skip_newlines();
+            skipNewlines();
+            list.values.push_back(parseExpression());
+            skipNewlines();
         }
 
-        consume_token(TokenKind::RBracket, "List expressions must end with ']'.");
-        return AST::add_expression(std::move(list), AST::Span{start, current});
+        consumeToken(TokenKind::RBracket, "List expressions must end with ']'.");
+        return ast::addExpression(std::move(list), ast::Span{start, m_currentTokenPos});
     } 
     
     if (check(TokenKind::For)) {
-        consume_token(TokenKind::For, "List comprehensions must include the 'for' keyword.");
-        skip_newlines();
+        consumeToken(TokenKind::For, "List comprehensions must include the 'for' keyword.");
+        skipNewlines();
 
-        AST::ListComprehensionExpr list_comprehension;
-        list_comprehension.expression = std::move(initial_expr);
-        list_comprehension.variable = consume_token(
+        ast::ListComprehensionExpr listComprehension;
+        listComprehension.expression = std::move(initialExpr);
+        listComprehension.variable = consumeToken(
             TokenKind::Identifier, "An identifier must follow the 'for' keyword."
         );
 
-        skip_newlines();
-        consume_token(TokenKind::In, "The 'in' keyword must follow after the identifier.");
-        skip_newlines();
+        skipNewlines();
+        consumeToken(TokenKind::In, "The 'in' keyword must follow after the identifier.");
+        skipNewlines();
 
-        list_comprehension.iterable = parse_expression();
-        skip_newlines();
+        listComprehension.iterable = parseExpression();
+        skipNewlines();
 
         if (check(TokenKind::If)) {
-            consume_token(TokenKind::If, "Expected 'if' keyword.");
+            consumeToken(TokenKind::If, "Expected 'if' keyword.");
 
-            skip_newlines();
-            list_comprehension.condition = parse_expression();
-            skip_newlines();
+            skipNewlines();
+            listComprehension.condition = parseExpression();
+            skipNewlines();
         }
 
-        consume_token(TokenKind::RBracket, "List expressions must end with ']'.");
-        return AST::add_expression(std::move(list_comprehension), AST::Span{start, current});
+        consumeToken(TokenKind::RBracket, "List expressions must end with ']'.");
+        return ast::addExpression(std::move(listComprehension), ast::Span{start, m_currentTokenPos});
     }
 
-    throw ParseError{"Invalid expression while defining a list.", AST::Span{current, current+1}};
+    throw ParseError{"Invalid expression while defining a list.", ast::Span{m_currentTokenPos, m_currentTokenPos+1}};
 }
 
 
-AST::ExpressionPtr Parser::parse_dict() {
-    const std::size_t start = current;
+ast::ExpressionPtr Parser::parseDict() {
+    const std::size_t start = m_currentTokenPos;
 
-    consume_token(TokenKind::LBrace, "Dict expressions must be initialized with '{'.");
-    skip_newlines();
+    consumeToken(TokenKind::LBrace, "Dict expressions must be initialized with '{'.");
+    skipNewlines();
 
-    AST::DictExpr dict;
+    ast::DictExpr dict;
 
     if (check(TokenKind::RBrace)) {
-        consume_token(TokenKind::RBrace, "Dict expressions must end with '}'.");
-        return AST::add_expression(std::move(dict), AST::Span{start, current});
+        consumeToken(TokenKind::RBrace, "Dict expressions must end with '}'.");
+        return ast::addExpression(std::move(dict), ast::Span{start, m_currentTokenPos});
     }
 
     while (true) {
-        AST::ExpressionPtr key = parse_expression();
+        ast::ExpressionPtr key = parseExpression();
 
-        skip_newlines();
-        consume_token(TokenKind::Colon, "Expected ':' after dictionary key.");
-        skip_newlines();
+        skipNewlines();
+        consumeToken(TokenKind::Colon, "Expected ':' after dictionary key.");
+        skipNewlines();
 
-        AST::ExpressionPtr value = parse_expression();
+        ast::ExpressionPtr value = parseExpression();
 
-        dict.entries.push_back(AST::DictEntry{std::move(key), std::move(value)});
+        dict.entries.push_back(ast::DictEntry{std::move(key), std::move(value)});
 
-        skip_newlines();
+        skipNewlines();
 
         if (!check(TokenKind::Comma)) break;
     
-        consume_token(TokenKind::Comma, "Expected ',' between dictionary entries.");
+        consumeToken(TokenKind::Comma, "Expected ',' between dictionary entries.");
 
-        skip_newlines();
+        skipNewlines();
     }
 
-    consume_token(TokenKind::RBrace, "Dict expressions must end with '}'.");
+    consumeToken(TokenKind::RBrace, "Dict expressions must end with '}'.");
 
-    return AST::add_expression(std::move(dict), AST::Span{start, current});
+    return ast::addExpression(std::move(dict), ast::Span{start, m_currentTokenPos});
 }
 
 
-AST::ExpressionPtr Parser::parse_primary() {
+ast::ExpressionPtr Parser::parsePrimary() {
     if (check(TokenKind::LParen)) {
-        consume_token(TokenKind::LParen, "Expected '('.");
-        skip_newlines();
-        AST::ExpressionPtr expression = parse_expression();
-        skip_newlines();
-        consume_token(TokenKind::RParen, "Expected ')' after expression.");
+        consumeToken(TokenKind::LParen, "Expected '('.");
+        skipNewlines();
+        ast::ExpressionPtr expression = parseExpression();
+        skipNewlines();
+        consumeToken(TokenKind::RParen, "Expected ')' after expression.");
 
         return expression;
     }
 
-    const std::size_t start = current;
+    const std::size_t start = m_currentTokenPos;
 
-    if (check(TokenKind::LBracket)) return parse_list();
+    if (check(TokenKind::LBracket)) return parseList();
 
-    if (check(TokenKind::LBrace)) return parse_dict();
+    if (check(TokenKind::LBrace)) return parseDict();
 
-    if (check(TokenKind::Identifier)) return AST::add_expression(
-        AST::IdentifierExpr{
-            consume_token(TokenKind::Identifier, "Expected identifier.")
+    if (check(TokenKind::Identifier)) return ast::addExpression(
+        ast::IdentifierExpr{
+            consumeToken(TokenKind::Identifier, "Expected identifier.")
         },
-        AST::Span{start, current}
+        ast::Span{start, m_currentTokenPos}
     );
 
     if (check(TokenKind::Integer)) {
-        Token literal = consume_token(TokenKind::Integer, "Expected integer literal.");
+        Token literal = consumeToken(TokenKind::Integer, "Expected integer literal.");
         std::int64_t value;
         try {
-            value = std::stoll(literal.raw_text);
+            value = std::stoll(literal.rawText);
         } catch (const std::invalid_argument&) {
-            throw ParseError{"Invalid integer literal.", AST::Span{start, current}};
+            throw ParseError{"Invalid integer literal.", ast::Span{start, m_currentTokenPos}};
         } catch (const std::out_of_range&) {
-            throw ParseError{"Integer literal is out of range.", AST::Span{start, current}};
+            throw ParseError{"Integer literal is out of range.", ast::Span{start, m_currentTokenPos}};
         }
 
-        return AST::add_expression(
-            AST::IntegerLiteral{literal, value},
-            AST::Span{start, current}
+        return ast::addExpression(
+            ast::IntegerLiteral{literal, value},
+            ast::Span{start, m_currentTokenPos}
         );
     }
     
     if (check(TokenKind::Float)) {
-        Token literal = consume_token(TokenKind::Float, "Expected float literal.");
+        Token literal = consumeToken(TokenKind::Float, "Expected float literal.");
         float value;
         try {
-            value = std::stof(literal.raw_text);
+            value = std::stof(literal.rawText);
         } catch (const std::invalid_argument&) {
-            throw ParseError{"Invalid float literal.", AST::Span{start, current}};
+            throw ParseError{"Invalid float literal.", ast::Span{start, m_currentTokenPos}};
         } catch (const std::out_of_range&) {
-            throw ParseError{"Float literal is out of range.", AST::Span{start, current}};
+            throw ParseError{"Float literal is out of range.", ast::Span{start, m_currentTokenPos}};
         }
 
-        return AST::add_expression(
-            AST::FloatLiteral{literal, value},
-            AST::Span{start, current}
+        return ast::addExpression(
+            ast::FloatLiteral{literal, value},
+            ast::Span{start, m_currentTokenPos}
         );
     }
     
     if (check(TokenKind::String)) {
-        Token literal = consume_token(TokenKind::String, "Expected string literal.");
-        return AST::add_expression(
-            AST::StringLiteral{literal, literal.raw_text},
-            AST::Span{start, current}
+        Token literal = consumeToken(TokenKind::String, "Expected string literal.");
+        return ast::addExpression(
+            ast::StringLiteral{literal, literal.rawText},
+            ast::Span{start, m_currentTokenPos}
         );
     }
     
     if (check(TokenKind::True)) {
-        Token literal = consume_token(TokenKind::True, "Expected bool literal.");
-        return AST::add_expression(
-            AST::BoolLiteral{literal, true},
-            AST::Span{start, current}
+        Token literal = consumeToken(TokenKind::True, "Expected bool literal.");
+        return ast::addExpression(
+            ast::BoolLiteral{literal, true},
+            ast::Span{start, m_currentTokenPos}
         );
     }
 
     if (check(TokenKind::False)) {
-        Token literal = consume_token(TokenKind::False, "Expected bool literal.");
-        return AST::add_expression(
-            AST::BoolLiteral{literal, false},
-            AST::Span{start, current}
+        Token literal = consumeToken(TokenKind::False, "Expected bool literal.");
+        return ast::addExpression(
+            ast::BoolLiteral{literal, false},
+            ast::Span{start, m_currentTokenPos}
         );
     }
 
-    throw ParseError{"Expected an expression.", AST::Span{current, current+1}};
+    throw ParseError{"Expected an expression.", ast::Span{m_currentTokenPos, m_currentTokenPos+1}};
 }

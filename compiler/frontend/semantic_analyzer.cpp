@@ -1,7 +1,7 @@
 #include "frontend/semantic_analyzer.hpp"
 
 
-SemanticAnalyzer::SemanticAnalyzer(const AST::Root&) {}
+SemanticAnalyzer::SemanticAnalyzer(const ast::Root&) {}
 
 
 bool SemanticAnalyzer::analyze() {
@@ -9,6 +9,6 @@ bool SemanticAnalyzer::analyze() {
 }
 
 
-const LookupTable& SemanticAnalyzer::get_lut() const {
-	return lookup_table;
+const LookupTable& SemanticAnalyzer::getLut() const {
+	return m_lookupTable;
 }

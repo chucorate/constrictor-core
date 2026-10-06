@@ -6,23 +6,23 @@
 #include "frontend/ast.hpp"
 
 
-AST::ExpressionPtr AST::add_expression(
-    AST::ExpressionValue value, AST::Span span
+ast::ExpressionPtr ast::addExpression(
+    ast::ExpressionValue value, ast::Span span
 ) {
-    return std::make_unique<AST::Expression>(
-        AST::Expression{std::move(value), span}
+    return std::make_unique<ast::Expression>(
+        ast::Expression{std::move(value), span}
     );
 }
 
 
-AST::StatementPtr AST::add_statement(
-    AST::StatementValue value,
-    std::vector<AST::Annotation> annotations,
-    AST::StatementContext context,
-    AST::Span span
+ast::StatementPtr ast::addStatement(
+    ast::StatementValue value,
+    std::vector<ast::Annotation> annotations,
+    ast::StatementContext context,
+    ast::Span span
 ) {
-    return std::make_unique<AST::Statement>(
-        AST::Statement{
+    return std::make_unique<ast::Statement>(
+        ast::Statement{
             std::move(annotations),
             std::move(value),
             context,
@@ -32,608 +32,608 @@ AST::StatementPtr AST::add_statement(
 }
 
 
-void ASTPrinter::write_line(const std::string& value) {
-    output += std::string(depth * 2, ' ') + value + "\n";
+void AstPrinter::writeLine(const std::string& value) {
+    m_output += std::string(m_treeDepth * 2, ' ') + value + "\n";
 }
 
 
-void ASTPrinter::print(AST::Root& root) {
-    output.clear();
-    depth = 0;
+void AstPrinter::print(ast::Root& root) {
+    m_output.clear();
+    m_treeDepth = 0;
 
-    write_line("Root(");
+    writeLine("Root(");
 
-    depth++;
-    visit_block(root.statements, *this);
-    depth--;
+    m_treeDepth++;
+    visitBlock(root.statements, *this);
+    m_treeDepth--;
 
-    output += ")";
+    m_output += ")";
 
-    std::cout << output << std::endl;
+    std::cout << m_output << std::endl;
 }
 
 
-const std::string& ASTPrinter::get_output() const {
-    return output;
+const std::string& AstPrinter::getOutput() const {
+    return m_output;
 }
 
 
-void ASTPrinter::visit(AST::Annotation& node) {
-    write_line("Annotation(");
+void AstPrinter::visit(ast::Annotation& node) {
+    writeLine("Annotation(");
 
-    depth++;
-    write_line("Name: " + node.annotation.raw_text);
-    write_line("Arguments:");
+    m_treeDepth++;
+    writeLine("Name: " + node.annotation.rawText);
+    writeLine("Arguments:");
 
-    depth++;
-    visit_children(node, *this);
-    depth--;
+    m_treeDepth++;
+    visitChildren(node, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::CallArg& node) {
-    write_line("CallArg(");
+void AstPrinter::visit(ast::CallArg& node) {
+    writeLine("CallArg(");
 
-    depth++;
+    m_treeDepth++;
     if (node.name) {
-        write_line("Name: " + node.name->raw_text);
+        writeLine("Name: " + node.name->rawText);
     }
 
     if (node.value) {
-        write_line("Value:");
-        depth++;
-        visit_expression(*node.value, *this);
-        depth--;
+        writeLine("Value:");
+        m_treeDepth++;
+        visitExpression(*node.value, *this);
+        m_treeDepth--;
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::FuncArg& node) {
-    write_line("FuncArg(");
+void AstPrinter::visit(ast::FuncArg& node) {
+    writeLine("FuncArg(");
 
-    depth++;
-    write_line("Name: " + node.name.raw_text);
+    m_treeDepth++;
+    writeLine("Name: " + node.name.rawText);
 
-    write_line("Type:");
-    depth++;
+    writeLine("Type:");
+    m_treeDepth++;
     visit(node.type);
-    depth--;
+    m_treeDepth--;
 
-    if (node.default_value) {
-        write_line("Default:");
-        depth++;
-        visit_expression(*node.default_value, *this);
-        depth--;
+    if (node.defaultValue) {
+        writeLine("Default:");
+        m_treeDepth++;
+        visitExpression(*node.defaultValue, *this);
+        m_treeDepth--;
     }
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::DictEntry& node) {
-    write_line("DictEntry(");
+void AstPrinter::visit(ast::DictEntry& node) {
+    writeLine("DictEntry(");
 
-    depth++;
+    m_treeDepth++;
     
-    write_line("Key:");
+    writeLine("Key:");
 
-    depth++;
-    if (node.key) visit_expression(*node.key, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.key) visitExpression(*node.key, *this);
+    m_treeDepth--;
 
-    write_line("Value:");
+    writeLine("Value:");
 
-    depth++;
-    if (node.value) visit_expression(*node.value, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.value) visitExpression(*node.value, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::Type& node) {
-    write_line("BaseType: " + node.base.raw_text);
+void AstPrinter::visit(ast::Type& node) {
+    writeLine("BaseType: " + node.base.rawText);
 
     if (node.value) {
-        write_line("Value:");
-        depth++;
-        visit_expression(*node.value, *this);
-        depth--;  
+        writeLine("Value:");
+        m_treeDepth++;
+        visitExpression(*node.value, *this);
+        m_treeDepth--;  
     } 
     
     if (!node.subtypes.empty()) {
-        write_line("Subtypes:");
-        depth++;
-        for (AST::Type& type : node.subtypes) visit(type);
-        depth--;
+        writeLine("Subtypes:");
+        m_treeDepth++;
+        for (ast::Type& type : node.subtypes) visit(type);
+        m_treeDepth--;
     }
 }
 
 
-void ASTPrinter::visit(AST::VariableDecl& node) {
-    write_line("VariableDecl(");
+void AstPrinter::visit(ast::VariableDecl& node) {
+    writeLine("VariableDecl(");
 
-    depth++;
-    write_line("Name: " + node.name.raw_text);
+    m_treeDepth++;
+    writeLine("Name: " + node.name.rawText);
 
-    write_line("Type:");
-    depth++;
+    writeLine("Type:");
+    m_treeDepth++;
     visit(node.type);
-    depth--;
+    m_treeDepth--;
 
     if (node.init) {
-        write_line("Initial value:");
+        writeLine("Initial value:");
 
-        depth++;
-        visit_expression(*node.init, *this);
-        depth--;
+        m_treeDepth++;
+        visitExpression(*node.init, *this);
+        m_treeDepth--;
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::ReferenceDecl& node) {
-    write_line("ReferenceDecl(");
+void AstPrinter::visit(ast::ReferenceDecl& node) {
+    writeLine("ReferenceDecl(");
 
-    depth++;
-    write_line("Name: " + node.name.raw_text);
+    m_treeDepth++;
+    writeLine("Name: " + node.name.rawText);
 
     if (node.reference) {
-        write_line("Reference:");
+        writeLine("Reference:");
 
-        depth++;
-        visit_expression(*node.reference, *this);
-        depth--;
+        m_treeDepth++;
+        visitExpression(*node.reference, *this);
+        m_treeDepth--;
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::FunctionDecl& node) {
-    write_line("FunctionDecl(");
+void AstPrinter::visit(ast::FunctionDecl& node) {
+    writeLine("FunctionDecl(");
     
-    depth++;
-    write_line("Name: " + node.name.raw_text);
+    m_treeDepth++;
+    writeLine("Name: " + node.name.rawText);
 
-    write_line("ReturnType:");
-    depth++;
-    visit(node.return_type);
-    depth--;
+    writeLine("ReturnType:");
+    m_treeDepth++;
+    visit(node.returnType);
+    m_treeDepth--;
 
 
     if (!node.args.empty()) {
-        write_line("Arguments:");
+        writeLine("Arguments:");
 
-        depth++;
-        for (AST::FuncArg& argument : node.args) visit(argument);
-        depth--;
+        m_treeDepth++;
+        for (ast::FuncArg& argument : node.args) visit(argument);
+        m_treeDepth--;
     }
 
-    write_line("Body:");
+    writeLine("Body:");
 
-    depth++;
-    visit_block(node.body, *this);
-    depth--;
+    m_treeDepth++;
+    visitBlock(node.body, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::IfStmt& node) {
-    write_line("IfStmt(");
-    depth++;
+void AstPrinter::visit(ast::IfStmt& node) {
+    writeLine("IfStmt(");
+    m_treeDepth++;
 
-    write_line("Condition:");
-    depth++;
+    writeLine("Condition:");
+    m_treeDepth++;
     if (node.condition) {
-        visit_expression(*node.condition, *this);
+        visitExpression(*node.condition, *this);
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line("IfBody:");
+    writeLine("IfBody:");
 
-    depth++;
-    visit_block(node.if_body, *this);
-    depth--;
+    m_treeDepth++;
+    visitBlock(node.ifBody, *this);
+    m_treeDepth--;
 
-    if (!node.else_body.empty()) {
-        write_line("ElseBody:");
-        depth++;
-        visit_block(node.else_body, *this);
-        depth--;
+    if (!node.elseBody.empty()) {
+        writeLine("ElseBody:");
+        m_treeDepth++;
+        visitBlock(node.elseBody, *this);
+        m_treeDepth--;
     }
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::ForStmt& node) {
-    write_line("ForStmt(");
+void AstPrinter::visit(ast::ForStmt& node) {
+    writeLine("ForStmt(");
 
-    depth++;
-    write_line("Variable: " + node.variable.raw_text);
-    write_line("Iterable:");
+    m_treeDepth++;
+    writeLine("Variable: " + node.variable.rawText);
+    writeLine("Iterable:");
     
-    depth++;
+    m_treeDepth++;
     if (node.iterable) {
-        visit_expression(*node.iterable, *this);
+        visitExpression(*node.iterable, *this);
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line("Body:");
+    writeLine("Body:");
 
-    depth++;
-    visit_block(node.body, *this);
-    depth--;
+    m_treeDepth++;
+    visitBlock(node.body, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::WhileStmt& node) {
-    write_line("WhileStmt(");
+void AstPrinter::visit(ast::WhileStmt& node) {
+    writeLine("WhileStmt(");
 
-    depth++;
-    write_line("Condition:");
+    m_treeDepth++;
+    writeLine("Condition:");
 
-    depth++;
+    m_treeDepth++;
     if (node.condition) {
-        visit_expression(*node.condition, *this);
+        visitExpression(*node.condition, *this);
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line("Body:");
+    writeLine("Body:");
 
-    depth++;
-    visit_block(node.body, *this);
-    depth--;
+    m_treeDepth++;
+    visitBlock(node.body, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::OnStmt& node) {
-    write_line("OnStmt(");
+void AstPrinter::visit(ast::OnStmt& node) {
+    writeLine("OnStmt(");
 
-    depth++;
-    write_line("Event:");
+    m_treeDepth++;
+    writeLine("Event:");
 
-    depth++;
-    if (node.event) visit_expression(*node.event, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.event) visitExpression(*node.event, *this);
+    m_treeDepth--;
 
-    write_line("Body:");
+    writeLine("Body:");
 
-    depth++;
-    visit_block(node.body, *this);
-    depth--;
+    m_treeDepth++;
+    visitBlock(node.body, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::ReturnStmt& node) {
-    write_line("ReturnStmt(");
+void AstPrinter::visit(ast::ReturnStmt& node) {
+    writeLine("ReturnStmt(");
 
-    depth++;
+    m_treeDepth++;
     if (node.value) {
-        visit_expression(*node.value, *this);
+        visitExpression(*node.value, *this);
     } else {
-        write_line("Void");
+        writeLine("Void");
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::ExpressionStmt& node) {
-    write_line("ExpressionStmt(");
+void AstPrinter::visit(ast::ExpressionStmt& node) {
+    writeLine("ExpressionStmt(");
     
-    depth++;
-    visit_children(node, *this);
-    depth--;
+    m_treeDepth++;
+    visitChildren(node, *this);
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::UnaryExpr& node) {
-    write_line("UnaryExpr(");
+void AstPrinter::visit(ast::UnaryExpr& node) {
+    writeLine("UnaryExpr(");
 
-    depth++;
-    write_line("Operator: " + node.operator_token.raw_text);
-    write_line("Operand:");
+    m_treeDepth++;
+    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Operand:");
 
-    depth++;
-    if (node.expression) visit_expression(*node.expression, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.expression) visitExpression(*node.expression, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::BinaryExpr& node) {
-    write_line("BinaryExpr(");
-    depth++;
+void AstPrinter::visit(ast::BinaryExpr& node) {
+    writeLine("BinaryExpr(");
+    m_treeDepth++;
 
-    write_line("Operator: " + node.operator_token.raw_text);
-    write_line("Left:");
+    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Left:");
 
-    depth++;
-    if (node.left) visit_expression(*node.left, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.left) visitExpression(*node.left, *this);
+    m_treeDepth--;
 
-    write_line("Right:");
+    writeLine("Right:");
 
-    depth++;
-    if (node.right) visit_expression(*node.right, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.right) visitExpression(*node.right, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::AssignmentExpr& node) {
-    write_line("AssignmentExpr(");
+void AstPrinter::visit(ast::AssignmentExpr& node) {
+    writeLine("AssignmentExpr(");
 
-    depth++;
+    m_treeDepth++;
     
-    write_line("Operator: " + node.operator_token.raw_text);
-    write_line("Target:");
+    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Target:");
 
-    depth++;
+    m_treeDepth++;
     if (node.target) {
-        visit_expression(*node.target, *this);
+        visitExpression(*node.target, *this);
     }
-    depth--;
+    m_treeDepth--;
 
-    write_line("Value:");
+    writeLine("Value:");
 
-    depth++;
+    m_treeDepth++;
     if (node.value) {
-        visit_expression(*node.value, *this);
+        visitExpression(*node.value, *this);
     }
-    depth--;
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::CallExpr& node) {
-    write_line("CallExpr(");
-    depth++;
+void AstPrinter::visit(ast::CallExpr& node) {
+    writeLine("CallExpr(");
+    m_treeDepth++;
 
-    write_line("Callee:");
+    writeLine("Callee:");
 
-    depth++;
-    if (node.callee) visit_expression(*node.callee, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.callee) visitExpression(*node.callee, *this);
+    m_treeDepth--;
 
     if (!node.args.empty()) {
-        write_line("Arguments:");
+        writeLine("Arguments:");
     
-        depth++;
-        for (AST::CallArg& argument : node.args) visit(argument);
-        depth--;
+        m_treeDepth++;
+        for (ast::CallArg& argument : node.args) visit(argument);
+        m_treeDepth--;
     }
     
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::IndexExpr& node) {
-    write_line("IndexExpr(");
-    depth++;
+void AstPrinter::visit(ast::IndexExpr& node) {
+    writeLine("IndexExpr(");
+    m_treeDepth++;
 
-    write_line("Object:");
+    writeLine("Object:");
 
-    depth++;
-    if (node.object) visit_expression(*node.object, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.object) visitExpression(*node.object, *this);
+    m_treeDepth--;
 
-    write_line("Index:");
+    writeLine("Index:");
 
-    depth++;
-    if (node.index) visit_expression(*node.index, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.index) visitExpression(*node.index, *this);
+    m_treeDepth--;
     
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::MemberExpr& node) {
-    write_line("MemberExpr(");
+void AstPrinter::visit(ast::MemberExpr& node) {
+    writeLine("MemberExpr(");
 
-    depth++;
+    m_treeDepth++;
 
-    write_line("Member: " + node.member.raw_text);
-    write_line("Parent:");
-    depth++;
-    if (node.parent)  visit_expression(*node.parent, *this);
-    depth--;
+    writeLine("Member: " + node.member.rawText);
+    writeLine("Parent:");
+    m_treeDepth++;
+    if (node.parent)  visitExpression(*node.parent, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::UpdateExpr& node) {
+void AstPrinter::visit(ast::UpdateExpr& node) {
     const std::string order =
-        node.order == AST::UpdateOrder::Postfix ? "Postfix" : "Prefix";
+        node.order == ast::UpdateOrder::Postfix ? "Postfix" : "Prefix";
 
-    write_line("UpdateExpr(");
+    writeLine("UpdateExpr(");
 
-    depth++;
+    m_treeDepth++;
 
-    write_line("Operator: " + node.operator_token.raw_text);
-    write_line("Order: " + order);
-    write_line("Target:");
+    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Order: " + order);
+    writeLine("Target:");
 
-    depth++;
-    if (node.target) visit_expression(*node.target, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.target) visitExpression(*node.target, *this);
+    m_treeDepth--;
 
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::RangeExpr& node) {
-    write_line("RangeExpr(");
-    depth++;
+void AstPrinter::visit(ast::RangeExpr& node) {
+    writeLine("RangeExpr(");
+    m_treeDepth++;
 
-    write_line("Start:");
+    writeLine("Start:");
 
-    depth++;
-    if (node.start) visit_expression(*node.start, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.start) visitExpression(*node.start, *this);
+    m_treeDepth--;
 
-    write_line("End:");
+    writeLine("End:");
 
-    depth++;
-    if (node.end) visit_expression(*node.end, *this);
-    depth--;
+    m_treeDepth++;
+    if (node.end) visitExpression(*node.end, *this);
+    m_treeDepth--;
 
     if (node.step) {
-        write_line("Step:");
-        depth++;
-        visit_expression(*node.step, *this);
-        depth--;
+        writeLine("Step:");
+        m_treeDepth++;
+        visitExpression(*node.step, *this);
+        m_treeDepth--;
     }
     
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::ListExpr& node) {
-    write_line("ListExpr(");
-    depth++;
+void AstPrinter::visit(ast::ListExpr& node) {
+    writeLine("ListExpr(");
+    m_treeDepth++;
 
     if (!node.values.empty()) {
-        write_line("Values:");
+        writeLine("Values:");
     
-        depth++;
-        for (AST::ExpressionPtr& value : node.values) {
-            visit_expression(*value, *this);
+        m_treeDepth++;
+        for (ast::ExpressionPtr& value : node.values) {
+            visitExpression(*value, *this);
         }
-        depth--;
+        m_treeDepth--;
     }
     
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::ListComprehensionExpr& node) {
-    write_line("ListComprehensionExpr(");
-    depth++;
+void AstPrinter::visit(ast::ListComprehensionExpr& node) {
+    writeLine("ListComprehensionExpr(");
+    m_treeDepth++;
 
-    write_line("Variable: " + node.variable.raw_text);
+    writeLine("Variable: " + node.variable.rawText);
 
-    write_line("Expression:");
-    depth++;
-    visit_expression(*node.expression, *this);
-    depth--;
+    writeLine("Expression:");
+    m_treeDepth++;
+    visitExpression(*node.expression, *this);
+    m_treeDepth--;
 
-    write_line("Iterable:");
-    depth++;
-    visit_expression(*node.iterable, *this);
-    depth--;
+    writeLine("Iterable:");
+    m_treeDepth++;
+    visitExpression(*node.iterable, *this);
+    m_treeDepth--;
 
     if (node.condition) {
-        write_line("Condition:");
+        writeLine("Condition:");
     
-        depth++;
-        visit_expression(*node.condition, *this);
-        depth--;
+        m_treeDepth++;
+        visitExpression(*node.condition, *this);
+        m_treeDepth--;
     }
     
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::DictExpr& node) {
-    write_line("DictExpr(");
-    depth++;
+void AstPrinter::visit(ast::DictExpr& node) {
+    writeLine("DictExpr(");
+    m_treeDepth++;
 
     if (!node.entries.empty()) {
-        write_line("Entries:");
+        writeLine("Entries:");
     
-        depth++;
-        for (AST::DictEntry& entry : node.entries) visit(entry);
-        depth--;
+        m_treeDepth++;
+        for (ast::DictEntry& entry : node.entries) visit(entry);
+        m_treeDepth--;
     }
     
-    depth--;
+    m_treeDepth--;
 
-    write_line(")");
+    writeLine(")");
 }
 
 
-void ASTPrinter::visit(AST::IdentifierExpr& node) {
-    write_line("IdentifierExpr: " + node.name.raw_text);
+void AstPrinter::visit(ast::IdentifierExpr& node) {
+    writeLine("IdentifierExpr: " + node.name.rawText);
 }
 
 
-void ASTPrinter::visit(AST::IntegerLiteral& node) {
-    write_line("IntegerLiteral: " + std::to_string(node.value));
+void AstPrinter::visit(ast::IntegerLiteral& node) {
+    writeLine("IntegerLiteral: " + std::to_string(node.value));
 }
 
 
-void ASTPrinter::visit(AST::FloatLiteral& node) {
-    write_line("FloatLiteral: " + std::to_string(node.value));
+void AstPrinter::visit(ast::FloatLiteral& node) {
+    writeLine("FloatLiteral: " + std::to_string(node.value));
 }
 
 
-void ASTPrinter::visit(AST::StringLiteral& node) {
-    write_line("StringLiteral: " + node.value);
+void AstPrinter::visit(ast::StringLiteral& node) {
+    writeLine("StringLiteral: " + node.value);
 }
 
 
-void ASTPrinter::visit(AST::BoolLiteral& node) {
+void AstPrinter::visit(ast::BoolLiteral& node) {
     std::string value = (node.value) ? "true" : "false";
-    write_line("BoolLiteral: " + value);
+    writeLine("BoolLiteral: " + value);
 }

@@ -7,38 +7,38 @@
 
 
 LookupTable::LookupTable() : 
-    current_scope(std::make_shared<Scope>()), scope_level(0) {}
+    m_currentScope(std::make_shared<Scope>()), m_scopeLevel(0) {}
 
 
-void LookupTable::enter_scope() {
-    current_scope = std::make_shared<Scope>(current_scope);
-    scope_level++;
+void LookupTable::enterScope() {
+    m_currentScope = std::make_shared<Scope>(m_currentScope);
+    m_scopeLevel++;
 }
 
 
-void LookupTable::exit_scope() {
-    if (current_scope->parent) {
-        current_scope = current_scope->parent;
-        scope_level--;
+void LookupTable::exitScope() {
+    if (m_currentScope->m_parent) {
+        m_currentScope = m_currentScope->m_parent;
+        m_scopeLevel--;
     }
 }
 
 
-bool LookupTable::insert_declaration(
+bool LookupTable::insertDeclaration(
     const Token &identifier, 
     const DataType &type,
-    const Token &kind_token,
-    const AST::StatementPtr* location
+    const Token &kindToken,
+    const ast::StatementPtr* location
 ) {
-    if (current_scope->lut.contains(identifier.raw_text)) return false;
+    if (m_currentScope->m_lut.contains(identifier.rawText)) return false;
 
-    current_scope->lut.emplace(identifier.raw_text, DataRow{
-        .identifier = identifier.raw_text, 
+    m_currentScope->m_lut.emplace(identifier.rawText, DataRow{
+        .identifier = identifier.rawText, 
         .type = type,
-        .kind = kind_token.kind, 
-        .declaration_pos = identifier.src_pos,
+        .kind = kindToken.kind, 
+        .declarationPos = identifier.srcPos,
         .location = location,
-        .scope_level = scope_level
+        .scopeLevel = m_scopeLevel
     });
 
     return true;
