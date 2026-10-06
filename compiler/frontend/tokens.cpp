@@ -5,7 +5,7 @@
 #include "frontend/tokens.hpp"
 
 
-const std::string_view token_kind_name(TokenKind kind) {
+const std::string_view tokenKindName(TokenKind kind) {
     switch (kind) {
         case TokenKind::Identifier: return "Identifier";
         case TokenKind::Integer: return "Integer";

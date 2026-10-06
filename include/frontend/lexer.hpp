@@ -10,41 +10,41 @@
 
 
 struct LexerError {
-    std::string raw_text;
+    std::string rawText;
     std::string message;
-    SourcePosition src_pos;
+    SourcePosition srcPos;
 };
 
 
 struct CurrentPosition {
     std::size_t line = 1;
-    std::size_t line_start = 0;
+    std::size_t lineStart = 0;
 };
 
 
 class Lexer {
 public:
-    Lexer(const std::string &src);
+    Lexer(const std::string &source);
     bool tokenize();
-    const std::vector<Token>& get_tokens() const;
-    const std::vector<LexerError>& get_errors() const;
+    const std::vector<Token>& getTokens() const;
+    const std::vector<LexerError>& getErrors() const;
     void print() const;
-    void print_errors() const;
+    void printErrors() const;
 
 private:
-    std::string source;
-    std::size_t source_length;
-    CurrentPosition current_position;
-    std::vector<Token> tokens;
-    std::vector<LexerError> errors;
+    std::string m_source;
+    std::size_t m_sourceLength;
+    CurrentPosition m_currentPosition;
+    std::vector<Token> m_tokens;
+    std::vector<LexerError> m_errors;
 
-    std::string get_substring(std::size_t start, std::size_t end);
-    Token create_new_token(std::string word, TokenKind token_kind, std::size_t start);
-    void add_error(std::string message, std::size_t start, std::size_t end);
-    void add_token(TokenKind token_kind, std::size_t start, std::size_t end);
-    void add_identifier(std::size_t start, std::size_t end);
-    std::size_t read_token(std::size_t &pos);
-    std::size_t read_string(std::size_t &pos);
-    std::size_t read_number(std::size_t &pos);
-    std::size_t read_operation(std::size_t &pos);
+    std::string getSubstring(std::size_t start, std::size_t end);
+    Token createNewToken(std::string word, TokenKind tokenKind, std::size_t start);
+    void addError(std::string message, std::size_t start, std::size_t end);
+    void addToken(TokenKind tokenKind, std::size_t start, std::size_t end);
+    void addIdentifier(std::size_t start, std::size_t end);
+    std::size_t readToken(std::size_t &pos);
+    std::size_t readString(std::size_t &pos);
+    std::size_t readNumber(std::size_t &pos);
+    std::size_t readOperation(std::size_t &pos);
 };

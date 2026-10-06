@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <unordered_map>
 #include <string_view>
 
@@ -94,18 +95,18 @@ enum class TokenKind {
 
 struct SourcePosition{
     std::size_t line;
-    std::size_t byte_offset;
+    std::size_t byteOffset;
 };
 
 
 struct Token {
-    std::string raw_text;
+    std::string rawText;
     TokenKind kind;
-    SourcePosition src_pos;
+    SourcePosition srcPos;
 };
 
 
-const std::string_view token_kind_name(TokenKind kind);
+const std::string_view tokenKindName(TokenKind kind);
 
 
 const extern std::unordered_map<std::string_view, TokenKind> keywords;
