@@ -2,7 +2,7 @@
 #include <string>
 #include <vector>
 
-#include "frontend/tokens.hpp"
+#include "compiler/frontend/tokens.hpp"
 
 
 const std::string_view tokenKindName(TokenKind kind) {

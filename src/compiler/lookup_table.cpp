@@ -1,9 +1,9 @@
 #include <string>
 #include <memory>
 
-#include "frontend/tokens.hpp"
-#include "frontend/ast.hpp"
-#include "lookup_table.hpp"
+#include "compiler/frontend/tokens.hpp"
+#include "compiler/frontend/ast.hpp"
+#include "compiler/lookup_table.hpp"
 
 
 LookupTable::LookupTable() : 

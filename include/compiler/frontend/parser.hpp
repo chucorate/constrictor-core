@@ -2,8 +2,8 @@
 #include <vector>
 #include <string>
 
-#include "frontend/tokens.hpp"
-#include "frontend/ast.hpp"
+#include "compiler/frontend/tokens.hpp"
+#include "compiler/frontend/ast.hpp"
 
 
 struct ParseError {

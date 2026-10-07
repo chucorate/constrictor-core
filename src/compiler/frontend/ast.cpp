@@ -2,8 +2,8 @@
 #include <iostream>
 #include <utility>
 
-#include "frontend/tokens.hpp"
-#include "frontend/ast.hpp"
+#include "compiler/frontend/tokens.hpp"
+#include "compiler/frontend/ast.hpp"
 
 
 ast::ExpressionPtr ast::addExpression(

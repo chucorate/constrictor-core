@@ -7,8 +7,8 @@
 #include <algorithm>
 #include <stdexcept>
 
-#include "frontend/tokens.hpp"
-#include "frontend/parser.hpp"
+#include "compiler/frontend/tokens.hpp"
+#include "compiler/frontend/parser.hpp"
 
 
 Parser::Parser(const std::vector<Token> &tokens) :

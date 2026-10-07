@@ -3,10 +3,10 @@
 #include <string>
 #include <fstream>
 
-#include "lookup_table.hpp"
-#include "frontend/lexer.hpp"
-#include "frontend/parser.hpp"
-#include "frontend/semantic_analyzer.hpp"
+#include "compiler/lookup_table.hpp"
+#include "compiler/frontend/lexer.hpp"
+#include "compiler/frontend/parser.hpp"
+#include "compiler/frontend/semantic_analyzer.hpp"
 
 
 int main(int argc, char* argv[]) {

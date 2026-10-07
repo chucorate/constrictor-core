@@ -9,18 +9,13 @@ option(ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer
 
 set(COMPILER constrictor_compiler)
 
+file(GLOB_RECURSE SOURCES "src/*.cpp")
 
-add_library(${COMPILER}
-    compiler/lookup_table.cpp
-    compiler/frontend/lexer.cpp
-    compiler/frontend/tokens.cpp
-    compiler/frontend/parser.cpp
-    compiler/frontend/ast.cpp
-    compiler/frontend/semantic_analyzer.cpp
-)
+add_library(${COMPILER} ${SOURCES})
+
 target_include_directories(${COMPILER} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(${COMPILER} PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
-add_executable(constrictor compiler/main.cpp)
+add_executable(constrictor src/compiler/main.cpp)
 target_link_libraries(constrictor PRIVATE ${COMPILER})
 
 
