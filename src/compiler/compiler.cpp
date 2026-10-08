@@ -3,36 +3,25 @@
 #include <string>
 #include <fstream>
 
+#include "constrictor/compiler.hpp"
 #include "compiler/lookup_table.hpp"
 #include "compiler/frontend/lexer.hpp"
 #include "compiler/frontend/parser.hpp"
 #include "compiler/frontend/semantic_analyzer.hpp"
 
 
-int main(int argc, char* argv[]) {
-    if (argc != 2) {
-        std::cerr << "Only one .cogd can be entered file can be entered." << std::endl;
-        return 1;
-    }
-
-    std::ifstream file(argv[1]);
-
-    if (!file.is_open()) {
-        std::cerr << "File is not open." << std::endl;
-        return 1;
-    }
-
-    std::string source{
-        std::istreambuf_iterator<char>(file),
-        std::istreambuf_iterator<char>()
-    };
+constrictor::CompilationResult constrictor::compile(
+    std::string source, std::string levelString
+) {
+    constrictor::CompilationResult result;
 
     // Lexing step
     Lexer lexer(source);
 
     if (!lexer.tokenize()) {
         lexer.printErrors();
-        return 1;
+        result.exitCode = 1;
+        return result;
     }
 
     lexer.print();
@@ -42,7 +31,10 @@ int main(int argc, char* argv[]) {
     // Parsing step
     Parser parser(tokens);
 
-    if (!parser.parse()) return 1;
+    if (!parser.parse()) {
+        result.exitCode = 1;
+        return result;
+    }
 
     ast::Root& astRoot = parser.getRoot();
 
@@ -53,9 +45,17 @@ int main(int argc, char* argv[]) {
     // Semantic Analysis
     SemanticAnalyzer semanticAnalyzer(astRoot);
 
-    if (!semanticAnalyzer.analyze()) return 1;
+    if (!semanticAnalyzer.analyze()) {
+        result.exitCode = 1;
+        return result;
+    }
 
     LookupTable lookupTable = semanticAnalyzer.getLut();
 
-    return 0;
+    // ... Add more stuff 
+
+    // If successful:
+    result.exitCode = 0;
+
+    return result;
 }
