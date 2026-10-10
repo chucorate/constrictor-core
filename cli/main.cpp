@@ -1,11 +1,10 @@
-#include <string_view>
+#include <fstream>
 #include <iostream>
 #include <string>
-#include <fstream>
+#include <string_view>
 
 #include "constrictor/compiler.hpp"
 #include "utils/io.hpp"
-
 
 int main(int argc, char* argv[]) {
     if (argc != 2) {
@@ -19,6 +18,6 @@ int main(int argc, char* argv[]) {
     std::string levelString;
 
     auto compilationResult = constrictor::compile(source, levelString);
-    
+
     return compilationResult.exitCode;
 }

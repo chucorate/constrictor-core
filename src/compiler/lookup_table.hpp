@@ -1,19 +1,19 @@
 #pragma once
-#include <string>
 #include <memory>
+#include <string>
 
-#include "compiler/frontend/tokens.hpp"
 #include "compiler/frontend/ast.hpp"
+#include "compiler/frontend/tokens.hpp"
 
 
-enum class DataType{
+enum class DataType {
     Variable,
     Function,
     Parameter,
 };
 
 
-struct DataRow{
+struct DataRow {
     std::string identifier;
     DataType type;
     TokenKind kind;
@@ -24,7 +24,7 @@ struct DataRow{
 };
 
 
-class Scope{
+class Scope {
 public:
     std::shared_ptr<Scope> m_parent;
     std::unordered_map<std::string, DataRow> m_lut;
@@ -33,7 +33,7 @@ public:
 };
 
 
-class LookupTable{
+class LookupTable {
 public:
     LookupTable();
 
@@ -41,9 +41,9 @@ public:
     void exitScope();
 
     bool insertDeclaration(
-        const Token &identifier, 
-        const DataType &type,
-        const Token &kindToken, 
+        const Token& identifier,
+        const DataType& type,
+        const Token& kindToken,
         const ast::StatementPtr* location
     );
 

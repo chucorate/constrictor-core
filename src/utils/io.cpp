@@ -1,7 +1,7 @@
-#include <string>
-#include <fstream>
-
 #include "utils/io.hpp"
+
+#include <fstream>
+#include <string>
 
 
 std::string io::getTextFile(std::string fileLocation) {
@@ -12,8 +12,7 @@ std::string io::getTextFile(std::string fileLocation) {
     }
 
     std::string contents{
-        std::istreambuf_iterator<char>(file),
-        std::istreambuf_iterator<char>()
+        std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()
     };
 
     return contents;

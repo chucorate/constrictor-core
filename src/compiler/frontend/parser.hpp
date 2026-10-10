@@ -1,9 +1,9 @@
 #pragma once
-#include <vector>
 #include <string>
+#include <vector>
 
-#include "compiler/frontend/tokens.hpp"
 #include "compiler/frontend/ast.hpp"
+#include "compiler/frontend/tokens.hpp"
 
 
 struct ParseError {
@@ -14,14 +14,14 @@ struct ParseError {
 
 class Parser {
 public:
-    Parser(const std::vector<Token> &tokens);
+    Parser(const std::vector<Token>& tokens);
     bool parse();
-    ast::Root &getRoot();
-    const ast::Root &getRoot() const;
-    const std::vector<ParseError> &getErrors() const;
+    ast::Root& getRoot();
+    const ast::Root& getRoot() const;
+    const std::vector<ParseError>& getErrors() const;
 
 private:
-    const std::vector<Token> &m_tokens;
+    const std::vector<Token>& m_tokens;
     const std::size_t m_tokensAmount;
     std::size_t m_currentTokenPos;
 
@@ -42,10 +42,10 @@ private:
     inline bool isDeclarationStarter() const;
     inline bool isAssignmentOperator(TokenKind kind) const;
     inline bool isExpressionStarter() const;
-    inline bool isLvalue(ast::Expression &expression) const;
+    inline bool isLvalue(ast::Expression& expression) const;
 
     ast::StatementPtr parseStatement(
-        ast::StatementContext context = ast::StatementContext::TopLevel 
+        ast::StatementContext context = ast::StatementContext::TopLevel
     );
     ast::StatementValue parseStatementValue(ast::StatementContext context);
 
@@ -83,9 +83,9 @@ private:
 
             skipNewlines();
 
-            if (!check(TokenKind::Comma)) break;
+            if (!check(TokenKind::Comma)) { break; }
             consumeToken(TokenKind::Comma, "Arguments must be delimited with ','.");
-            
+
             skipNewlines();
         }
 
@@ -95,7 +95,10 @@ private:
     }
 
     // Pratt parsing
-    struct BindingPower{int left; int right;};
+    struct BindingPower {
+        int left;
+        int right;
+    };
     const BindingPower m_postfix = BindingPower{100, 101};
     const BindingPower m_prefix = BindingPower{81, 80};
 

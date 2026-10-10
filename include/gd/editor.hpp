@@ -3,7 +3,6 @@
 
 #include "gd/level_string.hpp"
 
-
 class Editor {
 public:
     Editor(std::string levelString);

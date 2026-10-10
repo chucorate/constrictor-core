@@ -23,19 +23,8 @@ inline bool isDigit(const char c) {
 
 inline bool isOperationStarter(const char c) {
     return (
-        c == '&' ||
-        c == '|' ||
-        c == '!' ||
-        c == '=' ||
-        c == '<' ||
-        c == '>' ||
-        c == '+' ||
-        c == '-' ||
-        c == '*' ||
-        c == '/' ||
-        c == '%' ||
-        c == '.' ||
-        c == ':'
+        c == '&' || c == '|' || c == '!' || c == '=' || c == '<' || c == '>' ||
+        c == '+' || c == '-' || c == '*' || c == '/' || c == '%' || c == '.' || c == ':'
     );
 }
 

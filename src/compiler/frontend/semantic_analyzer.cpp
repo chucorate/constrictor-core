@@ -5,10 +5,10 @@ SemanticAnalyzer::SemanticAnalyzer(const ast::Root&) {}
 
 
 bool SemanticAnalyzer::analyze() {
-	return true;
+    return true;
 }
 
 
 const LookupTable& SemanticAnalyzer::getLut() const {
-	return m_lookupTable;
+    return m_lookupTable;
 }

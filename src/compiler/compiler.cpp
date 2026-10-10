@@ -1,14 +1,14 @@
-#include <string_view>
+#include "constrictor/compiler.hpp"
+
+#include <fstream>
 #include <iostream>
 #include <string>
-#include <fstream>
+#include <string_view>
 
-#include "constrictor/compiler.hpp"
-#include "compiler/lookup_table.hpp"
 #include "compiler/frontend/lexer.hpp"
 #include "compiler/frontend/parser.hpp"
 #include "compiler/frontend/semantic_analyzer.hpp"
-
+#include "compiler/lookup_table.hpp"
 
 constrictor::CompilationResult constrictor::compile(
     std::string source, std::string levelString
@@ -52,7 +52,7 @@ constrictor::CompilationResult constrictor::compile(
 
     LookupTable lookupTable = semanticAnalyzer.getLut();
 
-    // ... Add more stuff 
+    // ... Add more stuff
 
     // If successful:
     result.exitCode = 0;

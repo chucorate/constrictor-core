@@ -1,17 +1,14 @@
-#include <memory>
+#include "compiler/frontend/ast.hpp"
+
 #include <iostream>
+#include <memory>
 #include <utility>
 
 #include "compiler/frontend/tokens.hpp"
-#include "compiler/frontend/ast.hpp"
 
 
-ast::ExpressionPtr ast::addExpression(
-    ast::ExpressionValue value, ast::Span span
-) {
-    return std::make_unique<ast::Expression>(
-        ast::Expression{std::move(value), span}
-    );
+ast::ExpressionPtr ast::addExpression(ast::ExpressionValue value, ast::Span span) {
+    return std::make_unique<ast::Expression>(ast::Expression{std::move(value), span});
 }
 
 
@@ -22,12 +19,7 @@ ast::StatementPtr ast::addStatement(
     ast::Span span
 ) {
     return std::make_unique<ast::Statement>(
-        ast::Statement{
-            std::move(annotations),
-            std::move(value),
-            context,
-            span
-        }
+        ast::Statement{std::move(annotations), std::move(value), context, span}
     );
 }
 
@@ -79,9 +71,7 @@ void AstPrinter::visit(ast::CallArg& node) {
     writeLine("CallArg(");
 
     m_treeDepth++;
-    if (node.name) {
-        writeLine("Name: " + node.name->rawText);
-    }
+    if (node.name) { writeLine("Name: " + node.name->rawText); }
 
     if (node.value) {
         writeLine("Value:");
@@ -123,17 +113,17 @@ void AstPrinter::visit(ast::DictEntry& node) {
     writeLine("DictEntry(");
 
     m_treeDepth++;
-    
+
     writeLine("Key:");
 
     m_treeDepth++;
-    if (node.key) visitExpression(*node.key, *this);
+    if (node.key) { visitExpression(*node.key, *this); }
     m_treeDepth--;
 
     writeLine("Value:");
 
     m_treeDepth++;
-    if (node.value) visitExpression(*node.value, *this);
+    if (node.value) { visitExpression(*node.value, *this); }
     m_treeDepth--;
 
     m_treeDepth--;
@@ -149,13 +139,13 @@ void AstPrinter::visit(ast::Type& node) {
         writeLine("Value:");
         m_treeDepth++;
         visitExpression(*node.value, *this);
-        m_treeDepth--;  
-    } 
-    
+        m_treeDepth--;
+    }
+
     if (!node.subtypes.empty()) {
         writeLine("Subtypes:");
         m_treeDepth++;
-        for (ast::Type& type : node.subtypes) visit(type);
+        for (ast::Type& type : node.subtypes) { visit(type); }
         m_treeDepth--;
     }
 }
@@ -206,7 +196,7 @@ void AstPrinter::visit(ast::ReferenceDecl& node) {
 
 void AstPrinter::visit(ast::FunctionDecl& node) {
     writeLine("FunctionDecl(");
-    
+
     m_treeDepth++;
     writeLine("Name: " + node.name.rawText);
 
@@ -220,7 +210,7 @@ void AstPrinter::visit(ast::FunctionDecl& node) {
         writeLine("Arguments:");
 
         m_treeDepth++;
-        for (ast::FuncArg& argument : node.args) visit(argument);
+        for (ast::FuncArg& argument : node.args) { visit(argument); }
         m_treeDepth--;
     }
 
@@ -242,9 +232,7 @@ void AstPrinter::visit(ast::IfStmt& node) {
 
     writeLine("Condition:");
     m_treeDepth++;
-    if (node.condition) {
-        visitExpression(*node.condition, *this);
-    }
+    if (node.condition) { visitExpression(*node.condition, *this); }
     m_treeDepth--;
 
     writeLine("IfBody:");
@@ -272,11 +260,9 @@ void AstPrinter::visit(ast::ForStmt& node) {
     m_treeDepth++;
     writeLine("Variable: " + node.variable.rawText);
     writeLine("Iterable:");
-    
+
     m_treeDepth++;
-    if (node.iterable) {
-        visitExpression(*node.iterable, *this);
-    }
+    if (node.iterable) { visitExpression(*node.iterable, *this); }
     m_treeDepth--;
 
     writeLine("Body:");
@@ -298,9 +284,7 @@ void AstPrinter::visit(ast::WhileStmt& node) {
     writeLine("Condition:");
 
     m_treeDepth++;
-    if (node.condition) {
-        visitExpression(*node.condition, *this);
-    }
+    if (node.condition) { visitExpression(*node.condition, *this); }
     m_treeDepth--;
 
     writeLine("Body:");
@@ -322,7 +306,7 @@ void AstPrinter::visit(ast::OnStmt& node) {
     writeLine("Event:");
 
     m_treeDepth++;
-    if (node.event) visitExpression(*node.event, *this);
+    if (node.event) { visitExpression(*node.event, *this); }
     m_treeDepth--;
 
     writeLine("Body:");
@@ -354,7 +338,7 @@ void AstPrinter::visit(ast::ReturnStmt& node) {
 
 void AstPrinter::visit(ast::ExpressionStmt& node) {
     writeLine("ExpressionStmt(");
-    
+
     m_treeDepth++;
     visitChildren(node, *this);
     m_treeDepth--;
@@ -371,7 +355,7 @@ void AstPrinter::visit(ast::UnaryExpr& node) {
     writeLine("Operand:");
 
     m_treeDepth++;
-    if (node.expression) visitExpression(*node.expression, *this);
+    if (node.expression) { visitExpression(*node.expression, *this); }
     m_treeDepth--;
 
     m_treeDepth--;
@@ -388,13 +372,13 @@ void AstPrinter::visit(ast::BinaryExpr& node) {
     writeLine("Left:");
 
     m_treeDepth++;
-    if (node.left) visitExpression(*node.left, *this);
+    if (node.left) { visitExpression(*node.left, *this); }
     m_treeDepth--;
 
     writeLine("Right:");
 
     m_treeDepth++;
-    if (node.right) visitExpression(*node.right, *this);
+    if (node.right) { visitExpression(*node.right, *this); }
     m_treeDepth--;
 
     m_treeDepth--;
@@ -407,22 +391,18 @@ void AstPrinter::visit(ast::AssignmentExpr& node) {
     writeLine("AssignmentExpr(");
 
     m_treeDepth++;
-    
+
     writeLine("Operator: " + node.operatorToken.rawText);
     writeLine("Target:");
 
     m_treeDepth++;
-    if (node.target) {
-        visitExpression(*node.target, *this);
-    }
+    if (node.target) { visitExpression(*node.target, *this); }
     m_treeDepth--;
 
     writeLine("Value:");
 
     m_treeDepth++;
-    if (node.value) {
-        visitExpression(*node.value, *this);
-    }
+    if (node.value) { visitExpression(*node.value, *this); }
     m_treeDepth--;
 
     m_treeDepth--;
@@ -438,17 +418,17 @@ void AstPrinter::visit(ast::CallExpr& node) {
     writeLine("Callee:");
 
     m_treeDepth++;
-    if (node.callee) visitExpression(*node.callee, *this);
+    if (node.callee) { visitExpression(*node.callee, *this); }
     m_treeDepth--;
 
     if (!node.args.empty()) {
         writeLine("Arguments:");
-    
+
         m_treeDepth++;
-        for (ast::CallArg& argument : node.args) visit(argument);
+        for (ast::CallArg& argument : node.args) { visit(argument); }
         m_treeDepth--;
     }
-    
+
     m_treeDepth--;
 
     writeLine(")");
@@ -462,15 +442,15 @@ void AstPrinter::visit(ast::IndexExpr& node) {
     writeLine("Object:");
 
     m_treeDepth++;
-    if (node.object) visitExpression(*node.object, *this);
+    if (node.object) { visitExpression(*node.object, *this); }
     m_treeDepth--;
 
     writeLine("Index:");
 
     m_treeDepth++;
-    if (node.index) visitExpression(*node.index, *this);
+    if (node.index) { visitExpression(*node.index, *this); }
     m_treeDepth--;
-    
+
     m_treeDepth--;
 
     writeLine(")");
@@ -485,7 +465,7 @@ void AstPrinter::visit(ast::MemberExpr& node) {
     writeLine("Member: " + node.member.rawText);
     writeLine("Parent:");
     m_treeDepth++;
-    if (node.parent)  visitExpression(*node.parent, *this);
+    if (node.parent) { visitExpression(*node.parent, *this); }
     m_treeDepth--;
 
     m_treeDepth--;
@@ -507,7 +487,7 @@ void AstPrinter::visit(ast::UpdateExpr& node) {
     writeLine("Target:");
 
     m_treeDepth++;
-    if (node.target) visitExpression(*node.target, *this);
+    if (node.target) { visitExpression(*node.target, *this); }
     m_treeDepth--;
 
     m_treeDepth--;
@@ -523,13 +503,13 @@ void AstPrinter::visit(ast::RangeExpr& node) {
     writeLine("Start:");
 
     m_treeDepth++;
-    if (node.start) visitExpression(*node.start, *this);
+    if (node.start) { visitExpression(*node.start, *this); }
     m_treeDepth--;
 
     writeLine("End:");
 
     m_treeDepth++;
-    if (node.end) visitExpression(*node.end, *this);
+    if (node.end) { visitExpression(*node.end, *this); }
     m_treeDepth--;
 
     if (node.step) {
@@ -538,7 +518,7 @@ void AstPrinter::visit(ast::RangeExpr& node) {
         visitExpression(*node.step, *this);
         m_treeDepth--;
     }
-    
+
     m_treeDepth--;
 
     writeLine(")");
@@ -551,14 +531,14 @@ void AstPrinter::visit(ast::ListExpr& node) {
 
     if (!node.values.empty()) {
         writeLine("Values:");
-    
+
         m_treeDepth++;
         for (ast::ExpressionPtr& value : node.values) {
             visitExpression(*value, *this);
         }
         m_treeDepth--;
     }
-    
+
     m_treeDepth--;
 
     writeLine(")");
@@ -583,12 +563,12 @@ void AstPrinter::visit(ast::ListComprehensionExpr& node) {
 
     if (node.condition) {
         writeLine("Condition:");
-    
+
         m_treeDepth++;
         visitExpression(*node.condition, *this);
         m_treeDepth--;
     }
-    
+
     m_treeDepth--;
 
     writeLine(")");
@@ -601,12 +581,12 @@ void AstPrinter::visit(ast::DictExpr& node) {
 
     if (!node.entries.empty()) {
         writeLine("Entries:");
-    
+
         m_treeDepth++;
-        for (ast::DictEntry& entry : node.entries) visit(entry);
+        for (ast::DictEntry& entry : node.entries) { visit(entry); }
         m_treeDepth--;
     }
-    
+
     m_treeDepth--;
 
     writeLine(")");

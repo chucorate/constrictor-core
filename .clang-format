@@ -1,0 +1,33 @@
+BasedOnStyle: Google
+
+IndentWidth: 4
+ContinuationIndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 88
+BreakBeforeBraces: Attach
+AccessModifierOffset: -4
+NamespaceIndentation: All
+PointerAlignment: Left
+MaxEmptyLinesToKeep: 2
+
+AlignAfterOpenBracket: false
+InsertBraces: true
+DerivePointerAlignment: false
+BinPackArguments: false
+BinPackParameters: false
+
+BreakAfterOpenBracketFunction: true
+BreakBeforeCloseBracketFunction: true
+BreakAfterOpenBracketBracedList: true
+BreakBeforeCloseBracketBracedList: true
+BreakAfterOpenBracketIf: true
+BreakBeforeCloseBracketIf: true
+BreakAfterOpenBracketLoop: true
+BreakBeforeCloseBracketLoop: true
+
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: true
+AllowShortLoopsOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Always

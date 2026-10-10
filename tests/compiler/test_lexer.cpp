@@ -1,7 +1,7 @@
+#include <gtest/gtest.h>
+
 #include <string>
 #include <vector>
-
-#include <gtest/gtest.h>
 
 #include "compiler/frontend/lexer.hpp"
 #include "compiler/frontend/tokens.hpp"
@@ -286,7 +286,7 @@ TEST(LexerTest, Floats) {
 // Assert hex & binary numbers instead, once they are implemented
 TEST(LexerTest, InvalidIntegerStartingWithZero) {
     Lexer lexer("0123 0000");
-  
+
     ASSERT_FALSE(lexer.tokenize());
 
     const auto& errors = lexer.getErrors();
@@ -306,10 +306,9 @@ TEST(LexerTest, InvalidFloatStartingWithZero) {
 
     ASSERT_EQ(errors.size(), 1);
     EXPECT_EQ(errors[0].rawText, "01.123");
-    //EXPECT_EQ(errors[0].message, "Float ends without digits after the dot.");
+    // EXPECT_EQ(errors[0].message, "Float ends without digits after the dot.");
     EXPECT_EQ(errors[0].srcPos.line, 1);
     EXPECT_EQ(errors[0].srcPos.byteOffset, 0);
-
 }
 
 
@@ -441,7 +440,8 @@ TEST(LexerTest, InvalidNewlineInsideString) {
 
 TEST(LexerTest, Operators) {
     Lexer lexer(
-        "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := :: -> . .."
+        "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := :: -> "
+        ". .."
     );
 
     ASSERT_TRUE(lexer.tokenize());
@@ -487,8 +487,7 @@ TEST(LexerTest, Operators) {
 
     for (std::size_t i = 0; i < expected.size(); ++i) {
         EXPECT_EQ(tokens[i].kind, expected[i])
-            << "Mismatch at token " << i
-            << ": got " << tokenKindName(tokens[i].kind);
+            << "Mismatch at token " << i << ": got " << tokenKindName(tokens[i].kind);
     }
 }
 
@@ -597,7 +596,7 @@ TEST(LexerTest, UnknownUTF8CharactersProduceSingleError) {
 
     ASSERT_EQ(errors.size(), 1);
 
-    expectError(errors[0],"ñ", "Unknown character found.", 1, 0);
+    expectError(errors[0], "ñ", "Unknown character found.", 1, 0);
 }
 
 

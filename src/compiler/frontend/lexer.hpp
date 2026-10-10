@@ -24,7 +24,7 @@ struct CurrentPosition {
 
 class Lexer {
 public:
-    Lexer(const std::string &source);
+    Lexer(const std::string& source);
     bool tokenize();
     const std::vector<Token>& getTokens() const;
     const std::vector<LexerError>& getErrors() const;
@@ -43,8 +43,8 @@ private:
     void addError(std::string message, std::size_t start, std::size_t end);
     void addToken(TokenKind tokenKind, std::size_t start, std::size_t end);
     void addIdentifier(std::size_t start, std::size_t end);
-    std::size_t readToken(std::size_t &pos);
-    std::size_t readString(std::size_t &pos);
-    std::size_t readNumber(std::size_t &pos);
-    std::size_t readOperation(std::size_t &pos);
+    std::size_t readToken(std::size_t& pos);
+    std::size_t readString(std::size_t& pos);
+    std::size_t readNumber(std::size_t& pos);
+    std::size_t readOperation(std::size_t& pos);
 };

@@ -1,8 +1,8 @@
+#include "compiler/frontend/tokens.hpp"
+
 #include <iostream>
 #include <string>
 #include <vector>
-
-#include "compiler/frontend/tokens.hpp"
 
 
 const std::string_view tokenKindName(TokenKind kind) {
@@ -109,7 +109,7 @@ const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"if", TokenKind::If},
     {"else", TokenKind::Else},
     {"return", TokenKind::Return},
-    
+
     {"false", TokenKind::False},
     {"true", TokenKind::True},
 

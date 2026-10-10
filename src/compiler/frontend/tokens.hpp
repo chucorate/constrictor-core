@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
-#include <unordered_map>
 #include <string_view>
+#include <unordered_map>
 
 
 enum class TokenKind {
@@ -23,7 +23,7 @@ enum class TokenKind {
     For,
     In,
     While,
-    If, 
+    If,
     Else,
     Return,
     False,
@@ -93,7 +93,7 @@ enum class TokenKind {
 };
 
 
-struct SourcePosition{
+struct SourcePosition {
     std::size_t line;
     std::size_t byteOffset;
 };

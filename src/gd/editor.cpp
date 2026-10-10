@@ -1,19 +1,17 @@
-#include <string>
-#include <utility>
-#include <fstream>
-
-#include "utils/io.hpp"
 #include "gd/editor.hpp"
 
+#include <fstream>
+#include <string>
+#include <utility>
 
-Editor::Editor(std::string levelString) : 
-    m_stringParser(std::move(levelString)) {}; 
+#include "utils/io.hpp"
+
+
+Editor::Editor(std::string levelString) : m_stringParser(std::move(levelString)) {};
 
 
 Editor Editor::createNew() {
-    return Editor(
-        io::getTextFile("resources/defaultLevelString")
-    );
+    return Editor(io::getTextFile("resources/defaultLevelString"));
 }
 
 
@@ -25,4 +23,3 @@ const std::string& Editor::getLevelString() const {
 void Editor::parseLevelString() {
     m_stringParser.parse();
 }
-
