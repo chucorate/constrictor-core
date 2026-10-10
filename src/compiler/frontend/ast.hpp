@@ -28,7 +28,7 @@ namespace ast{
     struct Type {
         Token base;
         std::vector<Type> subtypes{};
-        ExpressionPtr value = nullptr;
+        ExpressionPtr value;  // can be null
     };
 
 
@@ -218,7 +218,7 @@ namespace ast{
     struct RangeExpr {
         ExpressionPtr start;
         ExpressionPtr end;
-        ExpressionPtr step = nullptr;
+        ExpressionPtr step;  // can be null
     };
 
 
@@ -231,7 +231,7 @@ namespace ast{
         ExpressionPtr expression;
         Token variable;
         ExpressionPtr iterable;
-        ExpressionPtr condition = nullptr;
+        ExpressionPtr condition;  // can be null
     };
 
 

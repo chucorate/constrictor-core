@@ -7,6 +7,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
+if (ENABLE_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 
 # Compiler
 
@@ -14,7 +19,7 @@ option(ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer
 set(COMPILER constrictor)
 set(COMPILER_LIB constrictor_compiler)
 
-file(GLOB_RECURSE SOURCES "src/*.cpp")
+file(GLOB_RECURSE SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 add_library(${COMPILER_LIB} ${SOURCES})
 target_compile_options(${COMPILER_LIB} PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
@@ -23,7 +28,8 @@ target_include_directories(${COMPILER_LIB}
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-add_executable(${COMPILER} cli/main.cpp)
+add_executable(${COMPILER} "${CMAKE_CURRENT_SOURCE_DIR}/cli/main.cpp")
+target_include_directories(${COMPILER} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(${COMPILER} PRIVATE ${COMPILER_LIB})
 
 
@@ -47,15 +53,13 @@ endif()
 
 enable_testing()
 
-add_executable(${TESTS} tests/compiler/test_lexer.cpp)
+file(GLOB_RECURSE TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp")
+
+add_executable(${TESTS} ${TEST_SOURCES})
+
 target_include_directories(${TESTS} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(${TESTS} PRIVATE gtest_main ${COMPILER_LIB})
 
 include(GoogleTest)
-
-if (ENABLE_SANITIZERS)
-    add_compile_options(-fsanitize=address,undefined)
-    add_link_options(-fsanitize=address,undefined -static-libasan -static-libubsan)
-endif()
 
 gtest_discover_tests(${TESTS})
