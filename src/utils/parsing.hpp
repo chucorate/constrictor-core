@@ -35,6 +35,13 @@ inline bool isDigit(const char c) {
 
 
 /// @param c
+/// @return Whether the character is in ["\'].
+inline bool isQuote(const char c) {
+    return c == '"' || c == '\'';
+}
+
+
+/// @param c
 /// @return Whether the character is in [+-*/%&|!=<>.:].
 inline bool isOperationStarter(const char c) {
     return (

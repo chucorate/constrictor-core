@@ -41,9 +41,12 @@ public:
 private:
     std::string m_source;
     std::size_t m_sourceLength;
-    CurrentPosition m_currentPosition;
+
     std::vector<Token> m_tokens;
     std::vector<LexerError> m_errors;
+
+    std::size_t m_stringPos;
+    CurrentPosition m_filePos;
 
     std::string getSubstring(std::size_t start, std::size_t end);
     Token createNewToken(std::string word, TokenKind tokenKind, std::size_t start);
@@ -52,8 +55,11 @@ private:
     void addToken(TokenKind tokenKind, std::size_t start, std::size_t end);
     void addIdentifier(std::size_t start, std::size_t end);
 
-    inline std::size_t readToken(std::size_t& pos);
-    inline std::size_t readString(std::size_t& pos);
-    inline std::size_t readNumber(std::size_t& pos);
-    inline std::size_t readOperation(std::size_t& pos);
+    void readToken();
+    inline void readWhitespace();
+    inline void readNewline();
+    inline void readIdentifier();
+    inline void readString();
+    inline void readNumber();
+    inline void readOperation();
 };
