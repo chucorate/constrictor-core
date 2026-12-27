@@ -16,6 +16,12 @@ std::size_t SourceCode::length() const {
     return m_sourceLength;
 }
 
+
+std::size_t SourceCode::newlinesCount() const {
+    return m_newlines.size();
+}
+
+
 void SourceCode::initialPass() {
     std::size_t currentPos = 0;
     std::size_t pos = 0;

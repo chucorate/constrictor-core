@@ -4,6 +4,9 @@
 #include <vector>
 
 
+class SourceCode;
+
+
 namespace source {
 
 /// @brief A given position in the source file, indicated by line and
@@ -36,7 +39,11 @@ public:
     std::string getLine(std::size_t line) const;
     std::string getLines(std::size_t startLine, std::size_t endLine) const;
     std::size_t length() const;
+    std::size_t newlinesCount() const;
 
+    /// @brief Gets the position of a source code span.
+    /// @param span A span of source code.
+    /// @return Line and offset of the span's start.
     source::Position getPosition(const source::Span& span) const;
 
     const char& operator[](std::size_t index) const {
