@@ -25,10 +25,17 @@ struct CurrentPosition {
 class Lexer {
 public:
     Lexer(const std::string& source);
+
+    /// @brief Reads the source file and tokenizes it.
+    /// @return Whether the process ended successfully.
     bool tokenize();
+
+    /// @return The list of tokens lexed.
     const std::vector<Token>& getTokens() const;
+    void printTokens() const;
+
+    /// @return The list of errors encountered during lexing.
     const std::vector<LexerError>& getErrors() const;
-    void print() const;
     void printErrors() const;
 
 private:
@@ -40,11 +47,13 @@ private:
 
     std::string getSubstring(std::size_t start, std::size_t end);
     Token createNewToken(std::string word, TokenKind tokenKind, std::size_t start);
+
     void addError(std::string message, std::size_t start, std::size_t end);
     void addToken(TokenKind tokenKind, std::size_t start, std::size_t end);
     void addIdentifier(std::size_t start, std::size_t end);
-    std::size_t readToken(std::size_t& pos);
-    std::size_t readString(std::size_t& pos);
-    std::size_t readNumber(std::size_t& pos);
-    std::size_t readOperation(std::size_t& pos);
+
+    inline std::size_t readToken(std::size_t& pos);
+    inline std::size_t readString(std::size_t& pos);
+    inline std::size_t readNumber(std::size_t& pos);
+    inline std::size_t readOperation(std::size_t& pos);
 };

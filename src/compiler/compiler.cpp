@@ -24,7 +24,7 @@ constrictor::CompilationResult constrictor::compile(
         return result;
     }
 
-    lexer.print();
+    lexer.printTokens();
 
     const std::vector<Token>& tokens = lexer.getTokens();
 

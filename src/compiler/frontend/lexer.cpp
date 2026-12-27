@@ -5,32 +5,13 @@
 #include <string>
 #include <vector>
 
+#include "../../utils/format.hpp"
+#include "../../utils/parsing.hpp"
 #include "compiler/frontend/tokens.hpp"
-#include "utils/parsing.hpp"
 
 
-Lexer::Lexer(const std::string& source) {
-    m_source = source;
-    m_sourceLength = source.length();
-}
-
-
-const std::vector<Token>& Lexer::getTokens() const {
-    return m_tokens;
-}
-
-
-const std::vector<LexerError>& Lexer::getErrors() const {
-    return m_errors;
-}
-
-void Lexer::printErrors() const {
-    for (const LexerError& error : m_errors) {
-        std::cerr << "Invalid token \"" << error.rawText << "\" at line "
-                  << error.srcPos.line << ", position " << error.srcPos.byteOffset
-                  << ": " << error.message << std::endl;
-    }
-}
+Lexer::Lexer(const std::string& source)
+    : m_source(source), m_sourceLength(source.length()) {}
 
 
 bool Lexer::tokenize() {
@@ -48,12 +29,38 @@ bool Lexer::tokenize() {
 }
 
 
-void Lexer::print() const {
+const std::vector<Token>& Lexer::getTokens() const {
+    return m_tokens;
+}
+
+
+const std::vector<LexerError>& Lexer::getErrors() const {
+    return m_errors;
+}
+
+
+void Lexer::printErrors() const {
+    for (const LexerError& error : m_errors) {
+        std::cerr << "Invalid token \"" << format::colorText(error.rawText, format::red)
+                  << "\" at line " << format::colorText(error.srcPos.line, format::red)
+                  << ", position "
+                  << format::colorText(error.srcPos.byteOffset, format::red) << ": "
+                  << error.message << std::endl;
+    }
+}
+
+
+void Lexer::printTokens() const {
     for (const Token& token : m_tokens) {
-        std::cout << "(" << ((token.rawText == "\n") ? "NEWLINE" : token.rawText)
-                  << ", TokenKind: " << tokenKindName(token.kind)
-                  << ", Line: " << token.srcPos.line
-                  << ", Position: " << token.srcPos.byteOffset << ")\n";
+        std::cout << "(Token: "
+                  << format::colorText(
+                         ((token.rawText == "\n") ? "\\n" : token.rawText), format::teal
+                     )
+                  << ", TokenKind: "
+                  << format::colorText(tokenKindName(token.kind), format::teal)
+                  << ", Line: " << format::colorText(token.srcPos.line, format::teal)
+                  << ", Position: "
+                  << format::colorText(token.srcPos.byteOffset, format::teal) << ")\n";
         ;
     }
 }
@@ -106,8 +113,8 @@ void Lexer::addIdentifier(std::size_t start, std::size_t end) {
 std::size_t Lexer::readToken(std::size_t& pos) {
     std::size_t currentPos = pos;
 
-    if (isWhitespace(m_source[pos])) {
-        while (pos < m_sourceLength && isWhitespace(m_source[pos])) { pos++; }
+    if (parsing::isWhitespace(m_source[pos])) {
+        while (pos < m_sourceLength && parsing::isWhitespace(m_source[pos])) { pos++; }
         return pos;
     }
 
@@ -123,10 +130,10 @@ std::size_t Lexer::readToken(std::size_t& pos) {
 
     if (m_source[pos] == '"' || m_source[pos] == '\'') { return readString(pos); }
 
-    if (isNonDigitAlphabet(m_source[pos])) {
+    if (parsing::isNonDigitAlphabet(m_source[pos])) {
         while (
-            (pos < m_sourceLength) &&
-            (isNonDigitAlphabet(m_source[pos]) || isDigit(m_source[pos]))
+            (pos < m_sourceLength) && (parsing::isNonDigitAlphabet(m_source[pos]) ||
+                                          parsing::isDigit(m_source[pos]))
         ) {
             pos++;
         }
@@ -136,9 +143,9 @@ std::size_t Lexer::readToken(std::size_t& pos) {
         return pos;
     }
 
-    if (isDigit(m_source[pos])) { return readNumber(pos); }
+    if (parsing::isDigit(m_source[pos])) { return readNumber(pos); }
 
-    if (isOperationStarter(m_source[pos])) { return readOperation(pos); }
+    if (parsing::isOperationStarter(m_source[pos])) { return readOperation(pos); }
 
     // Single character tokens
     switch (m_source[pos]) {
@@ -186,7 +193,7 @@ std::size_t Lexer::readToken(std::size_t& pos) {
         // Handle unknown UTF-8 characters
         default: {
             const std::size_t length =
-                getCharLength(static_cast<unsigned char>(m_source[pos]));
+                parsing::getCharLength(static_cast<unsigned char>(m_source[pos]));
 
             pos = std::min(pos + length, m_sourceLength);
 
@@ -228,7 +235,7 @@ std::size_t Lexer::readNumber(std::size_t& pos) {
     std::size_t currentPos = pos;
 
     // Get the integer part before a potential '.'
-    while (pos < m_sourceLength && isDigit(m_source[pos])) { pos++; }
+    while (pos < m_sourceLength && parsing::isDigit(m_source[pos])) { pos++; }
 
     // TODO: Add binary & hex numbers
     const bool leadingZero = (m_source[currentPos] == '0' && pos - currentPos > 1);
@@ -259,7 +266,7 @@ std::size_t Lexer::readNumber(std::size_t& pos) {
 
     const std::size_t decimalStart = pos;
 
-    while (pos < m_sourceLength && isDigit(m_source[pos])) { pos++; }
+    while (pos < m_sourceLength && parsing::isDigit(m_source[pos])) { pos++; }
 
     if (leadingZero) {
         addError(
@@ -461,8 +468,10 @@ std::size_t Lexer::readOperation(std::size_t& pos) {
             if (pos < m_sourceLength && m_source[pos] == '.') {
                 pos++;
                 addToken(TokenKind::DoubleDot, currentPos, pos);
-            } else if (pos < m_sourceLength && isDigit(m_source[pos])) {
-                while (pos < m_sourceLength && isDigit(m_source[pos])) { pos++; }
+            } else if (pos < m_sourceLength && parsing::isDigit(m_source[pos])) {
+                while (pos < m_sourceLength && parsing::isDigit(m_source[pos])) {
+                    pos++;
+                }
                 addError("Floats should start with a digit.", currentPos, pos);
             } else {
                 addToken(TokenKind::Dot, currentPos, pos);
