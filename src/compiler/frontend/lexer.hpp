@@ -3,18 +3,9 @@
 #include <string>
 #include <vector>
 
+#include "errors.hpp"
 #include "source.hpp"
 #include "tokens.hpp"
-
-
-// TODO: Add character offset for proper debugging
-
-
-struct LexerError {
-    std::string rawText;
-    std::string message;
-    source::Position srcPos;
-};
 
 
 class Lexer {
@@ -30,14 +21,14 @@ public:
     void printTokens() const;
 
     /// @return The list of errors encountered during lexing.
-    const std::vector<LexerError>& getErrors() const;
+    const std::vector<error::LexerError>& getErrors() const;
     void printErrors() const;
 
 private:
     const SourceCode& m_source;
 
     std::vector<Token> m_tokens;
-    std::vector<LexerError> m_errors;
+    std::vector<error::LexerError> m_errors;
 
     /// @brief Current lexing position.
     std::size_t m_stringPos;

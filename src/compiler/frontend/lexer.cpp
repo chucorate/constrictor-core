@@ -7,7 +7,9 @@
 
 #include "../../utils/format.hpp"
 #include "../../utils/parsing.hpp"
-#include "compiler/frontend/tokens.hpp"
+#include "errors.hpp"
+#include "source.hpp"
+#include "tokens.hpp"
 
 
 Lexer::Lexer(const SourceCode& source) : m_source(source) {}
@@ -33,18 +35,14 @@ const std::vector<Token>& Lexer::getTokens() const {
 }
 
 
-const std::vector<LexerError>& Lexer::getErrors() const {
+const std::vector<error::LexerError>& Lexer::getErrors() const {
     return m_errors;
 }
 
 
 void Lexer::printErrors() const {
-    for (const LexerError& error : m_errors) {
-        std::cerr << "Invalid token \"" << format::colorText(error.rawText, format::red)
-                  << "\" at line " << format::colorText(error.srcPos.line, format::red)
-                  << ", position "
-                  << format::colorText(error.srcPos.byteOffset, format::red) << ": "
-                  << error.message << std::endl;
+    for (const error::LexerError& error : m_errors) {
+        std::cerr << error::format(error, m_source) << std::endl;
     }
 }
 
@@ -71,10 +69,7 @@ Token Lexer::createNewToken(std::string word, TokenKind tokenKind, std::size_t s
 
 
 void Lexer::addError(std::string message, std::size_t start, std::size_t end) {
-    std::string invalidToken = m_source.getSubstring(start, end);
-    m_errors.push_back(
-        LexerError{invalidToken, message, m_currentLine, start - m_currentLineStartPos}
-    );
+    m_errors.push_back(error::LexerError{message, source::Span{start, end}});
 }
 
 

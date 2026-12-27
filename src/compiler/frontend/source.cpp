@@ -56,14 +56,19 @@ std::string SourceCode::getLine(std::size_t line) const {
 }
 
 
-std::string SourceCode::getLines(std::size_t startLine, std::size_t endLine) const {
-    checkLine(startLine);
-    checkLine(endLine);
+std::vector<std::string> SourceCode::getLines(
+    std::size_t startLine, std::size_t endLine
+) const {
+    const std::size_t linesCount = endLine - startLine + 1;
 
-    auto startPos = m_newlines[startLine - 1].start;
-    auto endPos = m_newlines[endLine - 1].end;
+    std::vector<std::string> lines;
+    lines.reserve(linesCount);
 
-    return m_sourceCode.substr(startPos, endPos - startPos);
+    for (std::size_t line = startLine; line <= endLine; line++) {
+        lines.push_back(getLine(line));
+    }
+
+    return lines;
 }
 
 

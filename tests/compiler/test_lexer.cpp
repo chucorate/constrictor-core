@@ -23,16 +23,18 @@ void expectToken(
 
 
 void expectError(
-    const LexerError& error,
+    const error::LexerError& error,
+    const SourceCode& source,
     std::string_view expectedText,
     std::string_view expectedMessage,
     std::size_t expectedLine,
     std::size_t expectedOffset
 ) {
-    EXPECT_EQ(error.rawText, expectedText);
+    EXPECT_EQ(source.getSubstring(error.span.start, error.span.end), expectedText);
     EXPECT_EQ(error.message, expectedMessage);
-    EXPECT_EQ(error.srcPos.line, expectedLine);
-    EXPECT_EQ(error.srcPos.byteOffset, expectedOffset);
+    const auto position = source.getPosition(error.span);
+    EXPECT_EQ(position.line, expectedLine);
+    EXPECT_EQ(position.byteOffset, expectedOffset);
 }
 
 
@@ -319,10 +321,14 @@ TEST(LexerTest, InvalidFloatStartingWithZero) {
     const auto& errors = lexer.getErrors();
 
     ASSERT_EQ(errors.size(), 1);
-    EXPECT_EQ(errors[0].rawText, "01.123");
-    // EXPECT_EQ(errors[0].message, "Float ends without digits after the dot.");
-    EXPECT_EQ(errors[0].srcPos.line, 1);
-    EXPECT_EQ(errors[0].srcPos.byteOffset, 0);
+    expectError(
+        errors[0],
+        source,
+        "01.123",
+        "Floats cannot start with multiple digits after a leading zero.",
+        1,
+        0
+    );
 }
 
 
@@ -336,10 +342,9 @@ TEST(LexerTest, InvalidFloatWithoutEnd) {
 
     ASSERT_EQ(errors.size(), 1);
 
-    EXPECT_EQ(errors[0].rawText, "12.");
-    EXPECT_EQ(errors[0].message, "Float ends without digits after the dot.");
-    EXPECT_EQ(errors[0].srcPos.line, 1);
-    EXPECT_EQ(errors[0].srcPos.byteOffset, 0);
+    expectError(
+        errors[0], source, "12.", "Float ends without digits after the dot.", 1, 0
+    );
 }
 
 
@@ -353,7 +358,7 @@ TEST(LexerTest, InvalidFloatWithoutStart) {
 
     ASSERT_EQ(errors.size(), 1);
 
-    expectError(errors[0], ".99999", "Floats should start with a digit.", 1, 0);
+    expectError(errors[0], source, ".99999", "Floats should start with a digit.", 1, 0);
 }
 
 
@@ -613,9 +618,11 @@ TEST(LexerTest, ReportMultipleErrors) {
 
     ASSERT_EQ(errors.size(), 3);
 
-    EXPECT_EQ(errors[0].rawText, ".99");
-    EXPECT_EQ(errors[1].rawText, "12.");
-    EXPECT_EQ(errors[2].rawText, "¿");
+    expectError(errors[0], source, ".99", "Floats should start with a digit.", 1, 0);
+    expectError(
+        errors[1], source, "12.", "Float ends without digits after the dot.", 1, 8
+    );
+    expectError(errors[2], source, "¿", "Unknown character found.", 1, 16);
 }
 
 
@@ -629,14 +636,9 @@ TEST(LexerTest, UTF8ByteOffsets) {
 
     ASSERT_EQ(errors.size(), 3);
 
-    EXPECT_EQ(errors[0].rawText, "ñ");
-    EXPECT_EQ(errors[0].srcPos.byteOffset, 0);
-
-    EXPECT_EQ(errors[1].rawText, "€");
-    EXPECT_EQ(errors[1].srcPos.byteOffset, 3);
-
-    EXPECT_EQ(errors[2].rawText, "ñ");
-    EXPECT_EQ(errors[2].srcPos.byteOffset, 7);
+    expectError(errors[0], source, "ñ", "Unknown character found.", 1, 0);
+    expectError(errors[1], source, "€", "Unknown character found.", 1, 3);
+    expectError(errors[2], source, "ñ", "Unknown character found.", 1, 7);
 }
 
 
@@ -650,7 +652,7 @@ TEST(LexerTest, UnknownUTF8CharactersProduceSingleError) {
 
     ASSERT_EQ(errors.size(), 1);
 
-    expectError(errors[0], "ñ", "Unknown character found.", 1, 0);
+    expectError(errors[0], source, "ñ", "Unknown character found.", 1, 0);
 }
 
 
@@ -664,11 +666,7 @@ TEST(LexerTest, AdjacentUTF8CharactersProduceSeparateErrors) {
 
     ASSERT_EQ(errors.size(), 3);
 
-    EXPECT_EQ(errors[0].rawText, "ñ");
-    EXPECT_EQ(errors[1].rawText, "ç");
-    EXPECT_EQ(errors[2].rawText, "¿");
-
-    EXPECT_EQ(errors[0].srcPos.byteOffset, 0);
-    EXPECT_EQ(errors[1].srcPos.byteOffset, 2);
-    EXPECT_EQ(errors[2].srcPos.byteOffset, 4);
+    expectError(errors[0], source, "ñ", "Unknown character found.", 1, 0);
+    expectError(errors[1], source, "ç", "Unknown character found.", 1, 2);
+    expectError(errors[2], source, "¿", "Unknown character found.", 1, 4);
 }

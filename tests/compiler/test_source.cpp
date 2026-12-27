@@ -47,15 +47,15 @@ TEST(SourceTest, LinesOutOfRange) {
 TEST(SourceTest, GetMultipleLines) {
     const SourceCode source{"Ac\nX12\n\n"};
 
-    EXPECT_EQ(source.getLines(1, 2), "Ac\nX12\n");
-    EXPECT_EQ(source.getLines(2, 3), "X12\n\n");
-    EXPECT_EQ(source.getLines(1, 3), "Ac\nX12\n\n");
+    EXPECT_EQ(source.getLines(1, 2), std::vector<std::string>({"Ac\n", "X12\n"}));
+    EXPECT_EQ(source.getLines(2, 3), std::vector<std::string>({"X12\n", "\n"}));
+    EXPECT_EQ(source.getLines(1, 3), std::vector<std::string>({"Ac\n", "X12\n", "\n"}));
 
     const SourceCode source2{"ABC\nDEF"};
 
-    EXPECT_EQ(source2.getLines(1, 1), "ABC\n");
-    EXPECT_EQ(source2.getLines(2, 2), "DEF");
-    EXPECT_EQ(source2.getLines(1, 2), "ABC\nDEF");
+    EXPECT_EQ(source2.getLines(1, 1), std::vector<std::string>({"ABC\n"}));
+    EXPECT_EQ(source2.getLines(2, 2), std::vector<std::string>({"DEF"}));
+    EXPECT_EQ(source2.getLines(1, 2), std::vector<std::string>({"ABC\n", "DEF"}));
 }
 
 

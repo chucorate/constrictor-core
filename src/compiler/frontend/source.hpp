@@ -37,7 +37,7 @@ public:
 
     std::string getSubstring(std::size_t start, std::size_t end) const;
     std::string getLine(std::size_t line) const;
-    std::string getLines(std::size_t startLine, std::size_t endLine) const;
+    std::vector<std::string> getLines(std::size_t startLine, std::size_t endLine) const;
     std::size_t length() const;
     std::size_t newlinesCount() const;
 
