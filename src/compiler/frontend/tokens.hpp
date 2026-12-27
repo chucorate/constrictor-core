@@ -3,6 +3,8 @@
 #include <string_view>
 #include <unordered_map>
 
+#include "source.hpp"
+
 
 enum class TokenKind {
     // Basics
@@ -93,16 +95,10 @@ enum class TokenKind {
 };
 
 
-struct SourcePosition {
-    std::size_t line;
-    std::size_t byteOffset;
-};
-
-
 struct Token {
     std::string rawText;
     TokenKind kind;
-    SourcePosition srcPos;
+    src::Position srcPos;
 };
 
 

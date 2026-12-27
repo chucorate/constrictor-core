@@ -3,7 +3,8 @@
 #include <string>
 #include <vector>
 
-#include "compiler/frontend/tokens.hpp"
+#include "source.hpp"
+#include "tokens.hpp"
 
 
 // TODO: Add character offset for proper debugging
@@ -12,19 +13,13 @@
 struct LexerError {
     std::string rawText;
     std::string message;
-    SourcePosition srcPos;
-};
-
-
-struct CurrentPosition {
-    std::size_t line = 1;
-    std::size_t lineStart = 0;
+    src::Position srcPos;
 };
 
 
 class Lexer {
 public:
-    Lexer(const std::string& source);
+    Lexer(const Source& source);
 
     /// @brief Reads the source file and tokenizes it.
     /// @return Whether the process ended successfully.
@@ -39,17 +34,21 @@ public:
     void printErrors() const;
 
 private:
-    std::string m_source;
-    std::size_t m_sourceLength;
+    const Source& m_source;
 
     std::vector<Token> m_tokens;
     std::vector<LexerError> m_errors;
 
+    /// @brief Current lexing position.
     std::size_t m_stringPos;
-    CurrentPosition m_filePos;
+    /// @brief Current line being lexed.
+    std::size_t m_currentLine = 1;
+    /// @brief The current line's starting position.
+    std::size_t m_currentLineStartPos;
 
-    std::string getSubstring(std::size_t start, std::size_t end);
-    Token createNewToken(std::string word, TokenKind tokenKind, std::size_t start);
+    inline Token createNewToken(
+        std::string word, TokenKind tokenKind, std::size_t start
+    );
 
     void addError(std::string message, std::size_t start, std::size_t end);
     void addToken(TokenKind tokenKind, std::size_t start, std::size_t end);

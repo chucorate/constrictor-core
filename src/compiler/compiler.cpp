@@ -11,12 +11,14 @@
 #include "compiler/lookup_table.hpp"
 
 constrictor::CompilationResult constrictor::compile(
-    std::string source, std::string levelString
+    std::string sourceCode, std::string levelString
 ) {
     constrictor::CompilationResult result;
 
+    const Source source{sourceCode};
+
     // Lexing step
-    Lexer lexer(source);
+    Lexer lexer{source};
 
     if (!lexer.tokenize()) {
         lexer.printErrors();
@@ -29,7 +31,7 @@ constrictor::CompilationResult constrictor::compile(
     const std::vector<Token>& tokens = lexer.getTokens();
 
     // Parsing step
-    Parser parser(tokens);
+    Parser parser{tokens};
 
     if (!parser.parse()) {
         result.exitCode = 1;
@@ -43,7 +45,7 @@ constrictor::CompilationResult constrictor::compile(
     astPrinter.print(astRoot);
 
     // Semantic Analysis
-    SemanticAnalyzer semanticAnalyzer(astRoot);
+    SemanticAnalyzer semanticAnalyzer{astRoot};
 
     if (!semanticAnalyzer.analyze()) {
         result.exitCode = 1;

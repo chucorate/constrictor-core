@@ -470,7 +470,7 @@ ast::FunctionDecl Parser::parseFunction() {
     } else {
         returnType = ast::Type{
             Token{
-                "void", TokenKind::Void, SourcePosition{1, 0}
+                "void", TokenKind::Void, src::Position{1, 0}
             }  // TODO: Add proper position if needed
         };
     }

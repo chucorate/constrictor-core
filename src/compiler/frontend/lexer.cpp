@@ -10,17 +10,17 @@
 #include "compiler/frontend/tokens.hpp"
 
 
-Lexer::Lexer(const std::string& source)
-    : m_source(source), m_sourceLength(source.length()) {}
+Lexer::Lexer(const Source& source) : m_source(source) {}
 
 
 bool Lexer::tokenize() {
     m_tokens.clear();
     m_errors.clear();
-    m_filePos = CurrentPosition{};
     m_stringPos = 0;
+    m_currentLine = 1;
+    m_currentLineStartPos = 0;
 
-    while (m_stringPos < m_sourceLength) { readToken(); }
+    while (m_stringPos < m_source.length()) { readToken(); }
 
     m_tokens.push_back(createNewToken("EOF", TokenKind::EndOfFile, m_stringPos));
 
@@ -65,33 +65,28 @@ void Lexer::printTokens() const {
 }
 
 
-std::string Lexer::getSubstring(std::size_t start, std::size_t end) {
-    return m_source.substr(start, end - start);
-}
-
-
 Token Lexer::createNewToken(std::string word, TokenKind tokenKind, std::size_t start) {
-    return Token{word, tokenKind, m_filePos.line, start - m_filePos.lineStart};
+    return Token{word, tokenKind, m_currentLine, start - m_currentLineStartPos};
 }
 
 
 void Lexer::addError(std::string message, std::size_t start, std::size_t end) {
-    std::string invalidToken = getSubstring(start, end);
+    std::string invalidToken = m_source.getSubstring(start, end);
     m_errors.push_back(
-        LexerError{invalidToken, message, m_filePos.line, start - m_filePos.lineStart}
+        LexerError{invalidToken, message, m_currentLine, start - m_currentLineStartPos}
     );
 }
 
 
 void Lexer::addToken(TokenKind tokenKind, std::size_t start, std::size_t end) {
-    std::string word = getSubstring(start, end);
+    std::string word = m_source.getSubstring(start, end);
     Token newToken = createNewToken(word, tokenKind, start);
     m_tokens.push_back(newToken);
 }
 
 
 void Lexer::addIdentifier(std::size_t start, std::size_t end) {
-    std::string word = getSubstring(start, end);
+    std::string word = m_source.getSubstring(start, end);
 
     // Searches if the identifier is a special keyword
     auto it = keywords.find(word);
@@ -181,7 +176,7 @@ void Lexer::readToken() {
             const std::size_t length =
                 parsing::getCharLength(static_cast<unsigned char>(currentChar));
 
-            m_stringPos = std::min(m_stringPos + length, m_sourceLength);
+            m_stringPos = std::min(m_stringPos + length, m_source.length());
 
             addError("Unknown character found.", currentPos, m_stringPos);
             break;
@@ -192,7 +187,7 @@ void Lexer::readToken() {
 
 void Lexer::readWhitespace() {
     while (
-        m_stringPos < m_sourceLength && parsing::isWhitespace(m_source[m_stringPos])
+        m_stringPos < m_source.length() && parsing::isWhitespace(m_source[m_stringPos])
     ) {
         m_stringPos++;
     }
@@ -203,8 +198,8 @@ void Lexer::readNewline() {
     m_stringPos++;
     addToken(TokenKind::Newline, m_stringPos - 1, m_stringPos);
 
-    m_filePos.line++;
-    m_filePos.lineStart = m_stringPos;
+    m_currentLine++;
+    m_currentLineStartPos = m_stringPos;
 }
 
 
@@ -212,7 +207,7 @@ void Lexer::readIdentifier() {
     std::size_t currentPos = m_stringPos;
 
     while (
-        (m_stringPos < m_sourceLength) &&
+        (m_stringPos < m_source.length()) &&
         (parsing::isNonDigitAlphabet(m_source[m_stringPos]) ||
             parsing::isDigit(m_source[m_stringPos]))
     ) {
@@ -228,7 +223,7 @@ void Lexer::readString() {
     char stringLimiter = m_source[m_stringPos];
     m_stringPos++;
 
-    while (m_stringPos < m_sourceLength && m_source[m_stringPos] != stringLimiter) {
+    while (m_stringPos < m_source.length() && m_source[m_stringPos] != stringLimiter) {
         if (m_source[m_stringPos] == '\n') {
             addError("Unfinished string caught at newline.", currentPos, m_stringPos);
             return;
@@ -236,7 +231,7 @@ void Lexer::readString() {
         m_stringPos++;
     }
 
-    if (m_stringPos >= m_sourceLength) {
+    if (m_stringPos >= m_source.length()) {
         addError("Reached EOF without closing quote.", currentPos, m_stringPos);
         return;
     };
@@ -251,7 +246,7 @@ void Lexer::readNumber() {
     std::size_t currentPos = m_stringPos;
 
     // Get the integer part before a potential '.'
-    while (m_stringPos < m_sourceLength && parsing::isDigit(m_source[m_stringPos])) {
+    while (m_stringPos < m_source.length() && parsing::isDigit(m_source[m_stringPos])) {
         m_stringPos++;
     }
 
@@ -259,8 +254,8 @@ void Lexer::readNumber() {
     const bool leadingZero =
         (m_source[currentPos] == '0' && m_stringPos - currentPos > 1);
 
-    if (m_stringPos == m_sourceLength ||
-        (m_stringPos < m_sourceLength && m_source[m_stringPos] != '.')) {
+    if (m_stringPos == m_source.length() ||
+        (m_stringPos < m_source.length() && m_source[m_stringPos] != '.')) {
         if (leadingZero) {
             addError(
                 "Integers cannot start with multiple digits after a leading zero.",
@@ -276,7 +271,7 @@ void Lexer::readNumber() {
     m_stringPos++;
 
     // If two dots are present, Integer & DoubleDot tokens are produced
-    if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '.') {
+    if (m_stringPos < m_source.length() && m_source[m_stringPos] == '.') {
         addToken(TokenKind::Integer, currentPos, m_stringPos - 1);
 
         m_stringPos++;
@@ -286,7 +281,7 @@ void Lexer::readNumber() {
 
     const std::size_t decimalStart = m_stringPos;
 
-    while (m_stringPos < m_sourceLength && parsing::isDigit(m_source[m_stringPos])) {
+    while (m_stringPos < m_source.length() && parsing::isDigit(m_source[m_stringPos])) {
         m_stringPos++;
     }
 
@@ -318,7 +313,7 @@ void Lexer::readOperation() {
         case '=':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '=') {
                 m_stringPos++;
                 addToken(TokenKind::EQ, currentPos, m_stringPos);
             } else {
@@ -331,7 +326,7 @@ void Lexer::readOperation() {
         case '!':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '=') {
                 m_stringPos++;
                 addToken(TokenKind::NEQ, currentPos, m_stringPos);
             } else {
@@ -344,10 +339,12 @@ void Lexer::readOperation() {
         case '<':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '=') {
                 m_stringPos++;
                 addToken(TokenKind::LEQ, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '>') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '>'
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::ExitCollision, currentPos, m_stringPos);
             } else {
@@ -360,10 +357,12 @@ void Lexer::readOperation() {
         case '>':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '=') {
                 m_stringPos++;
                 addToken(TokenKind::GEQ, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '<') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '<'
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::EnterCollision, currentPos, m_stringPos);
             } else {
@@ -376,10 +375,12 @@ void Lexer::readOperation() {
         case '+':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '+') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '+') {
                 m_stringPos++;
                 addToken(TokenKind::OneIncrement, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '='
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::AddAssign, currentPos, m_stringPos);
             } else {
@@ -392,13 +393,17 @@ void Lexer::readOperation() {
         case '-':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '-') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '-') {
                 m_stringPos++;
                 addToken(TokenKind::OneDecrement, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '='
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::SubAssign, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '>') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '>'
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::FuncTypeDecl, currentPos, m_stringPos);
             } else {
@@ -410,10 +415,12 @@ void Lexer::readOperation() {
         case '*':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '*') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '*') {
                 m_stringPos++;
                 addToken(TokenKind::Power, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '='
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::MulAssign, currentPos, m_stringPos);
             } else {
@@ -426,16 +433,20 @@ void Lexer::readOperation() {
         case '/':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '/') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '/') {
                 m_stringPos++;
 
                 // Read the rest of the line as a comment
-                while (m_stringPos < m_sourceLength && m_source[m_stringPos] != '\n') {
+                while (
+                    m_stringPos < m_source.length() && m_source[m_stringPos] != '\n'
+                ) {
                     m_stringPos++;
                 }
 
                 addToken(TokenKind::SimpleComment, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '='
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::DivAssign, currentPos, m_stringPos);
             } else {
@@ -448,7 +459,7 @@ void Lexer::readOperation() {
         case '%':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '=') {
                 m_stringPos++;
                 addToken(TokenKind::ModAssign, currentPos, m_stringPos);
             } else {
@@ -462,7 +473,7 @@ void Lexer::readOperation() {
         case '&':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '&') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '&') {
                 m_stringPos++;
                 addToken(TokenKind::And, currentPos, m_stringPos);
             } else {
@@ -476,7 +487,7 @@ void Lexer::readOperation() {
         case '|':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '|') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '|') {
                 m_stringPos++;
                 addToken(TokenKind::Or, currentPos, m_stringPos);
             } else {
@@ -489,14 +500,15 @@ void Lexer::readOperation() {
         case '.':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '.') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == '.') {
                 m_stringPos++;
                 addToken(TokenKind::DoubleDot, currentPos, m_stringPos);
             } else if (
-                m_stringPos < m_sourceLength && parsing::isDigit(m_source[m_stringPos])
+                m_stringPos < m_source.length() &&
+                parsing::isDigit(m_source[m_stringPos])
             ) {
                 while (
-                    m_stringPos < m_sourceLength &&
+                    m_stringPos < m_source.length() &&
                     parsing::isDigit(m_source[m_stringPos])
                 ) {
                     m_stringPos++;
@@ -512,10 +524,12 @@ void Lexer::readOperation() {
         case ':':
             m_stringPos++;
 
-            if (m_stringPos < m_sourceLength && m_source[m_stringPos] == ':') {
+            if (m_stringPos < m_source.length() && m_source[m_stringPos] == ':') {
                 m_stringPos++;
                 addToken(TokenKind::Namespace, currentPos, m_stringPos);
-            } else if (m_stringPos < m_sourceLength && m_source[m_stringPos] == '=') {
+            } else if (
+                m_stringPos < m_source.length() && m_source[m_stringPos] == '='
+            ) {
                 m_stringPos++;
                 addToken(TokenKind::Alias, currentPos, m_stringPos);
             } else {

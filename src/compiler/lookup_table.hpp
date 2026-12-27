@@ -1,6 +1,4 @@
 #pragma once
-#include <memory>
-#include <string>
 
 #include "compiler/frontend/ast.hpp"
 #include "compiler/frontend/tokens.hpp"
@@ -17,8 +15,8 @@ struct DataRow {
     std::string identifier;
     DataType type;
     TokenKind kind;
-    SourcePosition declarationPos;
-    std::vector<SourcePosition> usagePos;
+    src::Position declarationPos;
+    std::vector<src::Position> usagePos;
     const ast::StatementPtr* location;
     std::size_t scopeLevel;
 };
