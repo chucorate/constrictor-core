@@ -15,7 +15,7 @@ constrictor::CompilationResult constrictor::compile(
 ) {
     constrictor::CompilationResult result;
 
-    const Source source{sourceCode};
+    const SourceCode source{sourceCode};
 
     // Lexing step
     Lexer lexer{source};

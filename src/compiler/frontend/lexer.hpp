@@ -13,13 +13,13 @@
 struct LexerError {
     std::string rawText;
     std::string message;
-    src::Position srcPos;
+    source::Position srcPos;
 };
 
 
 class Lexer {
 public:
-    Lexer(const Source& source);
+    Lexer(const SourceCode& source);
 
     /// @brief Reads the source file and tokenizes it.
     /// @return Whether the process ended successfully.
@@ -34,7 +34,7 @@ public:
     void printErrors() const;
 
 private:
-    const Source& m_source;
+    const SourceCode& m_source;
 
     std::vector<Token> m_tokens;
     std::vector<LexerError> m_errors;

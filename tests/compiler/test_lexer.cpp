@@ -37,7 +37,7 @@ void expectError(
 
 
 TEST(LexerTest, EndOfFile) {
-    const Source source{""};
+    const SourceCode source{""};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -51,7 +51,7 @@ TEST(LexerTest, EndOfFile) {
 
 
 TEST(LexerTest, SimpleDeclarationNewline) {
-    const Source source{"int variable = 42\n"};
+    const SourceCode source{"int variable = 42\n"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -69,7 +69,7 @@ TEST(LexerTest, SimpleDeclarationNewline) {
 
 
 TEST(LexerTest, SimpleDeclarationSemicolon) {
-    const Source source{"float timer = 0.999;"};
+    const SourceCode source{"float timer = 0.999;"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -87,7 +87,7 @@ TEST(LexerTest, SimpleDeclarationSemicolon) {
 
 
 TEST(LexerTest, Identifiers) {
-    const Source source{"foo Foo FOO _bar _baR foo123 _123 _ F0O1O2_B3A4R5"};
+    const SourceCode source{"foo Foo FOO _bar _baR foo123 _123 _ F0O1O2_B3A4R5"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -126,7 +126,7 @@ TEST(LexerTest, Identifiers) {
 
 
 TEST(LexerTest, IgnoreSpacesAndTabs) {
-    const Source source{"   foo\t\tbar"};
+    const SourceCode source{"   foo\t\tbar"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -141,7 +141,7 @@ TEST(LexerTest, IgnoreSpacesAndTabs) {
 
 
 TEST(LexerTest, NewlineTokens) {
-    const Source source{"\n\n\n"};
+    const SourceCode source{"\n\n\n"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -157,7 +157,7 @@ TEST(LexerTest, NewlineTokens) {
 
 
 TEST(LexerTest, MultipleDeclarations) {
-    const Source source{
+    const SourceCode source{
         "int x\n"
         "    float value\n"
         "y"
@@ -183,7 +183,7 @@ TEST(LexerTest, MultipleDeclarations) {
 
 
 TEST(LexerTest, Keywords) {
-    const Source source{
+    const SourceCode source{
         "trigger script function on for in while if else return void false true "
         "int float bool str list dict ID GroupID ControlID ItemID TimerID BlockID"
     };
@@ -232,7 +232,7 @@ TEST(LexerTest, Keywords) {
 
 
 TEST(LexerTest, KeywordPrefixesRemainIdentifiers) {
-    const Source source{"integer functions if_else"};
+    const SourceCode source{"integer functions if_else"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -248,7 +248,7 @@ TEST(LexerTest, KeywordPrefixesRemainIdentifiers) {
 
 
 TEST(LexerTest, Integers) {
-    const Source source{"0 1 123456789 -123456789"};
+    const SourceCode source{"0 1 123456789 -123456789"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -275,7 +275,7 @@ TEST(LexerTest, Integers) {
 
 
 TEST(LexerTest, Floats) {
-    const Source source{"0.5 1.0 123.456"};
+    const SourceCode source{"0.5 1.0 123.456"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -297,7 +297,7 @@ TEST(LexerTest, Floats) {
 
 // Assert hex & binary numbers instead, once they are implemented
 TEST(LexerTest, InvalidIntegerStartingWithZero) {
-    const Source source{"0123 0000"};
+    const SourceCode source{"0123 0000"};
     Lexer lexer{source};
 
     ASSERT_FALSE(lexer.tokenize());
@@ -311,7 +311,7 @@ TEST(LexerTest, InvalidIntegerStartingWithZero) {
 
 
 TEST(LexerTest, InvalidFloatStartingWithZero) {
-    const Source source{"01.123"};
+    const SourceCode source{"01.123"};
     Lexer lexer{source};
 
     ASSERT_FALSE(lexer.tokenize());
@@ -327,7 +327,7 @@ TEST(LexerTest, InvalidFloatStartingWithZero) {
 
 
 TEST(LexerTest, InvalidFloatWithoutEnd) {
-    const Source source{"12."};
+    const SourceCode source{"12."};
     Lexer lexer{source};
 
     ASSERT_FALSE(lexer.tokenize());
@@ -344,7 +344,7 @@ TEST(LexerTest, InvalidFloatWithoutEnd) {
 
 
 TEST(LexerTest, InvalidFloatWithoutStart) {
-    const Source source{".99999"};
+    const SourceCode source{".99999"};
     Lexer lexer{source};
 
     ASSERT_FALSE(lexer.tokenize());
@@ -358,7 +358,7 @@ TEST(LexerTest, InvalidFloatWithoutStart) {
 
 
 TEST(LexerTest, DoubleDots) {
-    const Source source{"0..5  1.0..2.0  x..y  1..2..3"};
+    const SourceCode source{"0..5  1.0..2.0  x..y  1..2..3"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -402,7 +402,7 @@ TEST(LexerTest, DoubleDots) {
 
 
 TEST(LexerTest, DoubleQuotedString) {
-    const Source source{"\"hello world! ñ\"\n"};
+    const SourceCode source{"\"hello world! ñ\"\n"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -417,7 +417,7 @@ TEST(LexerTest, DoubleQuotedString) {
 
 
 TEST(LexerTest, SingleQuotedString) {
-    const Source source{"'hello world! ñ'\n"};
+    const SourceCode source{"'hello world! ñ'\n"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -432,22 +432,22 @@ TEST(LexerTest, SingleQuotedString) {
 
 
 TEST(LexerTest, InvalidUnterminatedStrings) {
-    const Source source{"\"hello world\n"};
+    const SourceCode source{"\"hello world\n"};
     Lexer lexer{source};
 
     EXPECT_FALSE(lexer.tokenize());
 
-    const Source source2{"\'hello world\n"};
+    const SourceCode source2{"\'hello world\n"};
     Lexer lexer2{source2};
 
     EXPECT_EQ(lexer2.tokenize(), false);
 
-    const Source source3{"\"hello world"};
+    const SourceCode source3{"\"hello world"};
     Lexer lexer3{source3};
 
     EXPECT_EQ(lexer3.tokenize(), false);
 
-    const Source source4{"\'hello world"};
+    const SourceCode source4{"\'hello world"};
     Lexer lexer4{source4};
 
     EXPECT_EQ(lexer4.tokenize(), false);
@@ -455,7 +455,7 @@ TEST(LexerTest, InvalidUnterminatedStrings) {
 
 
 TEST(LexerTest, InvalidNewlineInsideString) {
-    const Source source{"\"hello\nworld\""};
+    const SourceCode source{"\"hello\nworld\""};
     Lexer lexer{source};
 
     EXPECT_FALSE(lexer.tokenize());
@@ -463,7 +463,7 @@ TEST(LexerTest, InvalidNewlineInsideString) {
 
 
 TEST(LexerTest, Operators) {
-    const Source source{
+    const SourceCode source{
         "+ ++ - -- * ** / % = += -= *= /= %= == ! != < <= <> > >= >< && || : := :: -> "
         ". .."
     };
@@ -519,12 +519,12 @@ TEST(LexerTest, Operators) {
 
 // TODO: Remove once supported
 TEST(LexerTest, RejectBitwiseOperators) {
-    const Source source{"&"};
+    const SourceCode source{"&"};
     Lexer lexer{source};
 
     EXPECT_FALSE(lexer.tokenize());
 
-    const Source source2{"|"};
+    const SourceCode source2{"|"};
     Lexer lexer2{source2};
 
     EXPECT_EQ(lexer2.tokenize(), false);
@@ -532,7 +532,7 @@ TEST(LexerTest, RejectBitwiseOperators) {
 
 
 TEST(LexerTest, SingleCharacterTokens) {
-    const Source source{"()[]{},;@\\"};
+    const SourceCode source{"()[]{},;@\\"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -562,7 +562,7 @@ TEST(LexerTest, SingleCharacterTokens) {
 
 
 TEST(LexerTest, SingleLineComment) {
-    const Source source{"// hello world; {} 12.03\n"};
+    const SourceCode source{"// hello world; {} 12.03\n"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -578,7 +578,7 @@ TEST(LexerTest, SingleLineComment) {
 
 
 TEST(LexerTest, CommentsStopsAtNewline) {
-    const Source source{"// first\nint x\n"};
+    const SourceCode source{"// first\nint x\n"};
     Lexer lexer{source};
 
     ASSERT_TRUE(lexer.tokenize());
@@ -596,7 +596,7 @@ TEST(LexerTest, CommentsStopsAtNewline) {
 
 
 TEST(LexerTest, UnknownCharacter) {
-    const Source source{"ñ"};
+    const SourceCode source{"ñ"};
     Lexer lexer{source};
 
     EXPECT_FALSE(lexer.tokenize());
@@ -604,7 +604,7 @@ TEST(LexerTest, UnknownCharacter) {
 
 
 TEST(LexerTest, ReportMultipleErrors) {
-    const Source source{".99 foo 12. bar ¿"};
+    const SourceCode source{".99 foo 12. bar ¿"};
     Lexer lexer{source};
 
     ASSERT_FALSE(lexer.tokenize());
@@ -619,22 +619,8 @@ TEST(LexerTest, ReportMultipleErrors) {
 }
 
 
-TEST(LexerTest, UnknownUTF8CharactersProduceSingleError) {
-    const Source source{"ñ"};
-    Lexer lexer{source};
-
-    ASSERT_FALSE(lexer.tokenize());
-
-    const auto& errors = lexer.getErrors();
-
-    ASSERT_EQ(errors.size(), 1);
-
-    expectError(errors[0], "ñ", "Unknown character found.", 1, 0);
-}
-
-
 TEST(LexerTest, UTF8ByteOffsets) {
-    const Source source{"ñ € ñ"};
+    const SourceCode source{"ñ € ñ"};
     Lexer lexer{source};
 
     ASSERT_FALSE(lexer.tokenize());
@@ -654,8 +640,22 @@ TEST(LexerTest, UTF8ByteOffsets) {
 }
 
 
+TEST(LexerTest, UnknownUTF8CharactersProduceSingleError) {
+    const SourceCode source{"ñ"};
+    Lexer lexer{source};
+
+    ASSERT_FALSE(lexer.tokenize());
+
+    const auto& errors = lexer.getErrors();
+
+    ASSERT_EQ(errors.size(), 1);
+
+    expectError(errors[0], "ñ", "Unknown character found.", 1, 0);
+}
+
+
 TEST(LexerTest, AdjacentUTF8CharactersProduceSeparateErrors) {
-    const Source source{"ñç¿"};
+    const SourceCode source{"ñç¿"};
     Lexer lexer{source};
 
     ASSERT_FALSE(lexer.tokenize());

@@ -15,8 +15,8 @@ struct DataRow {
     std::string identifier;
     DataType type;
     TokenKind kind;
-    src::Position declarationPos;
-    std::vector<src::Position> usagePos;
+    source::Position declarationPos;
+    std::vector<source::Position> usagePos;
     const ast::StatementPtr* location;
     std::size_t scopeLevel;
 };

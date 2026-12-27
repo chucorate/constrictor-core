@@ -10,7 +10,7 @@
 #include "compiler/frontend/tokens.hpp"
 
 
-Lexer::Lexer(const Source& source) : m_source(source) {}
+Lexer::Lexer(const SourceCode& source) : m_source(source) {}
 
 
 bool Lexer::tokenize() {

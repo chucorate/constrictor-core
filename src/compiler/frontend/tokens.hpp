@@ -98,7 +98,7 @@ enum class TokenKind {
 struct Token {
     std::string rawText;
     TokenKind kind;
-    src::Position srcPos;
+    source::Position srcPos;
 };
 
 
