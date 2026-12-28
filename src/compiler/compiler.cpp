@@ -21,7 +21,7 @@ constrictor::CompilationResult constrictor::compile(
     Lexer lexer{source};
 
     if (!lexer.tokenize()) {
-        lexer.printErrors();
+        lexer.errors().print();
         result.exitCode = 1;
         return result;
     }

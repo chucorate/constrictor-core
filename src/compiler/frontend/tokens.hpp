@@ -99,6 +99,8 @@ struct Token {
     std::string rawText;
     TokenKind kind;
     source::Position srcPos;
+
+    const std::string format() const;
 };
 
 

@@ -20,15 +20,14 @@ public:
     const std::vector<Token>& getTokens() const;
     void printTokens() const;
 
-    /// @return The list of errors encountered during lexing.
-    const std::vector<error::LexerError>& getErrors() const;
-    void printErrors() const;
+    /// @return A reference to the lexer error handler.
+    const error::Handler<error::LexerError>& errors() const;
 
 private:
     const SourceCode& m_source;
 
     std::vector<Token> m_tokens;
-    std::vector<error::LexerError> m_errors;
+    error::Handler<error::LexerError> m_errors;
 
     /// @brief Current lexing position.
     std::size_t m_stringPos;

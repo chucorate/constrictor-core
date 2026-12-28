@@ -1,8 +1,11 @@
 #include "compiler/frontend/tokens.hpp"
 
+#include <format>
 #include <iostream>
 #include <string>
 #include <vector>
+
+#include "../../utils/format.hpp"
 
 
 const std::string_view tokenKindName(TokenKind kind) {
@@ -128,3 +131,14 @@ const std::unordered_map<std::string_view, TokenKind> keywords = {
     {"TimerID", TokenKind::TimerIDType},
     {"BlockID", TokenKind::BlockIDType},
 };
+
+
+const std::string Token::format() const {
+    return std::format(
+        "(Token: {0}, TokenKind: {1}, Line: {2}, Position: {3})",
+        format::colorText(((rawText == "\n") ? "\\n" : rawText), format::teal),
+        format::colorText(tokenKindName(kind), format::teal),
+        format::colorText(srcPos.line, format::teal),
+        format::colorText(srcPos.byteOffset, format::teal)
+    );
+}

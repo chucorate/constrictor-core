@@ -12,7 +12,7 @@
 #include "tokens.hpp"
 
 
-Lexer::Lexer(const SourceCode& source) : m_source(source) {}
+Lexer::Lexer(const SourceCode& source) : m_source(source), m_errors(m_source) {}
 
 
 bool Lexer::tokenize() {
@@ -26,7 +26,7 @@ bool Lexer::tokenize() {
 
     m_tokens.push_back(createNewToken("EOF", TokenKind::EndOfFile, m_stringPos));
 
-    return m_errors.size() == 0;
+    return !m_errors.hasErrors();
 }
 
 
@@ -35,31 +35,13 @@ const std::vector<Token>& Lexer::getTokens() const {
 }
 
 
-const std::vector<error::LexerError>& Lexer::getErrors() const {
-    return m_errors;
-}
-
-
-void Lexer::printErrors() const {
-    for (const error::LexerError& error : m_errors) {
-        std::cerr << error::format(error, m_source) << std::endl;
-    }
-}
-
-
 void Lexer::printTokens() const {
-    for (const Token& token : m_tokens) {
-        std::cout << "(Token: "
-                  << format::colorText(
-                         ((token.rawText == "\n") ? "\\n" : token.rawText), format::teal
-                     )
-                  << ", TokenKind: "
-                  << format::colorText(tokenKindName(token.kind), format::teal)
-                  << ", Line: " << format::colorText(token.srcPos.line, format::teal)
-                  << ", Position: "
-                  << format::colorText(token.srcPos.byteOffset, format::teal) << ")\n";
-        ;
-    }
+    for (const Token& token : m_tokens) { std::cout << token.format() << std::endl; }
+}
+
+
+const error::Handler<error::LexerError>& Lexer::errors() const {
+    return m_errors;
 }
 
 
@@ -69,7 +51,7 @@ Token Lexer::createNewToken(std::string word, TokenKind tokenKind, std::size_t s
 
 
 void Lexer::addError(std::string message, std::size_t start, std::size_t end) {
-    m_errors.push_back(error::LexerError{message, source::Span{start, end}});
+    m_errors.append(error::LexerError{message, source::Span{start, end}});
 }
 
 

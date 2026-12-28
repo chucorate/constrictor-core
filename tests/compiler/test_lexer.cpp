@@ -304,7 +304,7 @@ TEST(LexerTest, InvalidIntegerStartingWithZero) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 2);
 
@@ -318,7 +318,7 @@ TEST(LexerTest, InvalidFloatStartingWithZero) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 1);
     expectError(
@@ -338,7 +338,7 @@ TEST(LexerTest, InvalidFloatWithoutEnd) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 1);
 
@@ -354,7 +354,7 @@ TEST(LexerTest, InvalidFloatWithoutStart) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 1);
 
@@ -614,7 +614,7 @@ TEST(LexerTest, ReportMultipleErrors) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 3);
 
@@ -632,7 +632,7 @@ TEST(LexerTest, UTF8ByteOffsets) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 3);
 
@@ -648,7 +648,7 @@ TEST(LexerTest, UnknownUTF8CharactersProduceSingleError) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 1);
 
@@ -662,7 +662,7 @@ TEST(LexerTest, AdjacentUTF8CharactersProduceSeparateErrors) {
 
     ASSERT_FALSE(lexer.tokenize());
 
-    const auto& errors = lexer.getErrors();
+    const auto& errors = lexer.errors().getErrors();
 
     ASSERT_EQ(errors.size(), 3);
 
