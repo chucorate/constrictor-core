@@ -1,144 +1,190 @@
 #include "compiler/frontend/tokens.hpp"
 
+#include <algorithm>
 #include <format>
 #include <iostream>
 #include <string>
 #include <vector>
 
 #include "../../utils/format.hpp"
+#include "source.hpp"
 
 
-const std::string_view tokenKindName(TokenKind kind) {
+const std::string_view token::kindName(token::Kind kind) {
     switch (kind) {
-        case TokenKind::Identifier: return "Identifier";
-        case TokenKind::Integer: return "Integer";
-        case TokenKind::Float: return "Float";
-        case TokenKind::String: return "String";
-        case TokenKind::SimpleComment: return "SimpleComment";
-        case TokenKind::Newline: return "Newline";
-        case TokenKind::Namespace: return "Namespace";
-        case TokenKind::EndOfFile: return "EOF";
+        case token::Kind::Identifier: return "Identifier";
+        case token::Kind::Integer: return "Integer";
+        case token::Kind::Float: return "Float";
+        case token::Kind::String: return "String";
+        case token::Kind::SimpleComment: return "SimpleComment";
+        case token::Kind::Newline: return "Newline";
+        case token::Kind::Namespace: return "Namespace";
+        case token::Kind::EndOfFile: return "EOF";
 
         // Keywords
-        case TokenKind::Trigger: return "Trigger";
-        case TokenKind::Script: return "Script";
-        case TokenKind::Function: return "Function";
-        case TokenKind::On: return "On";
-        case TokenKind::For: return "For";
-        case TokenKind::In: return "In";
-        case TokenKind::While: return "While";
-        case TokenKind::If: return "If";
-        case TokenKind::Else: return "Else";
-        case TokenKind::Return: return "Return";
-        case TokenKind::False: return "False";
-        case TokenKind::True: return "True";
+        case token::Kind::Trigger: return "Trigger";
+        case token::Kind::Script: return "Script";
+        case token::Kind::Function: return "Function";
+        case token::Kind::On: return "On";
+        case token::Kind::For: return "For";
+        case token::Kind::In: return "In";
+        case token::Kind::While: return "While";
+        case token::Kind::If: return "If";
+        case token::Kind::Else: return "Else";
+        case token::Kind::Return: return "Return";
+        case token::Kind::False: return "False";
+        case token::Kind::True: return "True";
 
         // Types
-        case TokenKind::FuncTypeDecl: return "FuncTypeDecl";
-        case TokenKind::Ref: return "Ref";
-        case TokenKind::Void: return "Void";
-        case TokenKind::IntType: return "IntType";
-        case TokenKind::FloatType: return "FloatType";
-        case TokenKind::BoolType: return "BoolType";
-        case TokenKind::StringType: return "StringType";
-        case TokenKind::ListType: return "ListType";
-        case TokenKind::DictType: return "DictType";
-        case TokenKind::IDType: return "IDType";
-        case TokenKind::GroupIDType: return "GroupIDType";
-        case TokenKind::ControlIDType: return "ControlIDType";
-        case TokenKind::ItemIDType: return "ItemIDType";
-        case TokenKind::TimerIDType: return "TimerIDType";
-        case TokenKind::BlockIDType: return "BlockIDType";
+        case token::Kind::FuncTypeDecl: return "FuncTypeDecl";
+        case token::Kind::Ref: return "Ref";
+        case token::Kind::Void: return "Void";
+        case token::Kind::IntType: return "IntType";
+        case token::Kind::FloatType: return "FloatType";
+        case token::Kind::BoolType: return "BoolType";
+        case token::Kind::StringType: return "StringType";
+        case token::Kind::ListType: return "ListType";
+        case token::Kind::DictType: return "DictType";
+        case token::Kind::IDType: return "IDType";
+        case token::Kind::GroupIDType: return "GroupIDType";
+        case token::Kind::ControlIDType: return "ControlIDType";
+        case token::Kind::ItemIDType: return "ItemIDType";
+        case token::Kind::TimerIDType: return "TimerIDType";
+        case token::Kind::BlockIDType: return "BlockIDType";
 
         // Operations
-        case TokenKind::Plus: return "Plus";
-        case TokenKind::OneIncrement: return "OneIncrement";
-        case TokenKind::Minus: return "Minus";
-        case TokenKind::OneDecrement: return "OneDecrement";
-        case TokenKind::Star: return "Star";
-        case TokenKind::Power: return "Power";
-        case TokenKind::Slash: return "Slash";
-        case TokenKind::Percent: return "Percent";
-        case TokenKind::Assign: return "Assign";
-        case TokenKind::AddAssign: return "AddAssign";
-        case TokenKind::SubAssign: return "SubAssign";
-        case TokenKind::MulAssign: return "MulAssign";
-        case TokenKind::DivAssign: return "DivAssign";
-        case TokenKind::ModAssign: return "ModAssign";
-        case TokenKind::Less: return "Less";
-        case TokenKind::More: return "More";
-        case TokenKind::Alias: return "Alias";
-        case TokenKind::EQ: return "EQ";
-        case TokenKind::GEQ: return "GEQ";
-        case TokenKind::LEQ: return "LEQ";
-        case TokenKind::NEQ: return "NEQ";
-        case TokenKind::ExitCollision: return "ExitCollision";
-        case TokenKind::EnterCollision: return "EnterCollision";
-        case TokenKind::And: return "And";
-        case TokenKind::Or: return "Or";
-        case TokenKind::Not: return "Not";
-        case TokenKind::Dot: return "Dot";
-        case TokenKind::DoubleDot: return "DoubleDot";
+        case token::Kind::Plus: return "Plus";
+        case token::Kind::OneIncrement: return "OneIncrement";
+        case token::Kind::Minus: return "Minus";
+        case token::Kind::OneDecrement: return "OneDecrement";
+        case token::Kind::Star: return "Star";
+        case token::Kind::Power: return "Power";
+        case token::Kind::Slash: return "Slash";
+        case token::Kind::Percent: return "Percent";
+        case token::Kind::Assign: return "Assign";
+        case token::Kind::AddAssign: return "AddAssign";
+        case token::Kind::SubAssign: return "SubAssign";
+        case token::Kind::MulAssign: return "MulAssign";
+        case token::Kind::DivAssign: return "DivAssign";
+        case token::Kind::ModAssign: return "ModAssign";
+        case token::Kind::Less: return "Less";
+        case token::Kind::More: return "More";
+        case token::Kind::Alias: return "Alias";
+        case token::Kind::EQ: return "EQ";
+        case token::Kind::GEQ: return "GEQ";
+        case token::Kind::LEQ: return "LEQ";
+        case token::Kind::NEQ: return "NEQ";
+        case token::Kind::ExitCollision: return "ExitCollision";
+        case token::Kind::EnterCollision: return "EnterCollision";
+        case token::Kind::And: return "And";
+        case token::Kind::Or: return "Or";
+        case token::Kind::Not: return "Not";
+        case token::Kind::Dot: return "Dot";
+        case token::Kind::DoubleDot: return "DoubleDot";
 
         // Single Character Tokens
-        case TokenKind::LParen: return "LParen";
-        case TokenKind::RParen: return "RParen";
-        case TokenKind::LBrace: return "LBrace";
-        case TokenKind::RBrace: return "RBrace";
-        case TokenKind::LBracket: return "LBracket";
-        case TokenKind::RBracket: return "RBracket";
-        case TokenKind::Comma: return "Comma";
-        case TokenKind::Colon: return "Colon";
-        case TokenKind::Semicolon: return "Semicolon";
-        case TokenKind::Annotation: return "Annotation";
-        case TokenKind::Backslash: return "Backslash";
-        case TokenKind::SingleQuote: return "SingleQuote";
-        case TokenKind::DoubleQuote: return "DoubleQuote";
+        case token::Kind::LParen: return "LParen";
+        case token::Kind::RParen: return "RParen";
+        case token::Kind::LBrace: return "LBrace";
+        case token::Kind::RBrace: return "RBrace";
+        case token::Kind::LBracket: return "LBracket";
+        case token::Kind::RBracket: return "RBracket";
+        case token::Kind::Comma: return "Comma";
+        case token::Kind::Colon: return "Colon";
+        case token::Kind::Semicolon: return "Semicolon";
+        case token::Kind::Annotation: return "Annotation";
+        case token::Kind::Backslash: return "Backslash";
+        case token::Kind::SingleQuote: return "SingleQuote";
+        case token::Kind::DoubleQuote: return "DoubleQuote";
     }
 
     return "Unknown";
 }
 
 
-const std::unordered_map<std::string_view, TokenKind> keywords = {
-    {"trigger", TokenKind::Trigger},
-    {"script", TokenKind::Script},
-    {"function", TokenKind::Function},
+const std::unordered_map<std::string_view, token::Kind> token::keywords = {
+    {"trigger", token::Kind::Trigger},
+    {"script", token::Kind::Script},
+    {"function", token::Kind::Function},
 
-    {"on", TokenKind::On},
-    {"for", TokenKind::For},
-    {"in", TokenKind::In},
-    {"while", TokenKind::While},
-    {"if", TokenKind::If},
-    {"else", TokenKind::Else},
-    {"return", TokenKind::Return},
+    {"on", token::Kind::On},
+    {"for", token::Kind::For},
+    {"in", token::Kind::In},
+    {"while", token::Kind::While},
+    {"if", token::Kind::If},
+    {"else", token::Kind::Else},
+    {"return", token::Kind::Return},
 
-    {"false", TokenKind::False},
-    {"true", TokenKind::True},
+    {"false", token::Kind::False},
+    {"true", token::Kind::True},
 
-    {"ref", TokenKind::Ref},
-    {"void", TokenKind::Void},
-    {"int", TokenKind::IntType},
-    {"float", TokenKind::FloatType},
-    {"bool", TokenKind::BoolType},
-    {"str", TokenKind::StringType},
-    {"list", TokenKind::ListType},
-    {"dict", TokenKind::DictType},
-    {"ID", TokenKind::IDType},
-    {"GroupID", TokenKind::GroupIDType},
-    {"ControlID", TokenKind::ControlIDType},
-    {"ItemID", TokenKind::ItemIDType},
-    {"TimerID", TokenKind::TimerIDType},
-    {"BlockID", TokenKind::BlockIDType},
+    {"ref", token::Kind::Ref},
+    {"void", token::Kind::Void},
+    {"int", token::Kind::IntType},
+    {"float", token::Kind::FloatType},
+    {"bool", token::Kind::BoolType},
+    {"str", token::Kind::StringType},
+    {"list", token::Kind::ListType},
+    {"dict", token::Kind::DictType},
+    {"ID", token::Kind::IDType},
+    {"GroupID", token::Kind::GroupIDType},
+    {"ControlID", token::Kind::ControlIDType},
+    {"ItemID", token::Kind::ItemIDType},
+    {"TimerID", token::Kind::TimerIDType},
+    {"BlockID", token::Kind::BlockIDType},
 };
 
 
-const std::string Token::format() const {
+const std::string token::Token::format() const {
     return std::format(
-        "(Token: {0}, TokenKind: {1}, Line: {2}, Position: {3})",
+        "(Token: {0}, token::Kind: {1}, Line: {2}, Position: {3})",
         format::colorText(((rawText == "\n") ? "\\n" : rawText), format::teal),
-        format::colorText(tokenKindName(kind), format::teal),
+        format::colorText(token::kindName(kind), format::teal),
         format::colorText(srcPos.line, format::teal),
         format::colorText(srcPos.byteOffset, format::teal)
     );
+}
+
+
+token::Tokens::Tokens(const SourceCode& source) : m_source(source) {}
+
+
+void token::Tokens::append(const token::Token& token) {
+    m_tokens.push_back(token);
+}
+
+
+void token::Tokens::clear() {
+    m_tokens.clear();
+}
+
+
+const std::size_t token::Tokens::size() const {
+    return m_tokens.size();
+}
+
+
+void token::Tokens::print() const {
+    for (const token::Token& token : m_tokens) {
+        std::cerr << token.format() << std::endl;
+    }
+}
+
+
+const std::size_t token::Tokens::getEofOcurrences() const {
+    return std::count_if(
+        m_tokens.begin(), m_tokens.end(), [](const token::Token& token) {
+            return token.kind == token::Kind::EndOfFile;
+        }
+    );
+}
+
+
+const token::Token& token::Tokens::operator[](std::size_t index) const {
+    return m_tokens[index];
+}
+
+
+const token::Token& token::Tokens::getLast() const {
+    return m_tokens.back();
 }

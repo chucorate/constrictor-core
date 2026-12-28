@@ -26,9 +26,9 @@ void LookupTable::exitScope() {
 
 
 bool LookupTable::insertDeclaration(
-    const Token& identifier,
+    const token::Token& identifier,
     const DataType& type,
-    const Token& kindToken,
+    const token::Token& kindToken,
     const ast::StatementPtr* location
 ) {
     if (m_currentScope->m_lut.contains(identifier.rawText)) { return false; }

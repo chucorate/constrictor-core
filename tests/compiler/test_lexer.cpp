@@ -9,8 +9,8 @@
 
 
 void expectToken(
-    const Token& token,
-    TokenKind expectedKind,
+    const token::Token& token,
+    token::Kind expectedKind,
     std::string_view expectedText,
     std::size_t expectedLine,
     std::size_t expectedOffset
@@ -44,11 +44,11 @@ TEST(LexerTest, EndOfFile) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 1);
 
-    expectToken(tokens[0], TokenKind::EndOfFile, "EOF", 1, 0);
+    expectToken(tokens[0], token::Kind::EndOfFile, "EOF", 1, 0);
 }
 
 
@@ -58,15 +58,15 @@ TEST(LexerTest, SimpleDeclarationNewline) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 6);
 
-    expectToken(tokens[0], TokenKind::IntType, "int", 1, 0);
-    expectToken(tokens[1], TokenKind::Identifier, "variable", 1, 4);
-    expectToken(tokens[2], TokenKind::Assign, "=", 1, 13);
-    expectToken(tokens[3], TokenKind::Integer, "42", 1, 15);
-    expectToken(tokens[4], TokenKind::Newline, "\n", 1, 17);
+    expectToken(tokens[0], token::Kind::IntType, "int", 1, 0);
+    expectToken(tokens[1], token::Kind::Identifier, "variable", 1, 4);
+    expectToken(tokens[2], token::Kind::Assign, "=", 1, 13);
+    expectToken(tokens[3], token::Kind::Integer, "42", 1, 15);
+    expectToken(tokens[4], token::Kind::Newline, "\n", 1, 17);
 }
 
 
@@ -76,15 +76,15 @@ TEST(LexerTest, SimpleDeclarationSemicolon) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 6);
 
-    expectToken(tokens[0], TokenKind::FloatType, "float", 1, 0);
-    expectToken(tokens[1], TokenKind::Identifier, "timer", 1, 6);
-    expectToken(tokens[2], TokenKind::Assign, "=", 1, 12);
-    expectToken(tokens[3], TokenKind::Float, "0.999", 1, 14);
-    expectToken(tokens[4], TokenKind::Semicolon, ";", 1, 19);
+    expectToken(tokens[0], token::Kind::FloatType, "float", 1, 0);
+    expectToken(tokens[1], token::Kind::Identifier, "timer", 1, 6);
+    expectToken(tokens[2], token::Kind::Assign, "=", 1, 12);
+    expectToken(tokens[3], token::Kind::Float, "0.999", 1, 14);
+    expectToken(tokens[4], token::Kind::Semicolon, ";", 1, 19);
 }
 
 
@@ -94,35 +94,35 @@ TEST(LexerTest, Identifiers) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 10);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[0].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[0].rawText, "foo");
 
-    EXPECT_EQ(tokens[1].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[1].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[1].rawText, "Foo");
 
-    EXPECT_EQ(tokens[2].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[2].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[2].rawText, "FOO");
 
-    EXPECT_EQ(tokens[3].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[3].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[3].rawText, "_bar");
 
-    EXPECT_EQ(tokens[4].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[4].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[4].rawText, "_baR");
 
-    EXPECT_EQ(tokens[5].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[5].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[5].rawText, "foo123");
 
-    EXPECT_EQ(tokens[6].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[6].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[6].rawText, "_123");
 
-    EXPECT_EQ(tokens[7].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[7].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[7].rawText, "_");
 
-    EXPECT_EQ(tokens[8].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[8].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[8].rawText, "F0O1O2_B3A4R5");
 }
 
@@ -133,7 +133,7 @@ TEST(LexerTest, IgnoreSpacesAndTabs) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 3);
 
@@ -148,13 +148,13 @@ TEST(LexerTest, NewlineTokens) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 4);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::Newline);
-    EXPECT_EQ(tokens[1].kind, TokenKind::Newline);
-    EXPECT_EQ(tokens[2].kind, TokenKind::Newline);
+    EXPECT_EQ(tokens[0].kind, token::Kind::Newline);
+    EXPECT_EQ(tokens[1].kind, token::Kind::Newline);
+    EXPECT_EQ(tokens[2].kind, token::Kind::Newline);
 }
 
 
@@ -168,19 +168,19 @@ TEST(LexerTest, MultipleDeclarations) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 8);
 
-    expectToken(tokens[0], TokenKind::IntType, "int", 1, 0);
-    expectToken(tokens[1], TokenKind::Identifier, "x", 1, 4);
-    expectToken(tokens[2], TokenKind::Newline, "\n", 1, 5);
+    expectToken(tokens[0], token::Kind::IntType, "int", 1, 0);
+    expectToken(tokens[1], token::Kind::Identifier, "x", 1, 4);
+    expectToken(tokens[2], token::Kind::Newline, "\n", 1, 5);
 
-    expectToken(tokens[3], TokenKind::FloatType, "float", 2, 4);
-    expectToken(tokens[4], TokenKind::Identifier, "value", 2, 10);
-    expectToken(tokens[5], TokenKind::Newline, "\n", 2, 15);
+    expectToken(tokens[3], token::Kind::FloatType, "float", 2, 4);
+    expectToken(tokens[4], token::Kind::Identifier, "value", 2, 10);
+    expectToken(tokens[5], token::Kind::Newline, "\n", 2, 15);
 
-    expectToken(tokens[6], TokenKind::Identifier, "y", 3, 0);
+    expectToken(tokens[6], token::Kind::Identifier, "y", 3, 0);
 }
 
 
@@ -193,35 +193,35 @@ TEST(LexerTest, Keywords) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
-    const std::vector<TokenKind> expected = {
-        TokenKind::Trigger,
-        TokenKind::Script,
-        TokenKind::Function,
-        TokenKind::On,
-        TokenKind::For,
-        TokenKind::In,
-        TokenKind::While,
-        TokenKind::If,
-        TokenKind::Else,
-        TokenKind::Return,
-        TokenKind::Void,
-        TokenKind::False,
-        TokenKind::True,
-        TokenKind::IntType,
-        TokenKind::FloatType,
-        TokenKind::BoolType,
-        TokenKind::StringType,
-        TokenKind::ListType,
-        TokenKind::DictType,
-        TokenKind::IDType,
-        TokenKind::GroupIDType,
-        TokenKind::ControlIDType,
-        TokenKind::ItemIDType,
-        TokenKind::TimerIDType,
-        TokenKind::BlockIDType,
-        TokenKind::EndOfFile,
+    const std::vector<token::Kind> expected = {
+        token::Kind::Trigger,
+        token::Kind::Script,
+        token::Kind::Function,
+        token::Kind::On,
+        token::Kind::For,
+        token::Kind::In,
+        token::Kind::While,
+        token::Kind::If,
+        token::Kind::Else,
+        token::Kind::Return,
+        token::Kind::Void,
+        token::Kind::False,
+        token::Kind::True,
+        token::Kind::IntType,
+        token::Kind::FloatType,
+        token::Kind::BoolType,
+        token::Kind::StringType,
+        token::Kind::ListType,
+        token::Kind::DictType,
+        token::Kind::IDType,
+        token::Kind::GroupIDType,
+        token::Kind::ControlIDType,
+        token::Kind::ItemIDType,
+        token::Kind::TimerIDType,
+        token::Kind::BlockIDType,
+        token::Kind::EndOfFile,
     };
 
     ASSERT_EQ(tokens.size(), expected.size());
@@ -239,13 +239,13 @@ TEST(LexerTest, KeywordPrefixesRemainIdentifiers) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 4);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::Identifier);
-    EXPECT_EQ(tokens[1].kind, TokenKind::Identifier);
-    EXPECT_EQ(tokens[2].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[0].kind, token::Kind::Identifier);
+    EXPECT_EQ(tokens[1].kind, token::Kind::Identifier);
+    EXPECT_EQ(tokens[2].kind, token::Kind::Identifier);
 }
 
 
@@ -255,23 +255,23 @@ TEST(LexerTest, Integers) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 6);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[0].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[0].rawText, "0");
 
-    EXPECT_EQ(tokens[1].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[1].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[1].rawText, "1");
 
-    EXPECT_EQ(tokens[2].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[2].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[2].rawText, "123456789");
 
-    EXPECT_EQ(tokens[3].kind, TokenKind::Minus);
+    EXPECT_EQ(tokens[3].kind, token::Kind::Minus);
     EXPECT_EQ(tokens[3].rawText, "-");
 
-    EXPECT_EQ(tokens[4].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[4].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[4].rawText, "123456789");
 }
 
@@ -282,17 +282,17 @@ TEST(LexerTest, Floats) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 4);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::Float);
+    EXPECT_EQ(tokens[0].kind, token::Kind::Float);
     EXPECT_EQ(tokens[0].rawText, "0.5");
 
-    EXPECT_EQ(tokens[1].kind, TokenKind::Float);
+    EXPECT_EQ(tokens[1].kind, token::Kind::Float);
     EXPECT_EQ(tokens[1].rawText, "1.0");
 
-    EXPECT_EQ(tokens[2].kind, TokenKind::Float);
+    EXPECT_EQ(tokens[2].kind, token::Kind::Float);
     EXPECT_EQ(tokens[2].rawText, "123.456");
 }
 
@@ -368,40 +368,40 @@ TEST(LexerTest, DoubleDots) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 15);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[0].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[0].rawText, "0");
-    EXPECT_EQ(tokens[1].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[1].kind, token::Kind::DoubleDot);
     EXPECT_EQ(tokens[1].rawText, "..");
-    EXPECT_EQ(tokens[2].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[2].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[2].rawText, "5");
 
-    EXPECT_EQ(tokens[3].kind, TokenKind::Float);
+    EXPECT_EQ(tokens[3].kind, token::Kind::Float);
     EXPECT_EQ(tokens[3].rawText, "1.0");
-    EXPECT_EQ(tokens[4].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[4].kind, token::Kind::DoubleDot);
     EXPECT_EQ(tokens[4].rawText, "..");
-    EXPECT_EQ(tokens[5].kind, TokenKind::Float);
+    EXPECT_EQ(tokens[5].kind, token::Kind::Float);
     EXPECT_EQ(tokens[5].rawText, "2.0");
 
-    EXPECT_EQ(tokens[6].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[6].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[6].rawText, "x");
-    EXPECT_EQ(tokens[7].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[7].kind, token::Kind::DoubleDot);
     EXPECT_EQ(tokens[7].rawText, "..");
-    EXPECT_EQ(tokens[8].kind, TokenKind::Identifier);
+    EXPECT_EQ(tokens[8].kind, token::Kind::Identifier);
     EXPECT_EQ(tokens[8].rawText, "y");
 
-    EXPECT_EQ(tokens[9].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[9].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[9].rawText, "1");
-    EXPECT_EQ(tokens[10].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[10].kind, token::Kind::DoubleDot);
     EXPECT_EQ(tokens[10].rawText, "..");
-    EXPECT_EQ(tokens[11].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[11].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[11].rawText, "2");
-    EXPECT_EQ(tokens[12].kind, TokenKind::DoubleDot);
+    EXPECT_EQ(tokens[12].kind, token::Kind::DoubleDot);
     EXPECT_EQ(tokens[12].rawText, "..");
-    EXPECT_EQ(tokens[13].kind, TokenKind::Integer);
+    EXPECT_EQ(tokens[13].kind, token::Kind::Integer);
     EXPECT_EQ(tokens[13].rawText, "3");
 }
 
@@ -412,11 +412,11 @@ TEST(LexerTest, DoubleQuotedString) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 3);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::String);
+    EXPECT_EQ(tokens[0].kind, token::Kind::String);
     EXPECT_EQ(tokens[0].rawText, "\"hello world! ñ\"");
 }
 
@@ -427,11 +427,11 @@ TEST(LexerTest, SingleQuotedString) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 3);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::String);
+    EXPECT_EQ(tokens[0].kind, token::Kind::String);
     EXPECT_EQ(tokens[0].rawText, "'hello world! ñ'");
 }
 
@@ -476,48 +476,48 @@ TEST(LexerTest, Operators) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
-    const std::vector<TokenKind> expected = {
-        TokenKind::Plus,
-        TokenKind::OneIncrement,
-        TokenKind::Minus,
-        TokenKind::OneDecrement,
-        TokenKind::Star,
-        TokenKind::Power,
-        TokenKind::Slash,
-        TokenKind::Percent,
-        TokenKind::Assign,
-        TokenKind::AddAssign,
-        TokenKind::SubAssign,
-        TokenKind::MulAssign,
-        TokenKind::DivAssign,
-        TokenKind::ModAssign,
-        TokenKind::EQ,
-        TokenKind::Not,
-        TokenKind::NEQ,
-        TokenKind::Less,
-        TokenKind::LEQ,
-        TokenKind::ExitCollision,
-        TokenKind::More,
-        TokenKind::GEQ,
-        TokenKind::EnterCollision,
-        TokenKind::And,
-        TokenKind::Or,
-        TokenKind::Colon,
-        TokenKind::Alias,
-        TokenKind::Namespace,
-        TokenKind::FuncTypeDecl,
-        TokenKind::Dot,
-        TokenKind::DoubleDot,
-        TokenKind::EndOfFile,
+    const std::vector<token::Kind> expected = {
+        token::Kind::Plus,
+        token::Kind::OneIncrement,
+        token::Kind::Minus,
+        token::Kind::OneDecrement,
+        token::Kind::Star,
+        token::Kind::Power,
+        token::Kind::Slash,
+        token::Kind::Percent,
+        token::Kind::Assign,
+        token::Kind::AddAssign,
+        token::Kind::SubAssign,
+        token::Kind::MulAssign,
+        token::Kind::DivAssign,
+        token::Kind::ModAssign,
+        token::Kind::EQ,
+        token::Kind::Not,
+        token::Kind::NEQ,
+        token::Kind::Less,
+        token::Kind::LEQ,
+        token::Kind::ExitCollision,
+        token::Kind::More,
+        token::Kind::GEQ,
+        token::Kind::EnterCollision,
+        token::Kind::And,
+        token::Kind::Or,
+        token::Kind::Colon,
+        token::Kind::Alias,
+        token::Kind::Namespace,
+        token::Kind::FuncTypeDecl,
+        token::Kind::Dot,
+        token::Kind::DoubleDot,
+        token::Kind::EndOfFile,
     };
 
     ASSERT_EQ(tokens.size(), expected.size());
 
     for (std::size_t i = 0; i < expected.size(); ++i) {
         EXPECT_EQ(tokens[i].kind, expected[i])
-            << "Mismatch at token " << i << ": got " << tokenKindName(tokens[i].kind);
+            << "Mismatch at token " << i << ": got " << token::kindName(tokens[i].kind);
     }
 }
 
@@ -542,20 +542,20 @@ TEST(LexerTest, SingleCharacterTokens) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
-    const std::vector<TokenKind> expected = {
-        TokenKind::LParen,
-        TokenKind::RParen,
-        TokenKind::LBracket,
-        TokenKind::RBracket,
-        TokenKind::LBrace,
-        TokenKind::RBrace,
-        TokenKind::Comma,
-        TokenKind::Semicolon,
-        TokenKind::Annotation,
-        TokenKind::Backslash,
-        TokenKind::EndOfFile
+    const std::vector<token::Kind> expected = {
+        token::Kind::LParen,
+        token::Kind::RParen,
+        token::Kind::LBracket,
+        token::Kind::RBracket,
+        token::Kind::LBrace,
+        token::Kind::RBrace,
+        token::Kind::Comma,
+        token::Kind::Semicolon,
+        token::Kind::Annotation,
+        token::Kind::Backslash,
+        token::Kind::EndOfFile
     };
 
     ASSERT_EQ(tokens.size(), expected.size());
@@ -572,13 +572,15 @@ TEST(LexerTest, SingleLineComment) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 3);
 
-    expectToken(tokens[0], TokenKind::SimpleComment, "// hello world; {} 12.03", 1, 0);
+    expectToken(
+        tokens[0], token::Kind::SimpleComment, "// hello world; {} 12.03", 1, 0
+    );
 
-    EXPECT_EQ(tokens[1].kind, TokenKind::Newline);
+    EXPECT_EQ(tokens[1].kind, token::Kind::Newline);
 }
 
 
@@ -588,15 +590,15 @@ TEST(LexerTest, CommentsStopsAtNewline) {
 
     ASSERT_TRUE(lexer.tokenize());
 
-    const auto& tokens = lexer.getTokens();
+    const auto& tokens = lexer.tokens();
 
     ASSERT_EQ(tokens.size(), 6);
 
-    EXPECT_EQ(tokens[0].kind, TokenKind::SimpleComment);
-    EXPECT_EQ(tokens[1].kind, TokenKind::Newline);
-    EXPECT_EQ(tokens[2].kind, TokenKind::IntType);
-    EXPECT_EQ(tokens[3].kind, TokenKind::Identifier);
-    EXPECT_EQ(tokens[4].kind, TokenKind::Newline);
+    EXPECT_EQ(tokens[0].kind, token::Kind::SimpleComment);
+    EXPECT_EQ(tokens[1].kind, token::Kind::Newline);
+    EXPECT_EQ(tokens[2].kind, token::Kind::IntType);
+    EXPECT_EQ(tokens[3].kind, token::Kind::Identifier);
+    EXPECT_EQ(tokens[4].kind, token::Kind::Newline);
 }
 
 

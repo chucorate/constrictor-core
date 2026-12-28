@@ -16,9 +16,8 @@ public:
     /// @return Whether the process ended successfully.
     bool tokenize();
 
-    /// @return The list of tokens lexed.
-    const std::vector<Token>& getTokens() const;
-    void printTokens() const;
+    /// @return A reference to the token handler.
+    const token::Tokens& tokens() const;
 
     /// @return A reference to the lexer error handler.
     const error::Handler<error::LexerError>& errors() const;
@@ -26,7 +25,7 @@ public:
 private:
     const SourceCode& m_source;
 
-    std::vector<Token> m_tokens;
+    token::Tokens m_tokens;
     error::Handler<error::LexerError> m_errors;
 
     /// @brief Current lexing position.
@@ -36,12 +35,12 @@ private:
     /// @brief The current line's starting position.
     std::size_t m_currentLineStartPos;
 
-    inline Token createNewToken(
-        std::string word, TokenKind tokenKind, std::size_t start
+    inline token::Token createNewToken(
+        std::string word, token::Kind kind, std::size_t start
     );
 
     void addError(std::string message, std::size_t start, std::size_t end);
-    void addToken(TokenKind tokenKind, std::size_t start, std::size_t end);
+    void addToken(token::Kind kind, std::size_t start, std::size_t end);
     void addIdentifier(std::size_t start, std::size_t end);
 
     void readToken();

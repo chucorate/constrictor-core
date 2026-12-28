@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "ast.hpp"
 #include "source.hpp"
 
 
@@ -18,7 +19,7 @@ struct LexerError {
 // TODO
 struct ParseError {
     std::string message;
-    source::Span span;
+    ast::Span span;
 };
 
 

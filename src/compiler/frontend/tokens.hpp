@@ -1,12 +1,17 @@
 #pragma once
+
+#include <iostream>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <vector>
 
 #include "source.hpp"
 
 
-enum class TokenKind {
+namespace token {
+
+enum class Kind {
     // Basics
     Identifier,
     Integer,
@@ -97,14 +102,32 @@ enum class TokenKind {
 
 struct Token {
     std::string rawText;
-    TokenKind kind;
+    Kind kind;
     source::Position srcPos;
 
     const std::string format() const;
 };
 
 
-const std::string_view tokenKindName(TokenKind kind);
+const std::string_view kindName(Kind kind);
 
 
-const extern std::unordered_map<std::string_view, TokenKind> keywords;
+const extern std::unordered_map<std::string_view, Kind> keywords;
+
+
+class Tokens {
+public:
+    Tokens();
+    void append(const Token& token);
+    void clear();
+    void print() const;
+    const token::Token& operator[](std::size_t index) const;
+    const std::size_t size() const;
+    const std::size_t getEofOcurrences() const;
+    const token::Token& getLast() const;
+
+private:
+    std::vector<Token> m_tokens;
+};
+
+}  // namespace token

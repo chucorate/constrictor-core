@@ -14,7 +14,7 @@ enum class DataType {
 struct DataRow {
     std::string identifier;
     DataType type;
-    TokenKind kind;
+    token::Kind kind;
     source::Position declarationPos;
     std::vector<source::Position> usagePos;
     const ast::StatementPtr* location;
@@ -39,9 +39,9 @@ public:
     void exitScope();
 
     bool insertDeclaration(
-        const Token& identifier,
+        const token::Token& identifier,
         const DataType& type,
-        const Token& kindToken,
+        const token::Token& kindToken,
         const ast::StatementPtr* location
     );
 

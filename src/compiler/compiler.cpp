@@ -26,14 +26,14 @@ constrictor::CompilationResult constrictor::compile(
         return result;
     }
 
-    lexer.printTokens();
-
-    const std::vector<Token>& tokens = lexer.getTokens();
+    const token::Tokens& tokens = lexer.tokens();
+    tokens.print();
 
     // Parsing step
-    Parser parser{tokens};
+    Parser parser{tokens, source};
 
     if (!parser.parse()) {
+        parser.errors().print();
         result.exitCode = 1;
         return result;
     }

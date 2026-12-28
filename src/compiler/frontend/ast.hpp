@@ -5,282 +5,282 @@
 #include <variant>
 #include <vector>
 
-#include "compiler/frontend/tokens.hpp"
+#include "tokens.hpp"
 
 
 namespace ast {
-    struct Span {
-        std::size_t startToken;
-        std::size_t endToken;
-    };
+struct Span {
+    std::size_t startToken;
+    std::size_t endToken;
+};
 
-    struct Statement;
-    struct Expression;
+struct Statement;
+struct Expression;
 
-    using StatementPtr = std::unique_ptr<Statement>;
-    using ExpressionPtr = std::unique_ptr<Expression>;
+using StatementPtr = std::unique_ptr<Statement>;
+using ExpressionPtr = std::unique_ptr<Expression>;
 
-    struct CallArg {
-        std::optional<Token> name;
-        ExpressionPtr value;
-    };
+struct CallArg {
+    std::optional<token::Token> name;
+    ExpressionPtr value;
+};
 
-    struct Type {
-        Token base;
-        std::vector<Type> subtypes{};
-        ExpressionPtr value;  // can be null
-    };
+struct Type {
+    token::Token base;
+    std::vector<Type> subtypes{};
+    ExpressionPtr value;  // can be null
+};
 
 
-    // Statements
+// Statements
 
 
-    struct VariableDecl {
-        Token name;
-        Type type;
-        ExpressionPtr init;  // nullptr represents a declaration with no initialization
-    };
+struct VariableDecl {
+    token::Token name;
+    Type type;
+    ExpressionPtr init;  // nullptr represents a declaration with no initialization
+};
 
 
-    struct ReferenceDecl {
-        Token name;
-        ExpressionPtr reference;
-    };
+struct ReferenceDecl {
+    token::Token name;
+    ExpressionPtr reference;
+};
 
 
-    struct FuncArg {
-        Type type;
-        Token name;
-        ExpressionPtr defaultValue;
-    };
+struct FuncArg {
+    Type type;
+    token::Token name;
+    ExpressionPtr defaultValue;
+};
 
 
-    struct FunctionDecl {
-        Type returnType;
-        Token name;
-        std::vector<FuncArg> args;
-        std::vector<StatementPtr> body;
-    };
+struct FunctionDecl {
+    Type returnType;
+    token::Token name;
+    std::vector<FuncArg> args;
+    std::vector<StatementPtr> body;
+};
 
 
-    struct IfStmt {
-        ExpressionPtr condition;
-        std::vector<StatementPtr> ifBody;
-        std::vector<StatementPtr> elseBody;
-    };
+struct IfStmt {
+    ExpressionPtr condition;
+    std::vector<StatementPtr> ifBody;
+    std::vector<StatementPtr> elseBody;
+};
 
 
-    struct ForStmt {
-        Token variable;
-        ExpressionPtr iterable;
-        std::vector<StatementPtr> body;
-    };
+struct ForStmt {
+    token::Token variable;
+    ExpressionPtr iterable;
+    std::vector<StatementPtr> body;
+};
 
 
-    struct WhileStmt {
-        ExpressionPtr condition;
-        std::vector<StatementPtr> body;
-    };
+struct WhileStmt {
+    ExpressionPtr condition;
+    std::vector<StatementPtr> body;
+};
 
 
-    struct OnStmt {
-        ExpressionPtr event;
-        std::vector<StatementPtr> body;
-    };
+struct OnStmt {
+    ExpressionPtr event;
+    std::vector<StatementPtr> body;
+};
 
 
-    struct ReturnStmt {
-        ExpressionPtr value;  // nullptr represents no returned value
-    };
+struct ReturnStmt {
+    ExpressionPtr value;  // nullptr represents no returned value
+};
 
 
-    struct ExpressionStmt {
-        ExpressionPtr expression;
-    };
+struct ExpressionStmt {
+    ExpressionPtr expression;
+};
 
 
-    using StatementValue = std::variant<
-        VariableDecl,
-        ReferenceDecl,
-        FunctionDecl,
-        IfStmt,
-        ForStmt,
-        WhileStmt,
-        OnStmt,
-        ReturnStmt,
-        ExpressionStmt>;
+using StatementValue = std::variant<
+    VariableDecl,
+    ReferenceDecl,
+    FunctionDecl,
+    IfStmt,
+    ForStmt,
+    WhileStmt,
+    OnStmt,
+    ReturnStmt,
+    ExpressionStmt>;
 
 
-    struct Annotation {
-        Token annotation;
-        std::vector<CallArg> args;
-    };
+struct Annotation {
+    token::Token annotation;
+    std::vector<CallArg> args;
+};
 
 
-    enum class StatementContext { TopLevel, Block };
+enum class StatementContext { TopLevel, Block };
 
 
-    struct Statement {
-        std::vector<Annotation> annotations;
-        StatementValue value;
-        StatementContext context;
-        Span span;
-    };
+struct Statement {
+    std::vector<Annotation> annotations;
+    StatementValue value;
+    StatementContext context;
+    Span span;
+};
 
 
-    // Expressions
+// Expressions
 
 
-    struct IdentifierExpr {
-        Token name;
-    };
+struct IdentifierExpr {
+    token::Token name;
+};
 
 
-    struct IntegerLiteral {
-        Token token;
-        std::int64_t value;
-    };
+struct IntegerLiteral {
+    token::Token token;
+    std::int64_t value;
+};
 
 
-    struct FloatLiteral {
-        Token token;
-        float value;
-    };
+struct FloatLiteral {
+    token::Token token;
+    float value;
+};
 
 
-    struct StringLiteral {
-        Token token;
-        std::string value;
-    };
+struct StringLiteral {
+    token::Token token;
+    std::string value;
+};
 
 
-    struct BoolLiteral {
-        Token token;
-        bool value;
-    };
+struct BoolLiteral {
+    token::Token token;
+    bool value;
+};
 
 
-    struct UnaryExpr {
-        ExpressionPtr expression;
-        Token operatorToken;
-    };
+struct UnaryExpr {
+    ExpressionPtr expression;
+    token::Token operatorToken;
+};
 
 
-    struct BinaryExpr {
-        ExpressionPtr left;
-        Token operatorToken;
-        ExpressionPtr right;
-    };
+struct BinaryExpr {
+    ExpressionPtr left;
+    token::Token operatorToken;
+    ExpressionPtr right;
+};
 
 
-    struct AssignmentExpr {
-        ExpressionPtr target;
-        Token operatorToken;
-        ExpressionPtr value;
-    };
+struct AssignmentExpr {
+    ExpressionPtr target;
+    token::Token operatorToken;
+    ExpressionPtr value;
+};
 
 
-    struct CallExpr {
-        ExpressionPtr callee;
-        std::vector<CallArg> args;
-    };
+struct CallExpr {
+    ExpressionPtr callee;
+    std::vector<CallArg> args;
+};
 
 
-    struct IndexExpr {
-        ExpressionPtr object;
-        ExpressionPtr index;
-    };
+struct IndexExpr {
+    ExpressionPtr object;
+    ExpressionPtr index;
+};
 
 
-    struct MemberExpr {
-        ExpressionPtr parent;
-        Token member;
-    };
+struct MemberExpr {
+    ExpressionPtr parent;
+    token::Token member;
+};
 
 
-    enum class UpdateOrder { Prefix, Postfix };
+enum class UpdateOrder { Prefix, Postfix };
 
 
-    struct UpdateExpr {
-        ExpressionPtr target;
-        Token operatorToken;
-        UpdateOrder order;
-    };
+struct UpdateExpr {
+    ExpressionPtr target;
+    token::Token operatorToken;
+    UpdateOrder order;
+};
 
 
-    struct RangeExpr {
-        ExpressionPtr start;
-        ExpressionPtr end;
-        ExpressionPtr step;  // can be null
-    };
+struct RangeExpr {
+    ExpressionPtr start;
+    ExpressionPtr end;
+    ExpressionPtr step;  // can be null
+};
 
 
-    struct ListExpr {
-        std::vector<ExpressionPtr> values;
-    };
+struct ListExpr {
+    std::vector<ExpressionPtr> values;
+};
 
 
-    struct ListComprehensionExpr {
-        ExpressionPtr expression;
-        Token variable;
-        ExpressionPtr iterable;
-        ExpressionPtr condition;  // can be null
-    };
+struct ListComprehensionExpr {
+    ExpressionPtr expression;
+    token::Token variable;
+    ExpressionPtr iterable;
+    ExpressionPtr condition;  // can be null
+};
 
 
-    struct DictEntry {
-        ExpressionPtr key;
-        ExpressionPtr value;
-    };
+struct DictEntry {
+    ExpressionPtr key;
+    ExpressionPtr value;
+};
 
 
-    struct DictExpr {
-        std::vector<DictEntry> entries;
-    };
+struct DictExpr {
+    std::vector<DictEntry> entries;
+};
 
 
-    // TODO: Add dict comprehensions
+// TODO: Add dict comprehensions
 
 
-    using ExpressionValue = std::variant<
-        IntegerLiteral,
-        FloatLiteral,
-        StringLiteral,
-        BoolLiteral,
-        IdentifierExpr,
-        UnaryExpr,
-        BinaryExpr,
-        AssignmentExpr,
-        CallExpr,
-        IndexExpr,
-        MemberExpr,
-        UpdateExpr,
-        RangeExpr,
-        ListExpr,
-        ListComprehensionExpr,
-        DictExpr>;
+using ExpressionValue = std::variant<
+    IntegerLiteral,
+    FloatLiteral,
+    StringLiteral,
+    BoolLiteral,
+    IdentifierExpr,
+    UnaryExpr,
+    BinaryExpr,
+    AssignmentExpr,
+    CallExpr,
+    IndexExpr,
+    MemberExpr,
+    UpdateExpr,
+    RangeExpr,
+    ListExpr,
+    ListComprehensionExpr,
+    DictExpr>;
 
-    struct Expression {
-        ExpressionValue value;
-        Span span;
-    };
+struct Expression {
+    ExpressionValue value;
+    Span span;
+};
 
 
-    // Root
+// Root
 
 
-    struct Root {
-        std::vector<StatementPtr> statements;
-    };
+struct Root {
+    std::vector<StatementPtr> statements;
+};
 
-    ExpressionPtr addExpression(ExpressionValue value, Span span = Span{0, 1});
+ExpressionPtr addExpression(ExpressionValue value, Span span = Span{0, 1});
 
-    StatementPtr addStatement(
-        StatementValue value,
-        std::vector<Annotation> annotations = {},
-        StatementContext context = StatementContext::TopLevel,
-        Span span = Span{0, 1}
-    );
+StatementPtr addStatement(
+    StatementValue value,
+    std::vector<Annotation> annotations = {},
+    StatementContext context = StatementContext::TopLevel,
+    Span span = Span{0, 1}
+);
 }  // namespace ast
 
 

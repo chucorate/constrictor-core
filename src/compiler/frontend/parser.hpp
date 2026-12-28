@@ -2,36 +2,31 @@
 #include <string>
 #include <vector>
 
-#include "compiler/frontend/ast.hpp"
-#include "compiler/frontend/tokens.hpp"
-
-
-struct ParseError {
-    std::string message;
-    ast::Span span;
-};
+#include "ast.hpp"
+#include "errors.hpp"
+#include "source.hpp"
+#include "tokens.hpp"
 
 
 class Parser {
 public:
-    Parser(const std::vector<Token>& tokens);
+    Parser(const token::Tokens& tokens, const SourceCode& source);
     bool parse();
     ast::Root& getRoot();
     const ast::Root& getRoot() const;
-    const std::vector<ParseError>& getErrors() const;
+    const error::Handler<error::ParseError>& errors() const;
 
 private:
-    const std::vector<Token>& m_tokens;
-    const std::size_t m_tokensAmount;
+    const token::Tokens& m_tokens;
     std::size_t m_currentTokenPos;
 
     ast::Root m_root;
-    std::vector<ParseError> m_errors;
+    error::Handler<error::ParseError> m_errors;
 
-    const Token& peekToken(std::size_t offset = 0) const;
-    const Token& consumeToken(TokenKind tokenKind, std::string errorMessage);
+    const token::Token& peekToken(std::size_t offset = 0) const;
+    const token::Token& consumeToken(token::Kind kind, std::string errorMessage);
 
-    inline bool check(TokenKind tokenKind, std::size_t offset = 0) const;
+    inline bool check(token::Kind kind, std::size_t offset = 0) const;
     inline void consumeEndOfStmt();
     inline void skipNewlines();
 
@@ -40,7 +35,7 @@ private:
     inline bool isEndOfStmt(std::size_t offset = 0) const;
     inline bool isFunctionStarter() const;
     inline bool isDeclarationStarter() const;
-    inline bool isAssignmentOperator(TokenKind kind) const;
+    inline bool isAssignmentOperator(token::Kind kind) const;
     inline bool isExpressionStarter() const;
     inline bool isLvalue(ast::Expression& expression) const;
 
@@ -67,14 +62,14 @@ private:
 
     template <typename ArgType, typename ParseItem>
     std::vector<ArgType> parseParenthesisList(ParseItem parseArg) {
-        consumeToken(TokenKind::LParen, "Argument lists must start with '('.");
+        consumeToken(token::Kind::LParen, "Argument lists must start with '('.");
 
         skipNewlines();
 
         std::vector<ArgType> args;
 
-        if (check(TokenKind::RParen)) {
-            consumeToken(TokenKind::RParen, "Expected ')' after argument list.");
+        if (check(token::Kind::RParen)) {
+            consumeToken(token::Kind::RParen, "Expected ')' after argument list.");
             return args;
         }
 
@@ -83,13 +78,13 @@ private:
 
             skipNewlines();
 
-            if (!check(TokenKind::Comma)) { break; }
-            consumeToken(TokenKind::Comma, "Arguments must be delimited with ','.");
+            if (!check(token::Kind::Comma)) { break; }
+            consumeToken(token::Kind::Comma, "Arguments must be delimited with ','.");
 
             skipNewlines();
         }
 
-        consumeToken(TokenKind::RParen, "Expected ')' after argument list.");
+        consumeToken(token::Kind::RParen, "Expected ')' after argument list.");
 
         return args;
     }
@@ -102,44 +97,44 @@ private:
     const BindingPower m_postfix = BindingPower{100, 101};
     const BindingPower m_prefix = BindingPower{81, 80};
 
-    const std::unordered_map<TokenKind, BindingPower> m_postfixBp = {
-        {TokenKind::OneIncrement, m_postfix},
-        {TokenKind::OneDecrement, m_postfix},
-        {TokenKind::LParen, m_postfix},
-        {TokenKind::LBracket, m_postfix},
-        {TokenKind::Dot, m_postfix},
+    const std::unordered_map<token::Kind, BindingPower> m_postfixBp = {
+        {token::Kind::OneIncrement, m_postfix},
+        {token::Kind::OneDecrement, m_postfix},
+        {token::Kind::LParen, m_postfix},
+        {token::Kind::LBracket, m_postfix},
+        {token::Kind::Dot, m_postfix},
     };
-    const std::unordered_map<TokenKind, BindingPower> m_prefixBp = {
-        {TokenKind::OneIncrement, m_prefix},
-        {TokenKind::OneDecrement, m_prefix},
-        {TokenKind::Not, m_prefix},
-        {TokenKind::Plus, m_prefix},
-        {TokenKind::Minus, m_prefix},
+    const std::unordered_map<token::Kind, BindingPower> m_prefixBp = {
+        {token::Kind::OneIncrement, m_prefix},
+        {token::Kind::OneDecrement, m_prefix},
+        {token::Kind::Not, m_prefix},
+        {token::Kind::Plus, m_prefix},
+        {token::Kind::Minus, m_prefix},
     };
-    const std::unordered_map<TokenKind, BindingPower> m_infixBp = {
-        {TokenKind::Power, BindingPower{91, 90}},
-        {TokenKind::Star, BindingPower{60, 61}},
-        {TokenKind::Slash, BindingPower{60, 61}},
-        {TokenKind::Percent, BindingPower{60, 61}},
-        {TokenKind::Plus, BindingPower{50, 51}},
-        {TokenKind::Minus, BindingPower{50, 51}},
-        {TokenKind::DoubleDot, BindingPower{45, 46}},
-        {TokenKind::Less, BindingPower{40, 41}},
-        {TokenKind::LEQ, BindingPower{40, 41}},
-        {TokenKind::ExitCollision, BindingPower{40, 41}},
-        {TokenKind::EnterCollision, BindingPower{40, 41}},
-        {TokenKind::GEQ, BindingPower{40, 41}},
-        {TokenKind::More, BindingPower{40, 41}},
-        {TokenKind::EQ, BindingPower{30, 31}},
-        {TokenKind::NEQ, BindingPower{30, 31}},
-        {TokenKind::And, BindingPower{20, 21}},
-        {TokenKind::Or, BindingPower{10, 11}},
-        {TokenKind::Assign, BindingPower{1, 0}},
-        {TokenKind::AddAssign, BindingPower{1, 0}},
-        {TokenKind::SubAssign, BindingPower{1, 0}},
-        {TokenKind::MulAssign, BindingPower{1, 0}},
-        {TokenKind::DivAssign, BindingPower{1, 0}},
-        {TokenKind::ModAssign, BindingPower{1, 0}},
+    const std::unordered_map<token::Kind, BindingPower> m_infixBp = {
+        {token::Kind::Power, BindingPower{91, 90}},
+        {token::Kind::Star, BindingPower{60, 61}},
+        {token::Kind::Slash, BindingPower{60, 61}},
+        {token::Kind::Percent, BindingPower{60, 61}},
+        {token::Kind::Plus, BindingPower{50, 51}},
+        {token::Kind::Minus, BindingPower{50, 51}},
+        {token::Kind::DoubleDot, BindingPower{45, 46}},
+        {token::Kind::Less, BindingPower{40, 41}},
+        {token::Kind::LEQ, BindingPower{40, 41}},
+        {token::Kind::ExitCollision, BindingPower{40, 41}},
+        {token::Kind::EnterCollision, BindingPower{40, 41}},
+        {token::Kind::GEQ, BindingPower{40, 41}},
+        {token::Kind::More, BindingPower{40, 41}},
+        {token::Kind::EQ, BindingPower{30, 31}},
+        {token::Kind::NEQ, BindingPower{30, 31}},
+        {token::Kind::And, BindingPower{20, 21}},
+        {token::Kind::Or, BindingPower{10, 11}},
+        {token::Kind::Assign, BindingPower{1, 0}},
+        {token::Kind::AddAssign, BindingPower{1, 0}},
+        {token::Kind::SubAssign, BindingPower{1, 0}},
+        {token::Kind::MulAssign, BindingPower{1, 0}},
+        {token::Kind::DivAssign, BindingPower{1, 0}},
+        {token::Kind::ModAssign, BindingPower{1, 0}},
     };
 
     ast::ExpressionPtr parseExpression(const int minBp = 0);
