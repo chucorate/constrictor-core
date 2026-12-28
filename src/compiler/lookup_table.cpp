@@ -31,15 +31,15 @@ bool LookupTable::insertDeclaration(
     const token::Token& kindToken,
     const ast::StatementPtr* location
 ) {
-    if (m_currentScope->m_lut.contains(identifier.rawText)) { return false; }
+    if (m_currentScope->m_lut.contains(identifier.content)) { return false; }
 
     m_currentScope->m_lut.emplace(
-        identifier.rawText,
+        identifier.content,
         DataRow{
-            .identifier = identifier.rawText,
+            .identifier = identifier.content,
             .type = type,
             .kind = kindToken.kind,
-            .declarationPos = identifier.srcPos,
+            .declarationPos = identifier.span,
             .location = location,
             .scopeLevel = m_scopeLevel
         }

@@ -101,11 +101,11 @@ enum class Kind {
 
 
 struct Token {
-    std::string rawText;
+    std::string content;
     Kind kind;
-    source::Position srcPos;
+    source::Span span;
 
-    const std::string format() const;
+    const std::string format(const SourceCode& source) const;
 };
 
 
@@ -117,16 +117,17 @@ const extern std::unordered_map<std::string_view, Kind> keywords;
 
 class Tokens {
 public:
-    Tokens();
+    Tokens(const SourceCode& source);
     void append(const Token& token);
     void clear();
     void print() const;
     const token::Token& operator[](std::size_t index) const;
-    const std::size_t size() const;
-    const std::size_t getEofOcurrences() const;
+    std::size_t size() const;
+    std::size_t getEofOcurrences() const;
     const token::Token& getLast() const;
 
 private:
+    const SourceCode& m_source;
     std::vector<Token> m_tokens;
 };
 

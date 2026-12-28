@@ -54,7 +54,7 @@ void AstPrinter::visit(ast::Annotation& node) {
     writeLine("Annotation(");
 
     m_treeDepth++;
-    writeLine("Name: " + node.annotation.rawText);
+    writeLine("Name: " + node.annotation.content);
     writeLine("Arguments:");
 
     m_treeDepth++;
@@ -71,7 +71,7 @@ void AstPrinter::visit(ast::CallArg& node) {
     writeLine("CallArg(");
 
     m_treeDepth++;
-    if (node.name) { writeLine("Name: " + node.name->rawText); }
+    if (node.name) { writeLine("Name: " + node.name->content); }
 
     if (node.value) {
         writeLine("Value:");
@@ -89,7 +89,7 @@ void AstPrinter::visit(ast::FuncArg& node) {
     writeLine("FuncArg(");
 
     m_treeDepth++;
-    writeLine("Name: " + node.name.rawText);
+    writeLine("Name: " + node.name.content);
 
     writeLine("Type:");
     m_treeDepth++;
@@ -133,7 +133,7 @@ void AstPrinter::visit(ast::DictEntry& node) {
 
 
 void AstPrinter::visit(ast::Type& node) {
-    writeLine("BaseType: " + node.base.rawText);
+    writeLine("BaseType: " + node.base.content);
 
     if (node.value) {
         writeLine("Value:");
@@ -155,7 +155,7 @@ void AstPrinter::visit(ast::VariableDecl& node) {
     writeLine("VariableDecl(");
 
     m_treeDepth++;
-    writeLine("Name: " + node.name.rawText);
+    writeLine("Name: " + node.name.content);
 
     writeLine("Type:");
     m_treeDepth++;
@@ -179,7 +179,7 @@ void AstPrinter::visit(ast::ReferenceDecl& node) {
     writeLine("ReferenceDecl(");
 
     m_treeDepth++;
-    writeLine("Name: " + node.name.rawText);
+    writeLine("Name: " + node.name.content);
 
     if (node.reference) {
         writeLine("Reference:");
@@ -198,7 +198,7 @@ void AstPrinter::visit(ast::FunctionDecl& node) {
     writeLine("FunctionDecl(");
 
     m_treeDepth++;
-    writeLine("Name: " + node.name.rawText);
+    writeLine("Name: " + node.name.content);
 
     writeLine("ReturnType:");
     m_treeDepth++;
@@ -258,7 +258,7 @@ void AstPrinter::visit(ast::ForStmt& node) {
     writeLine("ForStmt(");
 
     m_treeDepth++;
-    writeLine("Variable: " + node.variable.rawText);
+    writeLine("Variable: " + node.variable.content);
     writeLine("Iterable:");
 
     m_treeDepth++;
@@ -351,7 +351,7 @@ void AstPrinter::visit(ast::UnaryExpr& node) {
     writeLine("UnaryExpr(");
 
     m_treeDepth++;
-    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Operator: " + node.operatorToken.content);
     writeLine("Operand:");
 
     m_treeDepth++;
@@ -368,7 +368,7 @@ void AstPrinter::visit(ast::BinaryExpr& node) {
     writeLine("BinaryExpr(");
     m_treeDepth++;
 
-    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Operator: " + node.operatorToken.content);
     writeLine("Left:");
 
     m_treeDepth++;
@@ -392,7 +392,7 @@ void AstPrinter::visit(ast::AssignmentExpr& node) {
 
     m_treeDepth++;
 
-    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Operator: " + node.operatorToken.content);
     writeLine("Target:");
 
     m_treeDepth++;
@@ -462,7 +462,7 @@ void AstPrinter::visit(ast::MemberExpr& node) {
 
     m_treeDepth++;
 
-    writeLine("Member: " + node.member.rawText);
+    writeLine("Member: " + node.member.content);
     writeLine("Parent:");
     m_treeDepth++;
     if (node.parent) { visitExpression(*node.parent, *this); }
@@ -482,7 +482,7 @@ void AstPrinter::visit(ast::UpdateExpr& node) {
 
     m_treeDepth++;
 
-    writeLine("Operator: " + node.operatorToken.rawText);
+    writeLine("Operator: " + node.operatorToken.content);
     writeLine("Order: " + order);
     writeLine("Target:");
 
@@ -549,7 +549,7 @@ void AstPrinter::visit(ast::ListComprehensionExpr& node) {
     writeLine("ListComprehensionExpr(");
     m_treeDepth++;
 
-    writeLine("Variable: " + node.variable.rawText);
+    writeLine("Variable: " + node.variable.content);
 
     writeLine("Expression:");
     m_treeDepth++;
@@ -594,7 +594,7 @@ void AstPrinter::visit(ast::DictExpr& node) {
 
 
 void AstPrinter::visit(ast::IdentifierExpr& node) {
-    writeLine("IdentifierExpr: " + node.name.rawText);
+    writeLine("IdentifierExpr: " + node.name.content);
 }
 
 

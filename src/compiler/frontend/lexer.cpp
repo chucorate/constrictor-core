@@ -12,19 +12,21 @@
 #include "tokens.hpp"
 
 
-Lexer::Lexer(const SourceCode& source) : m_source(source), m_errors(m_source) {}
+Lexer::Lexer(const SourceCode& source)
+    : m_source(source), m_errors(m_source), m_tokens(m_source) {}
 
 
 bool Lexer::tokenize() {
     m_tokens.clear();
     m_errors.clear();
     m_stringPos = 0;
-    m_currentLine = 1;
-    m_currentLineStartPos = 0;
 
     while (m_stringPos < m_source.length()) { readToken(); }
 
-    m_tokens.append(createNewToken("EOF", token::Kind::EndOfFile, m_stringPos));
+    m_tokens.append(
+        token::Token{"EOF", token::Kind::EndOfFile, m_stringPos, m_stringPos}
+        // EOF should be the only token with an empty range
+    );
 
     return !m_errors.hasErrors();
 }
@@ -40,34 +42,26 @@ const error::Handler<error::LexerError>& Lexer::errors() const {
 }
 
 
-token::Token Lexer::createNewToken(
-    std::string word, token::Kind kind, std::size_t start
-) {
-    return token::Token{word, kind, m_currentLine, start - m_currentLineStartPos};
-}
-
-
 void Lexer::addError(std::string message, std::size_t start, std::size_t end) {
     m_errors.append(error::LexerError{message, source::Span{start, end}});
 }
 
 
 void Lexer::addToken(token::Kind kind, std::size_t start, std::size_t end) {
-    std::string word = m_source.getSubstring(start, end);
-    token::Token newToken = createNewToken(word, kind, start);
+    token::Token newToken{m_source.getSubstring(start, end), kind, start, end};
     m_tokens.append(newToken);
 }
 
 
 void Lexer::addIdentifier(std::size_t start, std::size_t end) {
-    std::string word = m_source.getSubstring(start, end);
+    const std::string word = m_source.getSubstring(start, end);
 
     // Searches if the identifier is a special keyword
     auto it = token::keywords.find(word);
     token::Kind kind =
         it != token::keywords.end() ? it->second : token::Kind::Identifier;
 
-    token::Token newToken = createNewToken(word, kind, start);
+    token::Token newToken{word, kind, start, end};
     m_tokens.append(newToken);
 }
 
@@ -172,9 +166,6 @@ void Lexer::readWhitespace() {
 void Lexer::readNewline() {
     m_stringPos++;
     addToken(token::Kind::Newline, m_stringPos - 1, m_stringPos);
-
-    m_currentLine++;
-    m_currentLineStartPos = m_stringPos;
 }
 
 

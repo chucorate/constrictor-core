@@ -135,13 +135,15 @@ const std::unordered_map<std::string_view, token::Kind> token::keywords = {
 };
 
 
-const std::string token::Token::format() const {
+const std::string token::Token::format(const SourceCode& source) const {
+    source::Position position = source.getPosition(span);
+
     return std::format(
         "(Token: {0}, token::Kind: {1}, Line: {2}, Position: {3})",
-        format::colorText(((rawText == "\n") ? "\\n" : rawText), format::teal),
+        format::colorText(((content == "\n") ? "\\n" : content), format::teal),
         format::colorText(token::kindName(kind), format::teal),
-        format::colorText(srcPos.line, format::teal),
-        format::colorText(srcPos.byteOffset, format::teal)
+        format::colorText(position.line, format::teal),
+        format::colorText(position.byteOffset, format::teal)
     );
 }
 
@@ -159,19 +161,19 @@ void token::Tokens::clear() {
 }
 
 
-const std::size_t token::Tokens::size() const {
-    return m_tokens.size();
-}
-
-
 void token::Tokens::print() const {
     for (const token::Token& token : m_tokens) {
-        std::cerr << token.format() << std::endl;
+        std::cerr << token.format(m_source) << std::endl;
     }
 }
 
 
-const std::size_t token::Tokens::getEofOcurrences() const {
+std::size_t token::Tokens::size() const {
+    return m_tokens.size();
+}
+
+
+std::size_t token::Tokens::getEofOcurrences() const {
     return std::count_if(
         m_tokens.begin(), m_tokens.end(), [](const token::Token& token) {
             return token.kind == token::Kind::EndOfFile;

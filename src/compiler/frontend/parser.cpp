@@ -168,6 +168,7 @@ bool Parser::parse() {
     try {
         while (!check(token::Kind::EndOfFile)) {
             skipNewlines();
+
             if (check(token::Kind::EndOfFile)) { break; }
 
             m_root.statements.push_back(parseStatement());
@@ -182,8 +183,8 @@ bool Parser::parse() {
 
         for (std::size_t i = start; i < end; i++) {
             const token::Token& token = m_tokens[i];
-            std::cerr << "Parse error at token " << token.rawText << ", line "
-                      << token.srcPos.line;
+            std::cerr << "Parse error at token " << token.content << ", line "
+                      << token.span.start;
         }
     }
 
@@ -257,8 +258,6 @@ std::vector<ast::Annotation> Parser::parseAnnotations() {
     std::vector<ast::Annotation> annotations;
 
     while (check(token::Kind::Annotation)) {
-        ast::Annotation annotation;
-
         consumeToken(token::Kind::Annotation, "Expected '@'.");
         token::Token annotationToken = consumeToken(
             token::Kind::Identifier, "Expected an annotation name after '@'."
@@ -278,16 +277,14 @@ std::vector<ast::Annotation> Parser::parseAnnotations() {
 
 std::vector<ast::CallArg> Parser::parseCallArgs() {
     return parseParenthesisList<ast::CallArg>([this]() {
-        std::optional<token::Token> name;
-
-        if (check(token::Kind::Identifier) && check(token::Kind::Assign, 1)) {
-            name = consumeToken(
-                token::Kind::Identifier, "Expected argument name identifier."
-            );
-            consumeToken(
-                token::Kind::Assign, "Expected '=' after argument assignment."
-            );
+        if (!(check(token::Kind::Identifier) && check(token::Kind::Assign, 1))) {
+            return ast::CallArg{std::nullopt, parseExpression()};
         }
+
+        token::Token name =
+            consumeToken(token::Kind::Identifier, "Expected argument name identifier.");
+
+        consumeToken(token::Kind::Assign, "Expected '=' after argument assignment.");
 
         return ast::CallArg{std::move(name), parseExpression()};
     });
@@ -360,8 +357,7 @@ ast::Type Parser::parseType() {
         };
     }
 
-    ast::Type type;
-    type.base = m_tokens[m_currentTokenPos++];
+    ast::Type type{m_tokens[m_currentTokenPos++]};
 
     if (check(token::Kind::LBracket)) {
         consumeToken(
@@ -455,29 +451,30 @@ ast::FunctionDecl Parser::parseFunction() {
 
     skipNewlines();
 
-    ast::Type returnType;
-
     // Void types may be declared optionally with '->', everything else needs it
     if (check(token::Kind::FuncTypeDecl)) {
         consumeToken(
             token::Kind::FuncTypeDecl, "Expected an '->' operator for type declaration."
         );
 
-        returnType =
+        ast::Type returnType =
             (check(token::Kind::Void))
                 ? ast::Type{consumeToken(token::Kind::Void, "Expected 'void' type.")}
                 : parseType();
 
-    } else {
-        returnType = ast::Type{
-            token::Token{
-                "void", token::Kind::Void, source::Position{1, 0}
-            }  // TODO: Add proper position if needed
+        std::vector<ast::StatementPtr> body = parseBlock();
+        return ast::FunctionDecl{
+            std::move(returnType), name, std::move(args), std::move(body)
         };
     }
 
-    std::vector<ast::StatementPtr> body = parseBlock();
+    ast::Type returnType = ast::Type{
+        token::Token{
+            "void", token::Kind::Void, source::Span{1, 0}
+        }  // TODO: Add proper position if needed
+    };
 
+    std::vector<ast::StatementPtr> body = parseBlock();
     return ast::FunctionDecl{
         std::move(returnType), name, std::move(args), std::move(body)
     };
@@ -789,11 +786,12 @@ ast::ExpressionPtr Parser::parseList() {
         );
         skipNewlines();
 
-        ast::ListComprehensionExpr listComprehension;
-        listComprehension.expression = std::move(initialExpr);
-        listComprehension.variable = consumeToken(
-            token::Kind::Identifier, "An identifier must follow the 'for' keyword."
-        );
+        ast::ListComprehensionExpr listComprehension{
+            std::move(initialExpr),
+            consumeToken(
+                token::Kind::Identifier, "An identifier must follow the 'for' keyword."
+            )
+        };
 
         skipNewlines();
         consumeToken(
@@ -895,7 +893,7 @@ ast::ExpressionPtr Parser::parsePrimary() {
             consumeToken(token::Kind::Integer, "Expected integer literal.");
         std::int64_t value;
         try {
-            value = std::stoll(literal.rawText);
+            value = std::stoll(literal.content);
         } catch (const std::invalid_argument&) {
             throw error::ParseError{
                 "Invalid integer literal.", ast::Span{start, m_currentTokenPos}
@@ -916,7 +914,7 @@ ast::ExpressionPtr Parser::parsePrimary() {
             consumeToken(token::Kind::Float, "Expected float literal.");
         float value;
         try {
-            value = std::stof(literal.rawText);
+            value = std::stof(literal.content);
         } catch (const std::invalid_argument&) {
             throw error::ParseError{
                 "Invalid float literal.", ast::Span{start, m_currentTokenPos}
@@ -936,7 +934,7 @@ ast::ExpressionPtr Parser::parsePrimary() {
         token::Token literal =
             consumeToken(token::Kind::String, "Expected string literal.");
         return ast::addExpression(
-            ast::StringLiteral{literal, literal.rawText},
+            ast::StringLiteral{literal, literal.content},
             ast::Span{start, m_currentTokenPos}
         );
     }

@@ -12,13 +12,13 @@ void expectToken(
     const token::Token& token,
     token::Kind expectedKind,
     std::string_view expectedText,
-    std::size_t expectedLine,
-    std::size_t expectedOffset
+    source::Span expectedSpan
 ) {
     EXPECT_EQ(token.kind, expectedKind);
-    EXPECT_EQ(token.rawText, expectedText);
-    EXPECT_EQ(token.srcPos.line, expectedLine);
-    EXPECT_EQ(token.srcPos.byteOffset, expectedOffset);
+    EXPECT_EQ(token.content, expectedText);
+
+    EXPECT_EQ(token.span.start, expectedSpan.start);
+    EXPECT_EQ(token.span.end, expectedSpan.end);
 }
 
 
@@ -48,7 +48,7 @@ TEST(LexerTest, EndOfFile) {
 
     ASSERT_EQ(tokens.size(), 1);
 
-    expectToken(tokens[0], token::Kind::EndOfFile, "EOF", 1, 0);
+    expectToken(tokens[0], token::Kind::EndOfFile, "EOF", source::Span{0, 0});
 }
 
 
@@ -62,11 +62,11 @@ TEST(LexerTest, SimpleDeclarationNewline) {
 
     ASSERT_EQ(tokens.size(), 6);
 
-    expectToken(tokens[0], token::Kind::IntType, "int", 1, 0);
-    expectToken(tokens[1], token::Kind::Identifier, "variable", 1, 4);
-    expectToken(tokens[2], token::Kind::Assign, "=", 1, 13);
-    expectToken(tokens[3], token::Kind::Integer, "42", 1, 15);
-    expectToken(tokens[4], token::Kind::Newline, "\n", 1, 17);
+    expectToken(tokens[0], token::Kind::IntType, "int", source::Span{0, 3});
+    expectToken(tokens[1], token::Kind::Identifier, "variable", source::Span{4, 12});
+    expectToken(tokens[2], token::Kind::Assign, "=", source::Span{13, 14});
+    expectToken(tokens[3], token::Kind::Integer, "42", source::Span{15, 17});
+    expectToken(tokens[4], token::Kind::Newline, "\n", source::Span{17, 18});
 }
 
 
@@ -80,11 +80,11 @@ TEST(LexerTest, SimpleDeclarationSemicolon) {
 
     ASSERT_EQ(tokens.size(), 6);
 
-    expectToken(tokens[0], token::Kind::FloatType, "float", 1, 0);
-    expectToken(tokens[1], token::Kind::Identifier, "timer", 1, 6);
-    expectToken(tokens[2], token::Kind::Assign, "=", 1, 12);
-    expectToken(tokens[3], token::Kind::Float, "0.999", 1, 14);
-    expectToken(tokens[4], token::Kind::Semicolon, ";", 1, 19);
+    expectToken(tokens[0], token::Kind::FloatType, "float", source::Span{0, 5});
+    expectToken(tokens[1], token::Kind::Identifier, "timer", source::Span{6, 11});
+    expectToken(tokens[2], token::Kind::Assign, "=", source::Span{12, 13});
+    expectToken(tokens[3], token::Kind::Float, "0.999", source::Span{14, 19});
+    expectToken(tokens[4], token::Kind::Semicolon, ";", source::Span{19, 20});
 }
 
 
@@ -99,31 +99,31 @@ TEST(LexerTest, Identifiers) {
     ASSERT_EQ(tokens.size(), 10);
 
     EXPECT_EQ(tokens[0].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[0].rawText, "foo");
+    EXPECT_EQ(tokens[0].content, "foo");
 
     EXPECT_EQ(tokens[1].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[1].rawText, "Foo");
+    EXPECT_EQ(tokens[1].content, "Foo");
 
     EXPECT_EQ(tokens[2].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[2].rawText, "FOO");
+    EXPECT_EQ(tokens[2].content, "FOO");
 
     EXPECT_EQ(tokens[3].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[3].rawText, "_bar");
+    EXPECT_EQ(tokens[3].content, "_bar");
 
     EXPECT_EQ(tokens[4].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[4].rawText, "_baR");
+    EXPECT_EQ(tokens[4].content, "_baR");
 
     EXPECT_EQ(tokens[5].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[5].rawText, "foo123");
+    EXPECT_EQ(tokens[5].content, "foo123");
 
     EXPECT_EQ(tokens[6].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[6].rawText, "_123");
+    EXPECT_EQ(tokens[6].content, "_123");
 
     EXPECT_EQ(tokens[7].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[7].rawText, "_");
+    EXPECT_EQ(tokens[7].content, "_");
 
     EXPECT_EQ(tokens[8].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[8].rawText, "F0O1O2_B3A4R5");
+    EXPECT_EQ(tokens[8].content, "F0O1O2_B3A4R5");
 }
 
 
@@ -137,8 +137,8 @@ TEST(LexerTest, IgnoreSpacesAndTabs) {
 
     ASSERT_EQ(tokens.size(), 3);
 
-    EXPECT_EQ(tokens[0].rawText, "foo");
-    EXPECT_EQ(tokens[1].rawText, "bar");
+    EXPECT_EQ(tokens[0].content, "foo");
+    EXPECT_EQ(tokens[1].content, "bar");
 }
 
 
@@ -172,15 +172,15 @@ TEST(LexerTest, MultipleDeclarations) {
 
     ASSERT_EQ(tokens.size(), 8);
 
-    expectToken(tokens[0], token::Kind::IntType, "int", 1, 0);
-    expectToken(tokens[1], token::Kind::Identifier, "x", 1, 4);
-    expectToken(tokens[2], token::Kind::Newline, "\n", 1, 5);
+    expectToken(tokens[0], token::Kind::IntType, "int", source::Span{0, 3});
+    expectToken(tokens[1], token::Kind::Identifier, "x", source::Span{4, 5});
+    expectToken(tokens[2], token::Kind::Newline, "\n", source::Span{5, 6});
 
-    expectToken(tokens[3], token::Kind::FloatType, "float", 2, 4);
-    expectToken(tokens[4], token::Kind::Identifier, "value", 2, 10);
-    expectToken(tokens[5], token::Kind::Newline, "\n", 2, 15);
+    expectToken(tokens[3], token::Kind::FloatType, "float", source::Span{10, 15});
+    expectToken(tokens[4], token::Kind::Identifier, "value", source::Span{16, 21});
+    expectToken(tokens[5], token::Kind::Newline, "\n", source::Span{21, 22});
 
-    expectToken(tokens[6], token::Kind::Identifier, "y", 3, 0);
+    expectToken(tokens[6], token::Kind::Identifier, "y", source::Span{22, 23});
 }
 
 
@@ -260,19 +260,19 @@ TEST(LexerTest, Integers) {
     ASSERT_EQ(tokens.size(), 6);
 
     EXPECT_EQ(tokens[0].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[0].rawText, "0");
+    EXPECT_EQ(tokens[0].content, "0");
 
     EXPECT_EQ(tokens[1].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[1].rawText, "1");
+    EXPECT_EQ(tokens[1].content, "1");
 
     EXPECT_EQ(tokens[2].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[2].rawText, "123456789");
+    EXPECT_EQ(tokens[2].content, "123456789");
 
     EXPECT_EQ(tokens[3].kind, token::Kind::Minus);
-    EXPECT_EQ(tokens[3].rawText, "-");
+    EXPECT_EQ(tokens[3].content, "-");
 
     EXPECT_EQ(tokens[4].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[4].rawText, "123456789");
+    EXPECT_EQ(tokens[4].content, "123456789");
 }
 
 
@@ -287,13 +287,13 @@ TEST(LexerTest, Floats) {
     ASSERT_EQ(tokens.size(), 4);
 
     EXPECT_EQ(tokens[0].kind, token::Kind::Float);
-    EXPECT_EQ(tokens[0].rawText, "0.5");
+    EXPECT_EQ(tokens[0].content, "0.5");
 
     EXPECT_EQ(tokens[1].kind, token::Kind::Float);
-    EXPECT_EQ(tokens[1].rawText, "1.0");
+    EXPECT_EQ(tokens[1].content, "1.0");
 
     EXPECT_EQ(tokens[2].kind, token::Kind::Float);
-    EXPECT_EQ(tokens[2].rawText, "123.456");
+    EXPECT_EQ(tokens[2].content, "123.456");
 }
 
 
@@ -373,36 +373,36 @@ TEST(LexerTest, DoubleDots) {
     ASSERT_EQ(tokens.size(), 15);
 
     EXPECT_EQ(tokens[0].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[0].rawText, "0");
+    EXPECT_EQ(tokens[0].content, "0");
     EXPECT_EQ(tokens[1].kind, token::Kind::DoubleDot);
-    EXPECT_EQ(tokens[1].rawText, "..");
+    EXPECT_EQ(tokens[1].content, "..");
     EXPECT_EQ(tokens[2].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[2].rawText, "5");
+    EXPECT_EQ(tokens[2].content, "5");
 
     EXPECT_EQ(tokens[3].kind, token::Kind::Float);
-    EXPECT_EQ(tokens[3].rawText, "1.0");
+    EXPECT_EQ(tokens[3].content, "1.0");
     EXPECT_EQ(tokens[4].kind, token::Kind::DoubleDot);
-    EXPECT_EQ(tokens[4].rawText, "..");
+    EXPECT_EQ(tokens[4].content, "..");
     EXPECT_EQ(tokens[5].kind, token::Kind::Float);
-    EXPECT_EQ(tokens[5].rawText, "2.0");
+    EXPECT_EQ(tokens[5].content, "2.0");
 
     EXPECT_EQ(tokens[6].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[6].rawText, "x");
+    EXPECT_EQ(tokens[6].content, "x");
     EXPECT_EQ(tokens[7].kind, token::Kind::DoubleDot);
-    EXPECT_EQ(tokens[7].rawText, "..");
+    EXPECT_EQ(tokens[7].content, "..");
     EXPECT_EQ(tokens[8].kind, token::Kind::Identifier);
-    EXPECT_EQ(tokens[8].rawText, "y");
+    EXPECT_EQ(tokens[8].content, "y");
 
     EXPECT_EQ(tokens[9].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[9].rawText, "1");
+    EXPECT_EQ(tokens[9].content, "1");
     EXPECT_EQ(tokens[10].kind, token::Kind::DoubleDot);
-    EXPECT_EQ(tokens[10].rawText, "..");
+    EXPECT_EQ(tokens[10].content, "..");
     EXPECT_EQ(tokens[11].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[11].rawText, "2");
+    EXPECT_EQ(tokens[11].content, "2");
     EXPECT_EQ(tokens[12].kind, token::Kind::DoubleDot);
-    EXPECT_EQ(tokens[12].rawText, "..");
+    EXPECT_EQ(tokens[12].content, "..");
     EXPECT_EQ(tokens[13].kind, token::Kind::Integer);
-    EXPECT_EQ(tokens[13].rawText, "3");
+    EXPECT_EQ(tokens[13].content, "3");
 }
 
 
@@ -417,7 +417,7 @@ TEST(LexerTest, DoubleQuotedString) {
     ASSERT_EQ(tokens.size(), 3);
 
     EXPECT_EQ(tokens[0].kind, token::Kind::String);
-    EXPECT_EQ(tokens[0].rawText, "\"hello world! ñ\"");
+    EXPECT_EQ(tokens[0].content, "\"hello world! ñ\"");
 }
 
 
@@ -432,7 +432,7 @@ TEST(LexerTest, SingleQuotedString) {
     ASSERT_EQ(tokens.size(), 3);
 
     EXPECT_EQ(tokens[0].kind, token::Kind::String);
-    EXPECT_EQ(tokens[0].rawText, "'hello world! ñ'");
+    EXPECT_EQ(tokens[0].content, "'hello world! ñ'");
 }
 
 
@@ -577,7 +577,10 @@ TEST(LexerTest, SingleLineComment) {
     ASSERT_EQ(tokens.size(), 3);
 
     expectToken(
-        tokens[0], token::Kind::SimpleComment, "// hello world; {} 12.03", 1, 0
+        tokens[0],
+        token::Kind::SimpleComment,
+        "// hello world; {} 12.03",
+        source::Span{0, 24}
     );
 
     EXPECT_EQ(tokens[1].kind, token::Kind::Newline);

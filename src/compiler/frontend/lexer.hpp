@@ -26,22 +26,15 @@ private:
     const SourceCode& m_source;
 
     token::Tokens m_tokens;
+
     error::Handler<error::LexerError> m_errors;
 
     /// @brief Current lexing position.
     std::size_t m_stringPos;
-    /// @brief Current line being lexed.
-    std::size_t m_currentLine = 1;
-    /// @brief The current line's starting position.
-    std::size_t m_currentLineStartPos;
 
-    inline token::Token createNewToken(
-        std::string word, token::Kind kind, std::size_t start
-    );
-
-    void addError(std::string message, std::size_t start, std::size_t end);
-    void addToken(token::Kind kind, std::size_t start, std::size_t end);
-    void addIdentifier(std::size_t start, std::size_t end);
+    inline void addError(std::string message, std::size_t start, std::size_t end);
+    inline void addToken(token::Kind kind, std::size_t start, std::size_t end);
+    inline void addIdentifier(std::size_t start, std::size_t end);
 
     void readToken();
     inline void readWhitespace();
