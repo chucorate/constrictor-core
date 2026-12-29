@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "../../utils/format.hpp"
-#include "source.hpp"
+#include "compiler/source.hpp"
 
 
 std::string error::addErrorIndicator(const std::size_t offset, const std::size_t size) {

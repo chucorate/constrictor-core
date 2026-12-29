@@ -7,8 +7,8 @@
 
 #include "../../utils/format.hpp"
 #include "../../utils/parsing.hpp"
+#include "compiler/source.hpp"
 #include "errors.hpp"
-#include "source.hpp"
 #include "tokens.hpp"
 
 

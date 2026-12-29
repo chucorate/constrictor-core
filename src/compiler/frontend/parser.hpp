@@ -3,8 +3,8 @@
 #include <vector>
 
 #include "ast.hpp"
+#include "compiler/source.hpp"
 #include "errors.hpp"
-#include "source.hpp"
 #include "tokens.hpp"
 
 

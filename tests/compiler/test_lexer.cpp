@@ -4,8 +4,8 @@
 #include <vector>
 
 #include "compiler/frontend/lexer.hpp"
-#include "compiler/frontend/source.hpp"
 #include "compiler/frontend/tokens.hpp"
+#include "compiler/source.hpp"
 
 
 void expectToken(

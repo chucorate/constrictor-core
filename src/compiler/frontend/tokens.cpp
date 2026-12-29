@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "../../utils/format.hpp"
-#include "source.hpp"
+#include "compiler/source.hpp"
 
 
 const std::string_view token::kindName(token::Kind kind) {

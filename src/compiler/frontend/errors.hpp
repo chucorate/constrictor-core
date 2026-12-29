@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "../../utils/format.hpp"
-#include "source.hpp"
+#include "compiler/source.hpp"
 
 
 namespace error {

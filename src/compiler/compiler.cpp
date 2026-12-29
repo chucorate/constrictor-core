@@ -1,41 +1,44 @@
-#include "constrictor/compiler.hpp"
+#include "compiler.hpp"
 
-#include <fstream>
-#include <iostream>
+#include <filesystem>
 #include <string>
-#include <string_view>
 
-#include "compiler/frontend/lexer.hpp"
-#include "compiler/frontend/parser.hpp"
-#include "compiler/frontend/semantic_analyzer.hpp"
-#include "compiler/lookup_table.hpp"
+#include "./frontend/lexer.hpp"
+#include "./frontend/parser.hpp"
+#include "./frontend/semantic_analyzer.hpp"
+#include "lookup_table.hpp"
 
-constrictor::CompilationResult constrictor::compile(
-    std::string sourceCode, std::string levelString
-) {
-    constrictor::CompilationResult result;
 
-    const SourceCode source{sourceCode};
+namespace fs = std::filesystem;
 
+
+// TODO: Complete
+constrictor::Compiler::Compiler(std::string source, std::string levelString)
+    : m_source{source, "FROMSOURCESTRING"} {}
+
+
+constrictor::Compiler::Compiler(fs::path sourcePath, std::string levelString)
+    : m_source(SourceCode::fromPath(sourcePath)) {}
+
+
+bool constrictor::Compiler::parse() {
     // Lexing step
-    Lexer lexer{source};
+    Lexer lexer{m_source};
 
     if (!lexer.tokenize()) {
         lexer.errors().print();
-        result.exitCode = 1;
-        return result;
+        return false;
     }
 
     const token::Tokens& tokens = lexer.tokens();
     tokens.print();
 
     // Parsing step
-    Parser parser{tokens, source};
+    Parser parser{tokens, m_source};
 
     if (!parser.parse()) {
         parser.errors().print();
-        result.exitCode = 1;
-        return result;
+        return false;
     }
 
     ast::Root& astRoot = parser.getRoot();
@@ -47,14 +50,45 @@ constrictor::CompilationResult constrictor::compile(
     // Semantic Analysis
     SemanticAnalyzer semanticAnalyzer{astRoot};
 
-    if (!semanticAnalyzer.analyze()) {
-        result.exitCode = 1;
-        return result;
-    }
+    if (!semanticAnalyzer.analyze()) { return false; }
 
     LookupTable lookupTable = semanticAnalyzer.getLut();
 
     // ... Add more stuff
+
+    return true;
+}
+
+
+bool constrictor::Compiler::optimize() {
+    // BIGTODO
+    return true;
+}
+
+
+bool constrictor::Compiler::codegen() {
+    // BIGTODO
+    return true;
+}
+
+
+constrictor::CompilationResult constrictor::Compiler::compile() {
+    CompilationResult result;
+
+    if (!parse()) {
+        result.exitCode = 1;
+        return result;
+    }
+
+    if (!optimize()) {
+        result.exitCode = 2;
+        return result;
+    }
+
+    if (!codegen()) {
+        result.exitCode = 3;
+        return result;
+    }
 
     // If successful:
     result.exitCode = 0;

@@ -1,14 +1,34 @@
 #include "source.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <format>
 
-#include "../../utils/io.hpp"
+#include "utils/io.hpp"
+
+
+namespace fs = std::filesystem;
+
+
+SourceCode::SourceCode(std::string sourceCode, std::string sourcePath)
+    : m_sourceCode(std::move(sourceCode)),
+      m_sourceLength(m_sourceCode.length()),
+      m_sourcePath(sourcePath) {
+    initialPass();
+}
 
 
 SourceCode::SourceCode(std::string sourceCode)
-    : m_sourceCode(std::move(sourceCode)), m_sourceLength(m_sourceCode.length()) {
+    : m_sourceCode(std::move(sourceCode)),
+      m_sourceLength(m_sourceCode.length()),
+      m_sourcePath("") {
     initialPass();
+}
+
+
+// TODO: Use more features of path
+SourceCode SourceCode::fromPath(fs::path sourcePath) {
+    return SourceCode{io::getTextFile(sourcePath.string()), sourcePath.string()};
 }
 
 
@@ -34,11 +54,6 @@ void SourceCode::initialPass() {
             pos++;
         }
     }
-}
-
-
-SourceCode SourceCode::fromPath(const std::string& sourcePath) {
-    return SourceCode(io::getTextFile(sourcePath));
 }
 
 

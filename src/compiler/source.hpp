@@ -1,7 +1,11 @@
 #pragma once
 
+#include <filesystem>
 #include <string>
 #include <vector>
+
+
+namespace fs = std::filesystem;
 
 
 class SourceCode;
@@ -33,7 +37,8 @@ struct Span {
 class SourceCode {
 public:
     SourceCode(std::string sourceCode);
-    static SourceCode fromPath(const std::string& sourcePath);
+    SourceCode(std::string sourceCode, std::string sourcePath);
+    static SourceCode fromPath(fs::path sourcePath);
 
     std::string getSubstring(std::size_t start, std::size_t end) const;
     std::string getLine(std::size_t line) const;
@@ -53,6 +58,7 @@ public:
 private:
     const std::string m_sourceCode;
     const std::size_t m_sourceLength;
+    const std::string m_sourcePath;
 
     /// @brief Vector that holds the span of each line, including '\\n' characters.
     std::vector<source::Span> m_newlines;
