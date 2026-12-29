@@ -9,10 +9,6 @@
 
 
 namespace ast {
-struct Span {
-    std::size_t startToken;
-    std::size_t endToken;
-};
 
 struct Statement;
 struct Expression;
@@ -124,7 +120,7 @@ struct Statement {
     std::vector<Annotation> annotations;
     StatementValue value;
     StatementContext context;
-    Span span;
+    token::Span span;
 };
 
 
@@ -262,7 +258,7 @@ using ExpressionValue = std::variant<
 
 struct Expression {
     ExpressionValue value;
-    Span span;
+    token::Span span;
 };
 
 
@@ -273,13 +269,15 @@ struct Root {
     std::vector<StatementPtr> statements;
 };
 
-ExpressionPtr addExpression(ExpressionValue value, Span span = Span{0, 1});
+ExpressionPtr addExpression(
+    ExpressionValue value, token::Span span = token::Span{0, 1}
+);
 
 StatementPtr addStatement(
     StatementValue value,
     std::vector<Annotation> annotations = {},
     StatementContext context = StatementContext::TopLevel,
-    Span span = Span{0, 1}
+    token::Span span = token::Span{0, 1}
 );
 }  // namespace ast
 

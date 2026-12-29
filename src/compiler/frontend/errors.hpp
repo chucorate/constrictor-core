@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "ast.hpp"
+#include "../../utils/format.hpp"
 #include "source.hpp"
 
 
@@ -16,16 +16,14 @@ struct LexerError {
     source::Span span;
 };
 
-// TODO
 struct ParseError {
     std::string message;
-    ast::Span span;
+    source::Span span;
 };
 
 
-std::string format(const LexerError error, const SourceCode& source);
-std::string format(const ParseError error, const SourceCode& source);
-
+std::string formatMessage(const LexerError error, const SourceCode& source);
+std::string formatMessage(const ParseError error, const SourceCode& source);
 
 std::string addErrorIndicator(const std::size_t offset, const std::size_t size);
 
@@ -62,7 +60,36 @@ private:
     std::vector<Error> m_errors;
 
     std::string formatError(const Error error) const {
-        return format(error, m_source);
+        auto [line, offset] = m_source.getPosition(error.span);
+        auto [start, end] = error.span;
+
+        std::string errorMessage = formatMessage(error, m_source);
+
+        const std::size_t previousLine = std::max(std::size_t(1), line - 2);
+        const std::size_t nextLine = std::min(m_source.newlinesCount(), line + 2);
+        const int padding = std::to_string(nextLine).size();
+
+        std::vector<std::string> sourceLines =
+            m_source.getLines(previousLine, nextLine);
+
+        std::size_t currentLine = previousLine;
+        for (const auto& sourceLine : sourceLines) {
+            errorMessage += std::format(
+                "{0} |   {1}",
+                format::addPadding(std::to_string(currentLine++), padding),
+                sourceLine
+            );
+
+            if (currentLine == line + 1) {
+                errorMessage += std::format(
+                    "{0} |   {1}",
+                    format::addPadding("", padding),
+                    error::addErrorIndicator(offset, end - start)
+                );
+            }
+        }
+
+        return errorMessage;
     }
 };
 

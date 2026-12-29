@@ -82,15 +82,22 @@ void SourceCode::checkLine(std::size_t line) const {
 source::Position SourceCode::getPosition(const source::Span& span) const {
     auto [startPos, endPos] = span;
 
+    if (!(startPos <= endPos && endPos <= m_sourceLength)) {
+        throw std::runtime_error(
+            "The given span is outside the source code global span."
+        );
+    }
+
+    // EOF case
+    if (startPos == endPos) { return source::Position{m_newlines.size() + 1, 0}; }
+
     auto it = std::find_if(
-        m_newlines.begin(),
-        m_newlines.end(),
-        [startPos, endPos](const source::Span& span) {
+        m_newlines.begin(), m_newlines.end(), [startPos](const source::Span& span) {
             return span.start <= startPos && startPos < span.end;
         }
     );
 
-    if (it == m_newlines.end() || !(startPos <= endPos && endPos <= m_sourceLength)) {
+    if (it == m_newlines.end()) {
         throw std::runtime_error(
             "The given span is outside the source code global span."
         );

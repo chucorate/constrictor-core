@@ -7,7 +7,7 @@
 #include "compiler/frontend/tokens.hpp"
 
 
-ast::ExpressionPtr ast::addExpression(ast::ExpressionValue value, ast::Span span) {
+ast::ExpressionPtr ast::addExpression(ast::ExpressionValue value, token::Span span) {
     return std::make_unique<ast::Expression>(ast::Expression{std::move(value), span});
 }
 
@@ -16,7 +16,7 @@ ast::StatementPtr ast::addStatement(
     ast::StatementValue value,
     std::vector<ast::Annotation> annotations,
     ast::StatementContext context,
-    ast::Span span
+    token::Span span
 ) {
     return std::make_unique<ast::Statement>(
         ast::Statement{std::move(annotations), std::move(value), context, span}

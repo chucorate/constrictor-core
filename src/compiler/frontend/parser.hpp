@@ -21,7 +21,9 @@ private:
     std::size_t m_currentTokenPos;
 
     ast::Root m_root;
+
     error::Handler<error::ParseError> m_errors;
+    error::ParseError addError(std::string message, token::Span span);
 
     const token::Token& peekToken(std::size_t offset = 0) const;
     const token::Token& consumeToken(token::Kind kind, std::string errorMessage);

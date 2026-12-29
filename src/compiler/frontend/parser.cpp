@@ -46,6 +46,17 @@ const error::Handler<error::ParseError>& Parser::errors() const {
 }
 
 
+error::ParseError Parser::addError(std::string message, token::Span span) {
+    const auto [startToken, endToken] = span;
+
+    source::Span sourceSpan{
+        m_tokens[startToken].span.start, m_tokens[endToken - 1].span.end
+    };
+
+    return error::ParseError{message, sourceSpan};
+}
+
+
 // Helpers
 
 
@@ -59,9 +70,9 @@ const token::Token& Parser::peekToken(std::size_t offset) const {
 const token::Token& Parser::consumeToken(token::Kind kind, std::string errorMessage) {
     // TODO: Improve error messages's span across all parser functions
     if (!check(kind)) {
-        throw error::ParseError{
-            errorMessage, ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-        };
+        throw Parser::addError(
+            errorMessage, token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+        );
     }
 
     return m_tokens[m_currentTokenPos++];
@@ -173,20 +184,7 @@ bool Parser::parse() {
 
             m_root.statements.push_back(parseStatement());
         }
-    } catch (const error::ParseError& error) {
-        m_errors.append(error);
-
-        std::cerr << "Parsing error: " << error.message << std::endl;
-
-        auto [start, end] = error.span;
-        end = std::min(error.span.endToken, m_tokens.size());
-
-        for (std::size_t i = start; i < end; i++) {
-            const token::Token& token = m_tokens[i];
-            std::cerr << "Parse error at token " << token.content << ", line "
-                      << token.span.start;
-        }
-    }
+    } catch (const error::ParseError& error) { m_errors.append(error); }
 
     return !m_errors.hasErrors();
 }
@@ -203,7 +201,7 @@ ast::StatementPtr Parser::parseStatement(ast::StatementContext context) {
         std::move(annotations),
         std::move(value),
         context,
-        ast::Span{startToken, m_currentTokenPos}
+        token::Span{startToken, m_currentTokenPos}
     });
 }
 
@@ -222,10 +220,10 @@ ast::StatementValue Parser::parseStatementValue(ast::StatementContext context) {
 
     if (isFunctionStarter()) {
         if (context != ast::StatementContext::TopLevel) {
-            throw error::ParseError{
+            throw Parser::addError(
                 "Function declarations are only allowed at the top level.",
-                ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-            };
+                token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+            );
         }
         return parseFunction();
     }
@@ -248,9 +246,9 @@ ast::StatementValue Parser::parseStatementValue(ast::StatementContext context) {
         return statement;
     }
 
-    throw error::ParseError{
-        "Expected a statement.", ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-    };
+    throw Parser::addError(
+        "Expected a statement.", token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+    );
 }
 
 
@@ -352,9 +350,9 @@ ast::VariableDecl Parser::parseDeclaration() {
 
 ast::Type Parser::parseType() {
     if (!(isDeclarationStarter() || check(token::Kind::Identifier))) {
-        throw error::ParseError{
-            "Expected type.", ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-        };
+        throw Parser::addError(
+            "Expected type.", token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+        );
     }
 
     ast::Type type{m_tokens[m_currentTokenPos++]};
@@ -393,10 +391,10 @@ ast::Type Parser::parseType() {
             type.value = parsePrimary();
         } else {
             // TODO: Generalize later if necessary
-            throw error::ParseError{
+            throw Parser::addError(
                 "Type value assignments can only be integer literals.",
-                ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-            };
+                token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+            );
         }
         skipNewlines();
 
@@ -420,10 +418,10 @@ ast::ReferenceDecl Parser::parseReference() {
 
     ast::ExpressionPtr reference = parseExpression();
     if (!isLvalue(*reference)) {
-        throw error::ParseError{
+        throw Parser::addError(
             "Expression is not referenceable.",
-            ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-        };
+            token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+        );
     }
 
     return ast::ReferenceDecl{name, std::move(reference)};
@@ -508,7 +506,7 @@ ast::IfStmt Parser::parseIfStmt() {
                 {},
                 std::move(nestedIf),
                 ast::StatementContext::Block,
-                ast::Span{startToken, m_currentTokenPos}
+                token::Span{startToken, m_currentTokenPos}
             });
 
             elseBody.push_back(std::move(nestedStatement));
@@ -597,10 +595,10 @@ ast::ExpressionPtr Parser::parseExpression(const int minBp) {
         const bool isAssignment = isAssignmentOperator(kind);
 
         if (isAssignment && !isLvalue(*left)) {
-            throw error::ParseError{
+            throw Parser::addError(
                 "Expression is not assignable.",
-                ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-            };
+                token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+            );
         }
 
         const std::size_t startToken = left->span.startToken;
@@ -613,12 +611,12 @@ ast::ExpressionPtr Parser::parseExpression(const int minBp) {
         if (isAssignment) {
             left = ast::addExpression(
                 ast::AssignmentExpr{std::move(left), operatorToken, std::move(right)},
-                ast::Span{startToken, endToken}
+                token::Span{startToken, endToken}
             );
         } else {
             left = ast::addExpression(
                 ast::BinaryExpr{std::move(left), operatorToken, std::move(right)},
-                ast::Span{startToken, endToken}
+                token::Span{startToken, endToken}
             );
         }
     }
@@ -642,15 +640,15 @@ ast::ExpressionPtr Parser::parseRange(ast::ExpressionPtr expression, const int m
     }
 
     if (check(token::Kind::DoubleDot)) {
-        throw error::ParseError{
+        throw Parser::addError(
             "Range expressions can contain at most a start, end, and step.",
-            ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-        };
+            token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+        );
     }
 
     return ast::addExpression(
         ast::RangeExpr{std::move(expression), std::move(end), std::move(step)},
-        ast::Span{startToken, m_currentTokenPos}
+        token::Span{startToken, m_currentTokenPos}
     );
 }
 
@@ -669,20 +667,20 @@ ast::ExpressionPtr Parser::parsePrefix() {
     if (kind == token::Kind::OneIncrement || kind == token::Kind::OneDecrement) {
         ast::ExpressionPtr target = parseExpression(rightBp);
         if (!isLvalue(*target)) {
-            throw error::ParseError{
-                "Expression is not assignable.", ast::Span{start, m_currentTokenPos}
-            };
+            throw Parser::addError(
+                "Expression is not assignable.", token::Span{start, m_currentTokenPos}
+            );
         }
 
         return ast::addExpression(
             ast::UpdateExpr{std::move(target), operatorToken, ast::UpdateOrder::Prefix},
-            ast::Span{start, m_currentTokenPos}
+            token::Span{start, m_currentTokenPos}
         );
     }
 
     return ast::addExpression(
         ast::UnaryExpr{parseExpression(rightBp), operatorToken},
-        ast::Span{start, m_currentTokenPos}
+        token::Span{start, m_currentTokenPos}
     );
 }
 
@@ -694,7 +692,7 @@ ast::ExpressionPtr Parser::parsePostfix(ast::ExpressionPtr expression) {
         std::vector<ast::CallArg> args = parseCallArgs();
         return ast::addExpression(
             ast::CallExpr{std::move(expression), std::move(args)},
-            ast::Span{start, m_currentTokenPos}
+            token::Span{start, m_currentTokenPos}
         );
     }
 
@@ -709,7 +707,7 @@ ast::ExpressionPtr Parser::parsePostfix(ast::ExpressionPtr expression) {
 
         return ast::addExpression(
             ast::IndexExpr{std::move(expression), std::move(index)},
-            ast::Span{start, m_currentTokenPos}
+            token::Span{start, m_currentTokenPos}
         );
     }
 
@@ -719,15 +717,15 @@ ast::ExpressionPtr Parser::parsePostfix(ast::ExpressionPtr expression) {
             consumeToken(token::Kind::Identifier, "Expected identifier after '.'.");
         return ast::addExpression(
             ast::MemberExpr{std::move(expression), member},
-            ast::Span{start, m_currentTokenPos}
+            token::Span{start, m_currentTokenPos}
         );
     }
 
     if (check(token::Kind::OneIncrement) || check(token::Kind::OneDecrement)) {
         if (!isLvalue(*expression)) {
-            throw error::ParseError{
-                "Expression is not assignable.", ast::Span{start, m_currentTokenPos}
-            };
+            throw Parser::addError(
+                "Expression is not assignable.", token::Span{start, m_currentTokenPos}
+            );
         }
 
         const token::Token operatorToken = m_tokens[m_currentTokenPos++];
@@ -738,13 +736,13 @@ ast::ExpressionPtr Parser::parsePostfix(ast::ExpressionPtr expression) {
                 operatorToken,
                 ast::UpdateOrder::Postfix,
             },
-            ast::Span{start, m_currentTokenPos}
+            token::Span{start, m_currentTokenPos}
         );
     }
 
-    throw error::ParseError{
-        "Invalid postfix token.", ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-    };
+    throw Parser::addError(
+        "Invalid postfix token.", token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+    );
 }
 
 
@@ -777,7 +775,9 @@ ast::ExpressionPtr Parser::parseList() {
         }
 
         consumeToken(token::Kind::RBracket, "List expressions must end with ']'.");
-        return ast::addExpression(std::move(list), ast::Span{start, m_currentTokenPos});
+        return ast::addExpression(
+            std::move(list), token::Span{start, m_currentTokenPos}
+        );
     }
 
     if (check(token::Kind::For)) {
@@ -812,14 +812,14 @@ ast::ExpressionPtr Parser::parseList() {
 
         consumeToken(token::Kind::RBracket, "List expressions must end with ']'.");
         return ast::addExpression(
-            std::move(listComprehension), ast::Span{start, m_currentTokenPos}
+            std::move(listComprehension), token::Span{start, m_currentTokenPos}
         );
     }
 
-    throw error::ParseError{
+    throw Parser::addError(
         "Invalid expression while defining a list.",
-        ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-    };
+        token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+    );
 }
 
 
@@ -833,7 +833,9 @@ ast::ExpressionPtr Parser::parseDict() {
 
     if (check(token::Kind::RBrace)) {
         consumeToken(token::Kind::RBrace, "Dict expressions must end with '}'.");
-        return ast::addExpression(std::move(dict), ast::Span{start, m_currentTokenPos});
+        return ast::addExpression(
+            std::move(dict), token::Span{start, m_currentTokenPos}
+        );
     }
 
     while (true) {
@@ -858,7 +860,7 @@ ast::ExpressionPtr Parser::parseDict() {
 
     consumeToken(token::Kind::RBrace, "Dict expressions must end with '}'.");
 
-    return ast::addExpression(std::move(dict), ast::Span{start, m_currentTokenPos});
+    return ast::addExpression(std::move(dict), token::Span{start, m_currentTokenPos});
 }
 
 
@@ -884,7 +886,7 @@ ast::ExpressionPtr Parser::parsePrimary() {
             ast::IdentifierExpr{
                 consumeToken(token::Kind::Identifier, "Expected identifier.")
             },
-            ast::Span{start, m_currentTokenPos}
+            token::Span{start, m_currentTokenPos}
         );
     }
 
@@ -895,17 +897,18 @@ ast::ExpressionPtr Parser::parsePrimary() {
         try {
             value = std::stoll(literal.content);
         } catch (const std::invalid_argument&) {
-            throw error::ParseError{
-                "Invalid integer literal.", ast::Span{start, m_currentTokenPos}
-            };
+            throw Parser::addError(
+                "Invalid integer literal.", token::Span{start, m_currentTokenPos}
+            );
         } catch (const std::out_of_range&) {
-            throw error::ParseError{
-                "Integer literal is out of range.", ast::Span{start, m_currentTokenPos}
-            };
+            throw Parser::addError(
+                "Integer literal is out of range.",
+                token::Span{start, m_currentTokenPos}
+            );
         }
 
         return ast::addExpression(
-            ast::IntegerLiteral{literal, value}, ast::Span{start, m_currentTokenPos}
+            ast::IntegerLiteral{literal, value}, token::Span{start, m_currentTokenPos}
         );
     }
 
@@ -916,17 +919,17 @@ ast::ExpressionPtr Parser::parsePrimary() {
         try {
             value = std::stof(literal.content);
         } catch (const std::invalid_argument&) {
-            throw error::ParseError{
-                "Invalid float literal.", ast::Span{start, m_currentTokenPos}
-            };
+            throw Parser::addError(
+                "Invalid float literal.", token::Span{start, m_currentTokenPos}
+            );
         } catch (const std::out_of_range&) {
-            throw error::ParseError{
-                "Float literal is out of range.", ast::Span{start, m_currentTokenPos}
-            };
+            throw Parser::addError(
+                "Float literal is out of range.", token::Span{start, m_currentTokenPos}
+            );
         }
 
         return ast::addExpression(
-            ast::FloatLiteral{literal, value}, ast::Span{start, m_currentTokenPos}
+            ast::FloatLiteral{literal, value}, token::Span{start, m_currentTokenPos}
         );
     }
 
@@ -935,7 +938,7 @@ ast::ExpressionPtr Parser::parsePrimary() {
             consumeToken(token::Kind::String, "Expected string literal.");
         return ast::addExpression(
             ast::StringLiteral{literal, literal.content},
-            ast::Span{start, m_currentTokenPos}
+            token::Span{start, m_currentTokenPos}
         );
     }
 
@@ -943,7 +946,7 @@ ast::ExpressionPtr Parser::parsePrimary() {
         token::Token literal =
             consumeToken(token::Kind::True, "Expected bool literal.");
         return ast::addExpression(
-            ast::BoolLiteral{literal, true}, ast::Span{start, m_currentTokenPos}
+            ast::BoolLiteral{literal, true}, token::Span{start, m_currentTokenPos}
         );
     }
 
@@ -951,11 +954,11 @@ ast::ExpressionPtr Parser::parsePrimary() {
         token::Token literal =
             consumeToken(token::Kind::False, "Expected bool literal.");
         return ast::addExpression(
-            ast::BoolLiteral{literal, false}, ast::Span{start, m_currentTokenPos}
+            ast::BoolLiteral{literal, false}, token::Span{start, m_currentTokenPos}
         );
     }
 
-    throw error::ParseError{
-        "Expected an expression.", ast::Span{m_currentTokenPos, m_currentTokenPos + 1}
-    };
+    throw Parser::addError(
+        "Expected an expression.", token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+    );
 }

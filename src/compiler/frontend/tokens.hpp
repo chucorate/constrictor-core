@@ -109,6 +109,12 @@ struct Token {
 };
 
 
+struct Span {
+    std::size_t startToken;
+    std::size_t endToken;
+};
+
+
 const std::string_view kindName(Kind kind);
 
 
