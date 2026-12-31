@@ -23,7 +23,7 @@ void expectToken(
 
 
 void expectError(
-    const error::LexerError& error,
+    const error::CompileError& error,
     const SourceCode& source,
     std::string_view expectedText,
     std::string_view expectedMessage,

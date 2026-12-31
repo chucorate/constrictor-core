@@ -41,19 +41,21 @@ const ast::Root& Parser::getRoot() const {
 }
 
 
-const error::Handler<error::ParseError>& Parser::errors() const {
+const error::Handler& Parser::errors() const {
     return m_errors;
 }
 
 
-error::ParseError Parser::addError(std::string message, token::Span span) {
+error::CompileError Parser::addError(std::string message, token::Span span) {
     const auto [startToken, endToken] = span;
 
     source::Span sourceSpan{
         m_tokens[startToken].span.start, m_tokens[endToken - 1].span.end
     };
 
-    return error::ParseError{message, sourceSpan};
+    return error::CompileError{
+        .kind = error::ErrorKind::ParseError, .message = message, .span = sourceSpan
+    };
 }
 
 
@@ -184,7 +186,7 @@ bool Parser::parse() {
 
             m_root.statements.push_back(parseStatement());
         }
-    } catch (const error::ParseError& error) { m_errors.append(error); }
+    } catch (const error::CompileError& error) { m_errors.append(error); }
 
     return !m_errors.hasErrors();
 }

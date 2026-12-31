@@ -37,13 +37,19 @@ const token::Tokens& Lexer::tokens() const {
 }
 
 
-const error::Handler<error::LexerError>& Lexer::errors() const {
+const error::Handler& Lexer::errors() const {
     return m_errors;
 }
 
 
 void Lexer::addError(std::string message, std::size_t start, std::size_t end) {
-    m_errors.append(error::LexerError{message, source::Span{start, end}});
+    m_errors.append(
+        error::CompileError{
+            .kind = error::ErrorKind::LexerError,
+            .message = message,
+            .span = source::Span{start, end}
+        }
+    );
 }
 
 

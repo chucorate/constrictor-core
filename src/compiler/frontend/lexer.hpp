@@ -20,14 +20,14 @@ public:
     const token::Tokens& tokens() const;
 
     /// @return A reference to the lexer error handler.
-    const error::Handler<error::LexerError>& errors() const;
+    const error::Handler& errors() const;
 
 private:
     const SourceCode& m_source;
 
     token::Tokens m_tokens;
 
-    error::Handler<error::LexerError> m_errors;
+    error::Handler m_errors;
 
     /// @brief Current lexing position.
     std::size_t m_stringPos;
