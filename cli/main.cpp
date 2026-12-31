@@ -1,10 +1,11 @@
-#include <fstream>
+#include <filesystem>
 #include <iostream>
 #include <string>
-#include <string_view>
 
-#include "constrictor/compiler.hpp"
-#include "utils/io.hpp"
+#include "constrictor/compile.hpp"
+
+namespace fs = std::filesystem;
+
 
 int main(int argc, char* argv[]) {
     if (argc != 2) {
@@ -12,12 +13,12 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::string source = io::getTextFile(argv[1]);
+    fs::path sourcePath{argv[1]};
 
     // TODO: Add level string parser
     std::string levelString;
 
-    auto compilationResult = constrictor::compile(source, levelString);
+    auto compilationResult = constrictor::compile(sourcePath, levelString);
 
     return compilationResult.exitCode;
 }
