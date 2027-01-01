@@ -139,7 +139,7 @@ const std::string token::Token::format(const SourceCode& source) const {
     source::Position position = source.getPosition(span);
 
     return std::format(
-        "(Token: {0}, token::Kind: {1}, Line: {2}, Position: {3})",
+        "(Token: {0}, Kind: {1}, Line: {2}, Position: {3})",
         format::colorText(((content == "\n") ? "\\n" : content), format::teal),
         format::colorText(token::kindName(kind), format::teal),
         format::colorText(position.line, format::teal),

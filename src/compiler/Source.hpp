@@ -51,9 +51,9 @@ public:
     /// @return Line and offset of the span's start.
     source::Position getPosition(const source::Span& span) const;
 
-    const char& operator[](std::size_t index) const {
-        return m_sourceCode[index];
-    }
+    const std::string getPath() const;
+
+    const char& operator[](std::size_t index) const;
 
 private:
     const std::string m_sourceCode;

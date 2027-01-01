@@ -3,8 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "../Errors.hpp"
 #include "../Source.hpp"
-#include "Errors.hpp"
 #include "Tokens.hpp"
 
 
@@ -33,6 +33,9 @@ private:
     std::size_t m_stringPos;
 
     inline void addError(std::string message, std::size_t start, std::size_t end);
+    inline void addError(
+        std::string message, std::size_t start, std::size_t end, std::string helpMessage
+    );
     inline void addToken(token::Kind kind, std::size_t start, std::size_t end);
     inline void addIdentifier(std::size_t start, std::size_t end);
 

@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "../../utils/Format.hpp"
-#include "../Source.hpp"
+#include "../utils/Format.hpp"
+#include "Source.hpp"
 
 
 namespace error {
@@ -40,6 +40,7 @@ struct CompileError {
 
 
 std::string addErrorIndicator(const std::size_t offset, const std::size_t size);
+std::string addNewline(const std::string prefix, const std::string& line);
 
 
 class Handler {

@@ -28,7 +28,9 @@ SourceCode::SourceCode(std::string sourceCode)
 
 // TODO: Use more features of path
 SourceCode SourceCode::fromPath(fs::path sourcePath) {
-    return SourceCode{io::getTextFile(sourcePath.string()), sourcePath.string()};
+    return SourceCode{
+        io::getTextFile(sourcePath.string()), sourcePath.generic_string()
+    };
 }
 
 
@@ -59,6 +61,16 @@ void SourceCode::initialPass() {
 
 std::string SourceCode::getSubstring(std::size_t start, std::size_t end) const {
     return m_sourceCode.substr(start, end - start);
+}
+
+
+const std::string SourceCode::getPath() const {
+    return m_sourcePath;
+}
+
+
+const char& SourceCode::operator[](std::size_t index) const {
+    return m_sourceCode[index];
 }
 
 

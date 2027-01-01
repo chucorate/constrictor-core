@@ -2,9 +2,9 @@
 #include <string>
 #include <vector>
 
+#include "../Errors.hpp"
 #include "../Source.hpp"
 #include "Ast.hpp"
-#include "Errors.hpp"
 #include "Tokens.hpp"
 
 

@@ -7,8 +7,8 @@
 
 #include "../../utils/Format.hpp"
 #include "../../utils/Parsing.hpp"
+#include "../Errors.hpp"
 #include "../Source.hpp"
-#include "Errors.hpp"
 #include "Tokens.hpp"
 
 
@@ -48,6 +48,20 @@ void Lexer::addError(std::string message, std::size_t start, std::size_t end) {
             .kind = error::ErrorKind::LexerError,
             .message = message,
             .span = source::Span{start, end}
+        }
+    );
+}
+
+
+void Lexer::addError(
+    std::string message, std::size_t start, std::size_t end, std::string helpMessage
+) {
+    m_errors.append(
+        error::CompileError{
+            .kind = error::ErrorKind::LexerError,
+            .message = message,
+            .span = source::Span{start, end},
+            .helpMessage = helpMessage
         }
     );
 }
@@ -153,7 +167,12 @@ void Lexer::readToken() {
 
             m_stringPos = std::min(m_stringPos + length, m_source.length());
 
-            addError("Unknown character found.", currentPos, m_stringPos);
+            addError(
+                "Unknown character found.",
+                currentPos,
+                m_stringPos,
+                "Non-ASCII characters aren't supported yet."
+            );
             break;
         }
     }

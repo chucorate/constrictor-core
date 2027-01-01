@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "../../utils/Format.hpp"
-#include "../Source.hpp"
+#include "../utils/Format.hpp"
+#include "Source.hpp"
 
 
 const std::string error::getLabelColor(error::LabelKind labelKind) {
@@ -31,6 +31,11 @@ std::string error::addErrorIndicator(const std::size_t offset, const std::size_t
     }
 
     return indicatorString + "\n";
+}
+
+
+std::string error::addNewline(const std::string prefix, const std::string& line) {
+    return format::colorText(std::format("{0} |   ", prefix), format::teal) + line;
 }
 
 
@@ -70,23 +75,24 @@ std::string error::Handler::formatError(const error::CompileError& error) const 
     auto [line, offset] = m_source.getPosition(error.span);
     auto [start, end] = error.span;
 
-    const std::size_t previousLine = std::max(std::size_t(1), line - 2);
-    const std::size_t nextLine = std::min(m_source.newlinesCount(), line + 2);
+    constexpr std::size_t lineSpan = 2;  // Might make this a variable in the future
+
+    const std::size_t previousLine =
+        line <= lineSpan ? std::size_t(1) : line - lineSpan;
+    const std::size_t nextLine = std::min(m_source.newlinesCount(), line + lineSpan);
+
     const int padding = std::to_string(nextLine).size();
 
     std::vector<std::string> sourceLines = m_source.getLines(previousLine, nextLine);
 
     std::size_t currentLine = previousLine;
     for (const auto& sourceLine : sourceLines) {
-        errorMessage += std::format(
-            "{0} |   {1}",
-            format::addPadding(std::to_string(currentLine++), padding),
-            sourceLine
+        errorMessage += error::addNewline(
+            format::addPadding(std::to_string(currentLine++), padding), sourceLine
         );
 
         if (currentLine == line + 1) {
-            errorMessage += std::format(
-                "{0} |   {1}",
+            errorMessage += error::addNewline(
                 format::addPadding("", padding),
                 error::addErrorIndicator(offset, end - start)
             );
@@ -107,30 +113,34 @@ std::string error::Handler::formatErrorMessage(const error::CompileError& error)
 
     switch (error.kind) {
         case error::ErrorKind::LexerError:
-            errorNotice =
-                format::colorText("LexerError", getLabelColor(error::LabelKind::Error));
+            errorNotice = format::colorText(
+                "LexerError:", getLabelColor(error::LabelKind::Error)
+            );
             break;
 
         case error::ErrorKind::ParseError:
-            errorNotice =
-                format::colorText("ParseError", getLabelColor(error::LabelKind::Error));
+            errorNotice = format::colorText(
+                "ParseError:", getLabelColor(error::LabelKind::Error)
+            );
             break;
 
         case error::ErrorKind::SemanticError:
             errorNotice = format::colorText(
-                "SemanticError", getLabelColor(error::LabelKind::Error)
+                "SemanticError:", getLabelColor(error::LabelKind::Error)
             );
             break;
 
         default: break;
     }
 
+    std::string fileLocation =
+        std::format("Source: {0}:{1}:{2}", m_source.getPath(), line, offset);
+
     std::string errorMessage = std::format(
-        "{0} Invalid syntax at line {1}, position {2}: {3}\n",
+        "{0} {1}\n{2}\n",
         errorNotice,
-        format::colorText(line, format::red),
-        format::colorText(offset, format::red),
-        error.message
+        error.message,
+        format::colorText(fileLocation, format::teal)
     );
 
     return errorMessage;
@@ -138,5 +148,9 @@ std::string error::Handler::formatErrorMessage(const error::CompileError& error)
 
 
 std::string error::Handler::formatHelpMessage(const error::CompileError& error) const {
-    return error.helpMessage.value_or("");
+    if (!error.helpMessage.has_value()) { return ""; }
+
+    return std::format(
+        "{0} {1}\n", format::colorText("Help:", format::teal), error.helpMessage.value()
+    );
 }

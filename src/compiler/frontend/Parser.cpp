@@ -8,8 +8,8 @@
 #include <variant>
 #include <vector>
 
+#include "../Errors.hpp"
 #include "../Source.hpp"
-#include "Errors.hpp"
 #include "Tokens.hpp"
 
 
