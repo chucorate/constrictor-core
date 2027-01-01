@@ -1,7 +1,7 @@
 #pragma once
 
-#include "compiler/frontend/ast.hpp"
-#include "compiler/lookup_table.hpp"
+#include "../LookupTable.hpp"
+#include "Ast.hpp"
 
 
 class SemanticAnalyzer {

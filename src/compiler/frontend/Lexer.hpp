@@ -3,9 +3,9 @@
 #include <string>
 #include <vector>
 
-#include "compiler/source.hpp"
-#include "errors.hpp"
-#include "tokens.hpp"
+#include "../Source.hpp"
+#include "Errors.hpp"
+#include "Tokens.hpp"
 
 
 class Lexer {

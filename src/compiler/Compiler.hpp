@@ -1,7 +1,7 @@
 #pragma once
 
-#include "compiler/source.hpp"
-#include "constrictor/compile.hpp"
+#include "Constrictor/Compile.hpp"
+#include "Source.hpp"
 
 namespace constrictor {
 

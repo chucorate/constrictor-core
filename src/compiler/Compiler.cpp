@@ -1,12 +1,12 @@
-#include "compiler.hpp"
+#include "Compiler.hpp"
 
 #include <filesystem>
 #include <string>
 
-#include "./frontend/lexer.hpp"
-#include "./frontend/parser.hpp"
-#include "./frontend/semantic_analyzer.hpp"
-#include "lookup_table.hpp"
+#include "frontend/Lexer.hpp"
+#include "frontend/Parser.hpp"
+#include "frontend/SemanticAnalyzer.hpp"
+#include "LookupTable.hpp"
 
 
 namespace fs = std::filesystem;

@@ -1,10 +1,10 @@
-#include "compiler/lookup_table.hpp"
+#include "LookupTable.hpp"
 
 #include <memory>
 #include <string>
 
-#include "compiler/frontend/ast.hpp"
-#include "compiler/frontend/tokens.hpp"
+#include "frontend/Ast.hpp"
+#include "frontend/Tokens.hpp"
 
 
 LookupTable::LookupTable()

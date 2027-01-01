@@ -1,13 +1,13 @@
 
-#include "errors.hpp"
+#include "Errors.hpp"
 
 #include <algorithm>
 #include <format>
 #include <string>
 #include <vector>
 
-#include "../../utils/format.hpp"
-#include "compiler/source.hpp"
+#include "../../utils/Format.hpp"
+#include "../Source.hpp"
 
 
 const std::string error::getLabelColor(error::LabelKind labelKind) {

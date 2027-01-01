@@ -3,9 +3,9 @@
 #include <string>
 #include <vector>
 
-#include "compiler/frontend/lexer.hpp"
-#include "compiler/frontend/tokens.hpp"
-#include "compiler/source.hpp"
+#include "compiler/frontend/Lexer.hpp"
+#include "compiler/frontend/Tokens.hpp"
+#include "compiler/Source.hpp"
 
 
 void expectToken(

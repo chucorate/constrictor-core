@@ -1,10 +1,10 @@
-#include "gd/editor.hpp"
+#include "Editor.hpp"
 
 #include <fstream>
 #include <string>
 #include <utility>
 
-#include "utils/io.hpp"
+#include "../utils/Io.hpp"
 
 
 Editor::Editor(std::string levelString) : m_stringParser(std::move(levelString)) {};

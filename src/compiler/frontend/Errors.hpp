@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "../../utils/format.hpp"
-#include "compiler/source.hpp"
+#include "../../utils/Format.hpp"
+#include "../Source.hpp"
 
 
 namespace error {

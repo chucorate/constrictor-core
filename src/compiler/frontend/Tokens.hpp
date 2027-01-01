@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "compiler/source.hpp"
+#include "../Source.hpp"
 
 
 namespace token {

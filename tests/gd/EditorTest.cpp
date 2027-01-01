@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "gd/editor.hpp"
+#include "gd/Editor.hpp"
 
 
 TEST(EditorTest, CreateNew) {

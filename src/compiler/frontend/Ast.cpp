@@ -1,10 +1,10 @@
-#include "compiler/frontend/ast.hpp"
+#include "Ast.hpp"
 
 #include <iostream>
 #include <memory>
 #include <utility>
 
-#include "compiler/frontend/tokens.hpp"
+#include "Tokens.hpp"
 
 
 ast::ExpressionPtr ast::addExpression(ast::ExpressionValue value, token::Span span) {

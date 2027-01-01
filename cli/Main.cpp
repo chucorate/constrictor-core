@@ -2,7 +2,7 @@
 #include <iostream>
 #include <string>
 
-#include "constrictor/compile.hpp"
+#include "Constrictor/Compile.hpp"
 
 namespace fs = std::filesystem;
 

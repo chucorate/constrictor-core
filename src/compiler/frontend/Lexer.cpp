@@ -1,15 +1,15 @@
-#include "compiler/frontend/lexer.hpp"
+#include "Lexer.hpp"
 
 #include <algorithm>
 #include <iostream>
 #include <string>
 #include <vector>
 
-#include "../../utils/format.hpp"
-#include "../../utils/parsing.hpp"
-#include "compiler/source.hpp"
-#include "errors.hpp"
-#include "tokens.hpp"
+#include "../../utils/Format.hpp"
+#include "../../utils/Parsing.hpp"
+#include "../Source.hpp"
+#include "Errors.hpp"
+#include "Tokens.hpp"
 
 
 Lexer::Lexer(const SourceCode& source)

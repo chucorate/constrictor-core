@@ -2,10 +2,10 @@
 #include <string>
 #include <vector>
 
-#include "ast.hpp"
-#include "compiler/source.hpp"
-#include "errors.hpp"
-#include "tokens.hpp"
+#include "../Source.hpp"
+#include "Ast.hpp"
+#include "Errors.hpp"
+#include "Tokens.hpp"
 
 
 class Parser {

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "compiler/frontend/ast.hpp"
-#include "compiler/frontend/tokens.hpp"
+#include "frontend/Ast.hpp"
+#include "frontend/Tokens.hpp"
 
 
 enum class DataType {

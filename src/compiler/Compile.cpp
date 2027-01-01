@@ -1,8 +1,8 @@
-#include "constrictor/compile.hpp"
+#include "Constrictor/Compile.hpp"
 
 #include <filesystem>
 
-#include "compiler.hpp"
+#include "Compiler.hpp"
 
 
 namespace fs = std::filesystem;

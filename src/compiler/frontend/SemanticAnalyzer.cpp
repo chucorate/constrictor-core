@@ -1,4 +1,4 @@
-#include "compiler/frontend/semantic_analyzer.hpp"
+#include "SemanticAnalyzer.hpp"
 
 
 SemanticAnalyzer::SemanticAnalyzer(const ast::Root&) {}

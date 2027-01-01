@@ -13,10 +13,9 @@ if (ENABLE_SANITIZERS)
 endif()
 
 
-# Compiler
+# Constrictor Library
 
 
-set(COMPILER constrictor)
 set(COMPILER_LIB constrictor_compiler)
 
 file(GLOB_RECURSE SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
@@ -25,11 +24,15 @@ add_library(${COMPILER_LIB} ${SOURCES})
 target_compile_options(${COMPILER_LIB} PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
 target_include_directories(${COMPILER_LIB}
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 
-add_executable(${COMPILER} "${CMAKE_CURRENT_SOURCE_DIR}/cli/main.cpp")
-target_include_directories(${COMPILER} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+
+# Constrictor
+
+
+set(COMPILER constrictor)
+
+add_executable(${COMPILER} "${CMAKE_CURRENT_SOURCE_DIR}/cli/Main.cpp")
 target_link_libraries(${COMPILER} PRIVATE ${COMPILER_LIB})
 
 

@@ -1,4 +1,4 @@
-#include "compiler/frontend/tokens.hpp"
+#include "Tokens.hpp"
 
 #include <algorithm>
 #include <format>
@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "../../utils/format.hpp"
-#include "compiler/source.hpp"
+#include "../../utils/Format.hpp"
+#include "../Source.hpp"
 
 
 const std::string_view token::kindName(token::Kind kind) {

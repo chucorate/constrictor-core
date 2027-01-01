@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-#include "compiler/source.hpp"
+#include "compiler/Source.hpp"
 
 
 TEST(SourceTest, EmptySource) {

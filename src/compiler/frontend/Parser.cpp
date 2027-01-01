@@ -1,4 +1,4 @@
-#include "compiler/frontend/parser.hpp"
+#include "Parser.hpp"
 
 #include <iostream>
 #include <optional>
@@ -8,9 +8,9 @@
 #include <variant>
 #include <vector>
 
-#include "compiler/source.hpp"
-#include "errors.hpp"
-#include "tokens.hpp"
+#include "../Source.hpp"
+#include "Errors.hpp"
+#include "Tokens.hpp"
 
 
 Parser::Parser(const token::Tokens& tokens, const SourceCode& source)
