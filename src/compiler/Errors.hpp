@@ -39,10 +39,6 @@ struct CompileError {
 };
 
 
-std::string addErrorIndicator(const std::size_t offset, const std::size_t size);
-std::string addNewline(const std::string prefix, const std::string& line);
-
-
 class Handler {
 public:
     Handler(const SourceCode& source);
@@ -62,6 +58,10 @@ private:
     std::string formatError(const CompileError& error) const;
     std::string formatErrorMessage(const CompileError& error) const;
     std::string formatHelpMessage(const CompileError& error) const;
+    static std::string addErrorIndicator(
+        const std::size_t offset, const std::size_t size
+    );
+    static std::string addNewline(const std::string prefix, const std::string& line);
 };
 
 

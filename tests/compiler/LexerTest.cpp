@@ -3,9 +3,9 @@
 #include <string>
 #include <vector>
 
+#include "compiler/Source.hpp"
 #include "compiler/frontend/Lexer.hpp"
 #include "compiler/frontend/Tokens.hpp"
-#include "compiler/Source.hpp"
 
 
 void expectToken(
@@ -647,7 +647,7 @@ TEST(LexerTest, UTF8ByteOffsets) {
 }
 
 
-TEST(LexerTest, UnknownUTF8CharactersProduceSingleError) {
+TEST(LexerTest, UnknownCharactersSingleError) {
     const SourceCode source{"ñ"};
     Lexer lexer{source};
 
@@ -661,7 +661,7 @@ TEST(LexerTest, UnknownUTF8CharactersProduceSingleError) {
 }
 
 
-TEST(LexerTest, AdjacentUTF8CharactersProduceSeparateErrors) {
+TEST(LexerTest, AdjacentUnknownCharactersErrors) {
     const SourceCode source{"ñç¿"};
     Lexer lexer{source};
 

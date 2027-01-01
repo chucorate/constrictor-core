@@ -11,6 +11,7 @@ namespace format {
 const std::string rgb(std::uint8_t r, std::uint8_t g, std::uint8_t b);
 
 std::string addPadding(std::string string, const int padding);
+std::string removeColors(std::string string);
 
 constexpr std::string reset = "\033[0m";
 inline const std::string red = rgb(245, 137, 137);

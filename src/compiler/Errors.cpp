@@ -21,24 +21,6 @@ const std::string error::getLabelColor(error::LabelKind labelKind) {
 }
 
 
-std::string error::addErrorIndicator(const std::size_t offset, const std::size_t size) {
-    std::string indicatorString = "";
-
-    for (std::size_t pos = 0; pos < offset; pos++) { indicatorString += " "; }
-
-    for (std::size_t pos = 0; pos < size; pos++) {
-        indicatorString += format::colorText("^", format::deepRed);
-    }
-
-    return indicatorString + "\n";
-}
-
-
-std::string error::addNewline(const std::string prefix, const std::string& line) {
-    return format::colorText(std::format("{0} |   ", prefix), format::teal) + line;
-}
-
-
 error::Handler::Handler(const SourceCode& source) : m_source(source) {}
 
 
@@ -87,14 +69,13 @@ std::string error::Handler::formatError(const error::CompileError& error) const 
 
     std::size_t currentLine = previousLine;
     for (const auto& sourceLine : sourceLines) {
-        errorMessage += error::addNewline(
+        errorMessage += addNewline(
             format::addPadding(std::to_string(currentLine++), padding), sourceLine
         );
 
         if (currentLine == line + 1) {
-            errorMessage += error::addNewline(
-                format::addPadding("", padding),
-                error::addErrorIndicator(offset, end - start)
+            errorMessage += addNewline(
+                format::addPadding("", padding), addErrorIndicator(offset, end - start)
             );
         }
     }
@@ -153,4 +134,27 @@ std::string error::Handler::formatHelpMessage(const error::CompileError& error) 
     return std::format(
         "{0} {1}\n", format::colorText("Help:", format::teal), error.helpMessage.value()
     );
+}
+
+
+std::string error::Handler::addErrorIndicator(
+    const std::size_t offset, const std::size_t size
+) {
+    std::string indicatorString = "";
+
+    for (std::size_t pos = 0; pos < offset; pos++) { indicatorString += " "; }
+
+    for (std::size_t pos = 0; pos < size; pos++) {
+        indicatorString += format::colorText("^", format::deepRed);
+    }
+
+    return indicatorString + "\n";
+}
+
+
+std::string error::Handler::addNewline(
+    const std::string prefix, const std::string& line
+) {
+    return format::colorText(std::format("{0} |   ", prefix), format::teal) + line +
+           (line.ends_with('\n') ? "" : "\n");
 }
