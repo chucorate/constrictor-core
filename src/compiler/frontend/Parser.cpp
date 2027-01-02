@@ -1,5 +1,6 @@
 #include "Parser.hpp"
 
+#include <format>
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -46,7 +47,9 @@ const error::Handler& Parser::errors() const {
 }
 
 
-error::CompileError Parser::addError(std::string message, token::Span span) {
+error::CompileError Parser::addError(
+    std::string message, token::Span span, error::Details details
+) {
     const auto [startToken, endToken] = span;
 
     source::Span sourceSpan{
@@ -54,7 +57,16 @@ error::CompileError Parser::addError(std::string message, token::Span span) {
     };
 
     return error::CompileError{
-        .kind = error::ErrorKind::ParseError, .message = message, .span = sourceSpan
+        .kind = error::ErrorKind::ParseError,
+        .message = message,
+        .errorIndicator =
+            {
+                .span = sourceSpan,
+                .labelKind = error::LabelKind::Error,
+                .message = std::move(details.errorIndicatorMessage),
+            },
+        .helpMessage = std::move(details.helpMessage),
+        .helpIndicators = std::move(details.helpIndicators),
     };
 }
 
@@ -69,11 +81,19 @@ const token::Token& Parser::peekToken(std::size_t offset) const {
 }
 
 
-const token::Token& Parser::consumeToken(token::Kind kind, std::string errorMessage) {
-    // TODO: Improve error messages's span across all parser functions
+const token::Token& Parser::consumeToken(
+    token::Kind kind, std::string errorMessage, error::Details details
+) {
     if (!check(kind)) {
+        if (!details.errorIndicatorMessage.has_value()) {
+            details.errorIndicatorMessage =
+                std::format("Found {0}", token::kindCategory(peekToken().kind));
+        }
+
         throw Parser::addError(
-            errorMessage, token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+            errorMessage,
+            token::Span{m_currentTokenPos, m_currentTokenPos + 1},
+            std::move(details)
         );
     }
 
@@ -961,6 +981,13 @@ ast::ExpressionPtr Parser::parsePrimary() {
     }
 
     throw Parser::addError(
-        "Expected an expression.", token::Span{m_currentTokenPos, m_currentTokenPos + 1}
+        "Expected an expression.",
+        token::Span{m_currentTokenPos, m_currentTokenPos + 1},
+        {
+            .errorIndicatorMessage =
+                std::format("Found {0}", token::kindCategory(peekToken().kind)),
+            .helpMessage = "Add an expression, or use brackets/braces to declare an "
+                           "expression across multiple lines.",
+        }
     );
 }

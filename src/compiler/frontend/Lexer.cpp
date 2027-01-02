@@ -42,26 +42,21 @@ const error::Handler& Lexer::errors() const {
 }
 
 
-void Lexer::addError(std::string message, std::size_t start, std::size_t end) {
-    m_errors.append(
-        error::CompileError{
-            .kind = error::ErrorKind::LexerError,
-            .message = message,
-            .span = source::Span{start, end}
-        }
-    );
-}
-
-
 void Lexer::addError(
-    std::string message, std::size_t start, std::size_t end, std::string helpMessage
+    std::string errorMessage, source::Span span, error::Details details
 ) {
     m_errors.append(
         error::CompileError{
             .kind = error::ErrorKind::LexerError,
-            .message = message,
-            .span = source::Span{start, end},
-            .helpMessage = helpMessage
+            .message = errorMessage,
+            .errorIndicator =
+                {
+                    .span = span,
+                    .labelKind = error::LabelKind::Error,
+                    .message = std::move(details.errorIndicatorMessage),
+                },
+            .helpMessage = std::move(details.helpMessage),
+            .helpIndicators = std::move(details.helpIndicators),
         }
     );
 }
@@ -169,9 +164,8 @@ void Lexer::readToken() {
 
             addError(
                 "Unknown character found.",
-                currentPos,
-                m_stringPos,
-                "Non-ASCII characters aren't supported yet."
+                {currentPos, m_stringPos},
+                {.helpMessage = "Non-ASCII characters aren't supported yet."}
             );
             break;
         }
@@ -216,14 +210,14 @@ void Lexer::readString() {
 
     while (m_stringPos < m_source.length() && m_source[m_stringPos] != stringLimiter) {
         if (m_source[m_stringPos] == '\n') {
-            addError("Unfinished string caught at newline.", currentPos, m_stringPos);
+            addError("Unfinished string caught at newline.", {currentPos, m_stringPos});
             return;
         }
         m_stringPos++;
     }
 
     if (m_stringPos >= m_source.length()) {
-        addError("Reached EOF without closing quote.", currentPos, m_stringPos);
+        addError("Reached EOF without closing quote.", {currentPos, m_stringPos});
         return;
     };
 
@@ -245,13 +239,14 @@ void Lexer::readNumber() {
     const bool leadingZero =
         (m_source[currentPos] == '0' && m_stringPos - currentPos > 1);
 
+    // TODO: Add corrected suggestions on help messages
+
     if (m_stringPos == m_source.length() ||
         (m_stringPos < m_source.length() && m_source[m_stringPos] != '.')) {
         if (leadingZero) {
             addError(
-                "Integers cannot start with multiple digits after a leading zero.",
-                currentPos,
-                m_stringPos
+                "Leading zeros are not allowed in integer literals.",
+                {currentPos, m_stringPos}
             );
             return;
         }
@@ -278,16 +273,22 @@ void Lexer::readNumber() {
 
     if (leadingZero) {
         addError(
-            "Floats cannot start with multiple digits after a leading zero.",
-            currentPos,
-            m_stringPos
+            "Leading zeros are not allowed in float literals.",
+            {currentPos, m_stringPos}
         );
         return;
     }
 
     // No digit follows the dot
     if (m_stringPos == decimalStart) {
-        addError("Float ends without digits after the dot.", currentPos, m_stringPos);
+        addError(
+            "Float ends without digits after the decimal point.",
+            {currentPos, m_stringPos},
+            {
+                .errorIndicatorMessage =
+                    "There should be at least a digit after the dot.",
+            }
+        );
         return;
     }
 
@@ -468,7 +469,7 @@ void Lexer::readOperation() {
                 m_stringPos++;
                 addToken(token::Kind::And, currentPos, m_stringPos);
             } else {
-                addError("Bitwise AND not yet supported.", currentPos, m_stringPos);
+                addError("Bitwise AND not yet supported.", {currentPos, m_stringPos});
             }
 
             return;
@@ -482,7 +483,7 @@ void Lexer::readOperation() {
                 m_stringPos++;
                 addToken(token::Kind::Or, currentPos, m_stringPos);
             } else {
-                addError("Bitwise OR not yet supported.", currentPos, m_stringPos);
+                addError("Bitwise OR not yet supported.", {currentPos, m_stringPos});
             }
 
             return;
@@ -504,7 +505,9 @@ void Lexer::readOperation() {
                 ) {
                     m_stringPos++;
                 }
-                addError("Floats should start with a digit.", currentPos, m_stringPos);
+                addError(
+                    "Floats should start with a digit.", {currentPos, m_stringPos}
+                );
             } else {
                 addToken(token::Kind::Dot, currentPos, m_stringPos);
             }
@@ -534,8 +537,7 @@ void Lexer::readOperation() {
             m_stringPos++;
             addError(
                 "readOperation & isOperationStarter are misaligned.",
-                m_stringPos - 1,
-                m_stringPos
+                {m_stringPos - 1, m_stringPos}
             );
             return;
     }

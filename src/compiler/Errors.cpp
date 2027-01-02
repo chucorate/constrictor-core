@@ -54,8 +54,10 @@ void error::Handler::print() const {
 std::string error::Handler::formatError(const error::CompileError& error) const {
     std::string errorMessage = formatErrorMessage(error);
 
-    auto [line, offset] = m_source.getPosition(error.span);
-    auto [start, end] = error.span;
+    const auto& errorSpan = error.errorIndicator.span;
+
+    auto [line, offset] = m_source.getPosition(errorSpan);
+    auto [start, end] = errorSpan;
 
     constexpr std::size_t lineSpan = 2;  // Might make this a variable in the future
 
@@ -68,6 +70,7 @@ std::string error::Handler::formatError(const error::CompileError& error) const 
     std::vector<std::string> sourceLines = m_source.getLines(previousLine, nextLine);
 
     std::size_t currentLine = previousLine;
+    // TODO: Allow multiple indicators for helpIndicators
     for (const auto& sourceLine : sourceLines) {
         errorMessage += addNewline(
             format::addPadding(std::to_string(currentLine++), padding), sourceLine
@@ -75,7 +78,7 @@ std::string error::Handler::formatError(const error::CompileError& error) const 
 
         if (currentLine == line + 1) {
             errorMessage += addNewline(
-                format::addPadding("", padding), addErrorIndicator(offset, end - start)
+                format::addPadding("", padding), addIndicator(error.errorIndicator)
             );
         }
     }
@@ -87,8 +90,10 @@ std::string error::Handler::formatError(const error::CompileError& error) const 
 
 
 std::string error::Handler::formatErrorMessage(const error::CompileError& error) const {
-    auto [line, offset] = m_source.getPosition(error.span);
-    auto [start, end] = error.span;
+    const auto& errorSpan = error.errorIndicator.span;
+
+    auto [line, offset] = m_source.getPosition(errorSpan);
+    auto [start, end] = errorSpan;
 
     std::string errorNotice;
 
@@ -137,16 +142,22 @@ std::string error::Handler::formatHelpMessage(const error::CompileError& error) 
 }
 
 
-std::string error::Handler::addErrorIndicator(
-    const std::size_t offset, const std::size_t size
-) {
+std::string error::Handler::addIndicator(const error::Indicator indicator) const {
+    auto [line, offset] = m_source.getPosition(indicator.span);
+    auto [start, end] = indicator.span;
+    const std::size_t size = end - start;
+
     std::string indicatorString = "";
 
     for (std::size_t pos = 0; pos < offset; pos++) { indicatorString += " "; }
+    for (std::size_t pos = 0; pos < size; pos++) { indicatorString += "^"; }
 
-    for (std::size_t pos = 0; pos < size; pos++) {
-        indicatorString += format::colorText("^", format::deepRed);
+    if (indicator.message.has_value()) {
+        indicatorString += " " + indicator.message.value();
     }
+
+    indicatorString =
+        format::colorText(indicatorString, error::getLabelColor(indicator.labelKind));
 
     return indicatorString + "\n";
 }

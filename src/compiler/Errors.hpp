@@ -23,19 +23,26 @@ struct KindInfo {
 };
 
 
-struct Info {
+struct Indicator {
     source::Span span;
-    std::optional<std::string> message;
     LabelKind labelKind;
+    std::optional<std::string> message;
 };
 
 
 struct CompileError {
     ErrorKind kind;
     std::string message;
-    source::Span span;
+    Indicator errorIndicator;
     std::optional<std::string> helpMessage;
-    std::vector<Info> info;
+    std::vector<Indicator> helpIndicators;
+};
+
+
+struct Details {
+    std::optional<std::string> errorIndicatorMessage = {};
+    std::optional<std::string> helpMessage = {};
+    std::vector<Indicator> helpIndicators = {};
 };
 
 
@@ -58,9 +65,7 @@ private:
     std::string formatError(const CompileError& error) const;
     std::string formatErrorMessage(const CompileError& error) const;
     std::string formatHelpMessage(const CompileError& error) const;
-    static std::string addErrorIndicator(
-        const std::size_t offset, const std::size_t size
-    );
+    std::string addIndicator(const Indicator indicator) const;
     static std::string addNewline(const std::string prefix, const std::string& line);
 };
 

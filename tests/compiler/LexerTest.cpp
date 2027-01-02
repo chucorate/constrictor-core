@@ -30,9 +30,11 @@ void expectError(
     std::size_t expectedLine,
     std::size_t expectedOffset
 ) {
-    EXPECT_EQ(source.getSubstring(error.span.start, error.span.end), expectedText);
+    const auto& span = error.errorIndicator.span;
+    const auto position = source.getPosition(span);
+
+    EXPECT_EQ(source.getSubstring(span.start, span.end), expectedText);
     EXPECT_EQ(error.message, expectedMessage);
-    const auto position = source.getPosition(error.span);
     EXPECT_EQ(position.line, expectedLine);
     EXPECT_EQ(position.byteOffset, expectedOffset);
 }

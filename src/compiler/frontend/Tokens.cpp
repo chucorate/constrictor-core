@@ -102,6 +102,95 @@ const std::string_view token::kindName(token::Kind kind) {
 }
 
 
+const std::string_view token::kindCategory(token::Kind kind) {
+    switch (kind) {
+        case token::Kind::Identifier: return "identifier";
+        case token::Kind::SimpleComment: return "comment";
+        case token::Kind::Newline: return "end of line";
+        case token::Kind::EndOfFile: return "end of file";
+
+        case token::Kind::Integer:
+        case token::Kind::Float:
+        case token::Kind::String:
+        case token::Kind::False:
+        case token::Kind::True: return "literal";
+
+        case token::Kind::Trigger:
+        case token::Kind::Script:
+        case token::Kind::Function:
+        case token::Kind::On:
+        case token::Kind::For:
+        case token::Kind::In:
+        case token::Kind::While:
+        case token::Kind::If:
+        case token::Kind::Else:
+        case token::Kind::Return:
+        case token::Kind::Ref: return "keyword";
+
+        case token::Kind::Void:
+        case token::Kind::IntType:
+        case token::Kind::FloatType:
+        case token::Kind::BoolType:
+        case token::Kind::StringType:
+        case token::Kind::ListType:
+        case token::Kind::DictType:
+        case token::Kind::IDType:
+        case token::Kind::GroupIDType:
+        case token::Kind::ControlIDType:
+        case token::Kind::ItemIDType:
+        case token::Kind::TimerIDType:
+        case token::Kind::BlockIDType: return "type";
+
+        case token::Kind::Plus:
+        case token::Kind::OneIncrement:
+        case token::Kind::Minus:
+        case token::Kind::OneDecrement:
+        case token::Kind::Star:
+        case token::Kind::Power:
+        case token::Kind::Slash:
+        case token::Kind::Percent:
+        case token::Kind::Assign:
+        case token::Kind::AddAssign:
+        case token::Kind::SubAssign:
+        case token::Kind::MulAssign:
+        case token::Kind::DivAssign:
+        case token::Kind::ModAssign:
+        case token::Kind::Less:
+        case token::Kind::More:
+        case token::Kind::Alias:
+        case token::Kind::EQ:
+        case token::Kind::GEQ:
+        case token::Kind::LEQ:
+        case token::Kind::NEQ:
+        case token::Kind::ExitCollision:
+        case token::Kind::EnterCollision:
+        case token::Kind::And:
+        case token::Kind::Or:
+        case token::Kind::Not:
+        case token::Kind::Dot:
+        case token::Kind::DoubleDot: return "operator";
+
+        case token::Kind::Namespace:
+        case token::Kind::FuncTypeDecl:
+        case token::Kind::LParen:
+        case token::Kind::RParen:
+        case token::Kind::LBrace:
+        case token::Kind::RBrace:
+        case token::Kind::LBracket:
+        case token::Kind::RBracket:
+        case token::Kind::Comma:
+        case token::Kind::Colon:
+        case token::Kind::Semicolon:
+        case token::Kind::Annotation:
+        case token::Kind::Backslash:
+        case token::Kind::SingleQuote:
+        case token::Kind::DoubleQuote: return "symbol";
+    }
+
+    return "unknown token";
+}
+
+
 const std::unordered_map<std::string_view, token::Kind> token::keywords = {
     {"trigger", token::Kind::Trigger},
     {"script", token::Kind::Script},

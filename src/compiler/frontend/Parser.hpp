@@ -23,10 +23,14 @@ private:
     ast::Root m_root;
 
     error::Handler m_errors;
-    error::CompileError addError(std::string message, token::Span span);
+    error::CompileError addError(
+        std::string message, token::Span span, error::Details details = {}
+    );
 
     const token::Token& peekToken(std::size_t offset = 0) const;
-    const token::Token& consumeToken(token::Kind kind, std::string errorMessage);
+    const token::Token& consumeToken(
+        token::Kind kind, std::string errorMessage, error::Details details = {}
+    );
 
     inline bool check(token::Kind kind, std::size_t offset = 0) const;
     inline void consumeEndOfStmt();

@@ -116,6 +116,7 @@ struct Span {
 
 
 const std::string_view kindName(Kind kind);
+const std::string_view kindCategory(Kind kind);
 
 
 const extern std::unordered_map<std::string_view, Kind> keywords;

@@ -32,9 +32,8 @@ private:
     /// @brief Current lexing position.
     std::size_t m_stringPos;
 
-    inline void addError(std::string message, std::size_t start, std::size_t end);
     inline void addError(
-        std::string message, std::size_t start, std::size_t end, std::string helpMessage
+        std::string message, source::Span span, error::Details details = {}
     );
     inline void addToken(token::Kind kind, std::size_t start, std::size_t end);
     inline void addIdentifier(std::size_t start, std::size_t end);

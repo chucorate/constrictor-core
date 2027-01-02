@@ -24,7 +24,11 @@ TEST(ErrorsTest, SingleCharacterSource) {
     const SourceCode source{"a", "test.cogd"};
     error::Handler handler{source};
 
-    handler.append({error::ErrorKind::LexerError, "Test.", source::Span{0, 1}});
+    handler.append({
+        error::ErrorKind::LexerError,
+        "Test.",
+        {source::Span{0, 1}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler),
@@ -41,7 +45,11 @@ TEST(ErrorsTest, StartSingleError) {
     const SourceCode source{"a\n\n\n\na\n\n\n\na", "test.cogd"};
     error::Handler handler{source};
 
-    handler.append({error::ErrorKind::LexerError, "Test.", source::Span{0, 1}});
+    handler.append({
+        error::ErrorKind::LexerError,
+        "Test.",
+        {source::Span{0, 1}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler),
@@ -60,7 +68,11 @@ TEST(ErrorsTest, MiddleSingleError) {
     const SourceCode source{"a\n\n\n\na\n\n\n\na", "test.cogd"};
     error::Handler handler{source};
 
-    handler.append({error::ErrorKind::LexerError, "Test.", source::Span{5, 6}});
+    handler.append({
+        error::ErrorKind::LexerError,
+        "Test.",
+        {source::Span{5, 6}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler),
@@ -81,7 +93,11 @@ TEST(ErrorsTest, EndSingleError) {
     const SourceCode source{"a\n\n\n\na\n\n\n\na", "test.cogd"};
     error::Handler handler{source};
 
-    handler.append({error::ErrorKind::LexerError, "Test.", source::Span{10, 11}});
+    handler.append({
+        error::ErrorKind::LexerError,
+        "Test.",
+        {source::Span{10, 11}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler),
@@ -97,7 +113,11 @@ TEST(ErrorsTest, EndSingleError) {
     const SourceCode source2{"a\n\n\n\na\n\n\n\na\n", "test.cogd"};
     error::Handler handler2{source2};
 
-    handler2.append({error::ErrorKind::LexerError, "Test.", source::Span{10, 11}});
+    handler2.append({
+        error::ErrorKind::LexerError,
+        "Test.",
+        {source::Span{10, 11}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler2),
@@ -119,7 +139,7 @@ TEST(ErrorsTest, HelpMessage) {
     handler.append({
         error::ErrorKind::LexerError,
         "Test.",
-        source::Span{0, 1},
+        {source::Span{0, 1}, error::LabelKind::Error},
         "This is a help message!",
     });
 
@@ -139,9 +159,21 @@ TEST(ErrorsTest, MultipleErrors) {
     const SourceCode source{"a\nb\nc", "test.cogd"};
     error::Handler handler{source};
 
-    handler.append({error::ErrorKind::LexerError, "Test 1.", source::Span{0, 1}});
-    handler.append({error::ErrorKind::ParseError, "Test 2.", source::Span{2, 3}});
-    handler.append({error::ErrorKind::SemanticError, "Test 3.", source::Span{4, 5}});
+    handler.append({
+        error::ErrorKind::LexerError,
+        "Test 1.",
+        {source::Span{0, 1}, error::LabelKind::Error},
+    });
+    handler.append({
+        error::ErrorKind::ParseError,
+        "Test 2.",
+        {source::Span{2, 3}, error::LabelKind::Error},
+    });
+    handler.append({
+        error::ErrorKind::SemanticError,
+        "Test 3.",
+        {source::Span{4, 5}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler),
@@ -174,7 +206,11 @@ TEST(ErrorsTest, ErrorIndicator) {
     const SourceCode source{"int abc = 1\n", "test.cogd"};
     error::Handler handler{source};
 
-    handler.append({error::ErrorKind::ParseError, "Test.", source::Span{4, 7}});
+    handler.append({
+        error::ErrorKind::ParseError,
+        "Test.",
+        {source::Span{4, 7}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler),
@@ -191,7 +227,11 @@ TEST(ErrorsTest, LineNumberPadding) {
     const SourceCode source{"a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\n", "test.cogd"};
     error::Handler handler{source};
 
-    handler.append({error::ErrorKind::LexerError, "Test.", source::Span{16, 17}});
+    handler.append({
+        error::ErrorKind::LexerError,
+        "Test.",
+        {source::Span{16, 17}, error::LabelKind::Error},
+    });
 
     EXPECT_EQ(
         capturePrint(handler),
